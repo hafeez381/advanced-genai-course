@@ -465,7 +465,7 @@ Suppose one attempt succeeds with probability $p$, so it fails with probability 
 $$\boxed{\text{pass@}k = 1 - (1-p)^k} \qquad\qquad\text{(9)}$$
 ^eq-9
 
-the same formula as [[Lecture_10_Neural_Scaling_Laws#^eq-13|Lecture 10 eq. (13)]] and the "coverage" of [[Lecture_11_Inference_Time_Improvements_Part1#6.11 Best-of-N - replace the vote with a scorer|Lecture 11 §6.11]].
+the same formula as [[Lecture_10_Neural_Scaling_Laws#^eq-13|Lecture 10 eq. (13)]] and the "coverage" of [[Lecture_11_Inference_Time_Improvements_Part1#6.12 Coverage - is there a correct candidate at all|Lecture 11 §6.12]].
 
 **Worked example.** A model solves a problem 30% of the time, $p = 0.3$. pass@1 = 0.30; pass@5 = $1 - 0.7^5 = 1 - 0.168 = 0.83$; pass@10 = $1 - 0.7^{10} = 1 - 0.028 = 0.97$. **The model did not improve between these three numbers; only the protocol changed.**
 
@@ -484,7 +484,7 @@ With $n = 10$, $c = 3$, $k = 2$: $\binom{7}{2} = 21$, $\binom{10}{2} = 45$, so p
 
 ### 5.5 What correctness checks miss
 
-- **pass@k assumes someone can tell which attempt is right.** With good tests or a patient human that is fine; without them, a model that is right once in ten tries is mostly a source of wrong code. (This is the selection problem of [[Lecture_11_Inference_Time_Improvements_Part1#6.11 Best-of-N - replace the vote with a scorer|Lecture 11 §6.11]].)
+- **pass@k assumes someone can tell which attempt is right.** With good tests or a patient human that is fine; without them, a model that is right once in ten tries is mostly a source of wrong code. (This is the selection problem of [[Lecture_11_Inference_Time_Improvements_Part1#6.11 Best-of-N - replace the vote with a scorer|Lecture 11 §6.11]]; with tests as a near-perfect verifier, delivered accuracy equals coverage, [[Lecture_11_Inference_Time_Improvements_Part1#6.13 Case 1 - a perfect verifier|§6.13]].)
 - Unit tests can be **incomplete**, so wrong code sometimes passes.
 - They can be **too strict**, so correct code sometimes fails.
 - Exact match marks a correct answer wrong when it is **phrased in an unexpected way**.
@@ -968,7 +968,7 @@ Ask five questions of any reported number:
 | ROUGE-$n$ | $\frac{\text{reference } n\text{-grams in candidate}}{\text{all reference } n\text{-grams}}$ | [[#4.6 ROUGE - recall instead of precision\|§4.6]] |
 | BERTScore | $R = \frac{1}{\lvert x\rvert}\sum_{x_i}\max_{\hat x_j} x_i^\top \hat x_j$, $P$ symmetric, $F = \frac{2PR}{P+R}$ | [[#4.8 BERTScore - comparing meanings\|§4.8]] |
 | Kendall's tau | $\tau = \frac{\text{concordant} - \text{discordant}}{\text{all pairs}}$ | [[#4.10 Meta-evaluation and Kendall's tau\|§4.10]] |
-| pass@k | $1 - (1-p)^k$ | [[#5.3 pass@k\|§5.3]], [[Lecture_10_Neural_Scaling_Laws#16.2 Repeated sampling and pass@k\|L10 §16.2]], [[Lecture_11_Inference_Time_Improvements_Part1#6.11 Best-of-N - replace the vote with a scorer\|L11 §6.11]] |
+| pass@k | $1 - (1-p)^k$ | [[#5.3 pass@k\|§5.3]], [[Lecture_10_Neural_Scaling_Laws#16.2 Repeated sampling and pass@k\|L10 §16.2]], [[Lecture_11_Inference_Time_Improvements_Part1#6.12 Coverage - is there a correct candidate at all\|L11 §6.12]] |
 | pass@k estimator | $1 - \binom{n-c}{k}/\binom{n}{k}$ | [[#5.4 Estimating pass@k from samples\|§5.4]] |
 | Cohen's kappa | $\kappa = \frac{p_o - p_e}{1 - p_e}$, $p_e = \sum_\ell p_A(\ell)p_B(\ell)$ | [[#6.3 Cohen's kappa\|§6.3]], [[#6.4 Worked examples of kappa\|§6.4]], [[#7.2 A judge must earn trust\|§7.2]] |
 | Factual precision | supported claims / all atomic claims | [[#8.2 Factual precision\|§8.2]] |

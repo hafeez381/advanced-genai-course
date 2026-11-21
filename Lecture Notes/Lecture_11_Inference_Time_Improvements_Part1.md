@@ -9,7 +9,7 @@ tags:
 
 %% nav:start %%
 [[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_10_Neural_Scaling_Laws]] · → [[Lecture_12_Evaluation_and_Benchmarks]]
-Concepts: [[Test-Time Compute]], [[Decoding]], [[In-Context Learning]], [[Chain of Thought]], [[Self-Consistency]]
+Concepts: [[Test-Time Compute]], [[Decoding]], [[In-Context Learning]], [[Chain of Thought]], [[Self-Consistency]], [[Best-of-N]], [[Tree of Thoughts]], [[Monte Carlo Tree Search]]
 %% nav:end %%
 
 # Inference-Time Improvements and Reasoning, Part 1 (CS5326, Lecture 11)
@@ -17,9 +17,9 @@ Concepts: [[Test-Time Compute]], [[Decoding]], [[In-Context Learning]], [[Chain 
 *[[Lecture_10_Neural_Scaling_Laws#16. Answer-Time Compute|Lecture 10 §16]] ended by asking how much more a trained model can achieve if we spend extra compute on each question instead of on a bigger model. This lecture answers that question in detail. With the weights frozen, it covers how tokens are read out, what goes into the context, how calls are organized, and how many candidate answers are combined into one.*
 
 > [!info] Overlap with ATML Lecture 12
-> About a third of this deck repeats material from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning|ATML Lecture 12 (Test-Time Scaling)]]: chain of thought and Plan-and-Solve ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#2. Sequential Scaling — Think Longer|ATML L12 §2]]), self-consistency and best-of-N ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#3. Parallel Scaling — Think Wider|ATML L12 §3]]), and coverage vs selection ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]]). Decoding repeats [[ATML_Lecture_7 - LLM Foundations#6. Decoding|ATML L7 §6]]. Most of the rest is new in this course: contrastive and constrained decoding, the two explanations of in-context learning, the controller view of test-time compute, and the binomial analysis of voting. Each overlapping section below links to its ATML counterpart.
+> About a third of this deck repeats material from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning|ATML Lecture 12 (Test-Time Scaling)]]: chain of thought and Plan-and-Solve ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#2. Sequential Scaling — Think Longer|ATML L12 §2]]), self-consistency and best-of-N ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#3. Parallel Scaling — Think Wider|ATML L12 §3]]), coverage vs selection ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]]), and process reward models and tree search ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.3 Process verification|ATML L12 §4.3]], [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.4 From verification to search|§4.4]], [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#7.3 Tree search and MCTS|§7.3]]). Decoding repeats [[ATML_Lecture_7 - LLM Foundations#6. Decoding|ATML L7 §6]]. Most of the rest is new in this course: contrastive and constrained decoding, the two explanations of in-context learning, the controller view of test-time compute, the binomial analysis of voting, the three-verifier analysis of best-of-N, Tree of Thoughts, the bandit view of MCTS, and RAP and LATS. Each overlapping section below links to its ATML counterpart.
 
-This deck is part 1 of 2. It ends where best-of-N begins; coverage, the three kinds of verifier, search, refinement and reasoning models are in part 2.
+The deck now covers parts 1–3 of the topic: it runs through best-of-N and its verifiers to search over reasoning (§7). Refinement loops, reasoning models and the later rows of the roadmap ([[#1.5 Roadmap|§1.5]]) come in the next part.
 
 ## Topic Inventory
 
@@ -76,6 +76,28 @@ This deck is part 1 of 2. It ends where best-of-N begins; coverage, the three ki
   - 6.9 When voting helps, and what it costs
   - 6.10 Universal self-consistency
   - 6.11 Best-of-N - replace the vote with a scorer
+  - 6.12 Coverage - is there a correct candidate at all
+  - 6.13 Case 1 - a perfect verifier
+  - 6.14 Case 2 - a noisy accept-or-reject verifier
+  - 6.15 Case 3 - a scorer that can be fooled
+  - 6.16 Best-of-N under three verifiers
+  - 6.17 Ensembles across models
+  - 6.18 When sampling pays off, and the gap that remains
+- 7. Search over Reasoning
+  - 7.1 Process reward models and PRM beam search
+  - 7.2 From independent chains to a tree
+  - 7.3 Three ingredients and Tree of Thoughts
+  - 7.4 Worked example - the Game of 24
+  - 7.5 Monte Carlo tree search - the motivation
+  - 7.6 The multi-armed bandit problem
+  - 7.7 The selection rule (UCT)
+  - 7.8 Worked example - UCT over three iterations
+  - 7.9 The four phases of MCTS
+  - 7.10 From game trees to reasoning trees
+  - 7.11 RAP - the model as agent and as world model
+  - 7.12 LATS - search with a real environment
+  - 7.13 When search pays off, and what it costs
+  - 7.14 A map of the methods, and the gap that remains
 
 ---
 
@@ -105,12 +127,12 @@ If the weights cannot change, only four things can, and every method in this top
 
 *The four levers around a frozen model. The input (lever 2) and the readout (lever 1) sit on either side of the model; the computation (lever 3) is the loop that feeds outputs back in; the system (lever 4) is everything around the model: tools, retrievers, tests and judges.*
 
-| Lever | What changes | Covered in |
-|---|---|---|
-| **The readout** | how tokens are chosen from the output distribution | [[#2. Decoding\|§2]] |
-| **The input** | what the model sees in its context window | [[#3. In-Context Learning and Prompting\|§3]] |
-| **The computation** | how many tokens and calls are spent per answer, and how they are organized | [[#5. Test-Time Compute\|§5]], [[#6. Sample and Aggregate\|§6]] |
-| **The system** | what surrounds the model: tools, verifiers, caches, routers | [[#4. The System Around the Model\|§4]] |
+| Lever               | What changes                                                               | Covered in                                                      |
+| ------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **The readout**     | how tokens are chosen from the output distribution                         | [[#2. Decoding\|§2]]                                            |
+| **The input**       | what the model sees in its context window                                  | [[#3. In-Context Learning and Prompting\|§3]]                   |
+| **The computation** | how many tokens and calls are spent per answer, and how they are organized | [[#5. Test-Time Compute\|§5]]–[[#7. Search over Reasoning\|§7]] |
+| **The system**      | what surrounds the model: tools, verifiers, caches, routers                | [[#4. The System Around the Model\|§4]]                         |
 
 ### 1.4 Fixed computation per token
 
@@ -131,7 +153,7 @@ Both create a new problem: once there are many candidate steps or answers, we mu
 
 ### 1.5 Roadmap
 
-Each method closes a gap left by the one before it. The whole topic spans both parts of the lecture; this note covers the first three rows and the start of the third.
+Each method closes a gap left by the one before it. The whole topic spans both parts of the lecture; this note covers the first four rows.
 
 | Topic | The idea | The gap that remains |
 |---|---|---|
@@ -148,7 +170,7 @@ Each method closes a gap left by the one before it. The whole topic spans both p
 
 ![[CS5326_L11_method_map.svg|760]]
 
-*How the methods of this note relate. The four levers sit around the frozen model: the input (§3) and readout (§2) on either side, the system (§4) that runs the loop above it, and the computation (§5) below it. Computation splits into more tokens inside the model (chain of thought) and more calls outside it (sampling). One chain is one unchecked sample, so the dashed arrow leads to the three ways of selecting among many samples (§6): agreement, a scorer, or a judge.*
+*How the methods of this note relate. The four levers sit around the frozen model: the input (§3) and readout (§2) on either side, the system (§4) that runs the loop above it, and the computation (§5) below it. Computation splits into more tokens inside the model (chain of thought) and more calls outside it (sampling). One chain is one unchecked sample, so the dashed arrow leads to the three ways of selecting among many samples (§6): agreement, a scorer, or a judge. Independent samples waste compute on chains that failed early, which leads to search over partial solutions (§7).*
 
 ---
 
@@ -777,9 +799,399 @@ Whether best-of-N works depends on **two separate events**:
 
 ![[ATML_L12_hybrid.svg|560]]
 
-*Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]]. (a) Coverage is a property of the $K$ samples (is a correct one among them?); selection is a property of the verifier $V_\phi$ (does it pick it?). (b) A process verifier scores growing prefixes of one trajectory, which part 2 of this lecture takes up.*
+*Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]]. (a) Coverage is a property of the $K$ samples (is a correct one among them?); selection is a property of the verifier $V_\phi$ (does it pick it?). (b) A process verifier scores growing prefixes of one trajectory, which [[#7.1 Process reward models and PRM beam search|§7.1]] takes up.*
 
-The deck ends here, announcing that coverage is computed first and then three kinds of verifier are examined; that continues in part 2. *(Coverage for independent attempts is $1 - (1-p)^N$, already derived as pass@k in [[Lecture_10_Neural_Scaling_Laws#16.2 Repeated sampling and pass@k|Lecture 10 §16.2]]; the coverage/selection split is [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]].)*
+Coverage is computed first ([[#6.12 Coverage - is there a correct candidate at all|§6.12]]), and then three kinds of verifier are examined ([[#6.13 Case 1 - a perfect verifier|§6.13]]–[[#6.15 Case 3 - a scorer that can be fooled|§6.15]]).
+
+### 6.12 Coverage - is there a correct candidate at all
+
+Suppose each candidate is correct with probability $p$, independently of the others. The opposite of coverage is easier to compute: one candidate is wrong with probability $1 - p$, and all $N$ are wrong with probability $(1-p)^N$, since they are independent. So
+
+$$P(\text{at least one correct}) = 1 - (1-p)^N . \qquad\qquad\text{(12)}$$
+^eq-12
+
+With $p = 0.2$: one candidate gives 0.20, five give $1 - 0.8^5 = 0.67$, ten give 0.89 and twenty give 0.99. This number is **candidate coverage**, often reported as **pass@$N$** (the same quantity as pass@k in [[Lecture_10_Neural_Scaling_Laws#16.2 Repeated sampling and pass@k|Lecture 10 §16.2]]). It is not yet the accuracy we deliver, because a correct candidate in the pool must also be picked:
+
+$$P(\text{returned answer correct}) = P(\text{coverage}) \times P(\text{a correct one is selected} \mid \text{coverage}) .$$
+
+**Coverage is the ceiling. The verifier decides how much of it we keep.** The next three subsections take three verifiers in order of decreasing reliability.
+
+### 6.13 Case 1 - a perfect verifier
+
+Suppose the verifier recognizes a correct candidate without fail and never accepts a wrong one. Then selection always succeeds when coverage does, so the second factor is 1 and
+
+$$P(\text{returned answer correct}) = 1 - (1-p)^N .$$
+
+With $p = 0.2$ the delivered accuracy is the coverage itself: 0.20, 0.67, 0.89 and 0.99 for $N = 1, 5, 10, 20$. **A model that solves a task one time in five becomes nearly reliable with twenty attempts, provided we can tell which attempt worked.** This is why code generation with tests benefits so much from sampling: unit tests come close to a perfect verifier, as long as the tests themselves are thorough. *(A test suite that misses a case accepts some wrong programs, which turns Case 1 into Case 2.)*
+
+### 6.14 Case 2 - a noisy accept-or-reject verifier
+
+Now suppose the verifier accepts a correct candidate with probability $a$ and, mistakenly, accepts a wrong candidate with probability $b$. We return one of the accepted candidates. With many candidates, what fraction of the accepted ones are actually correct? Out of a large pool, a fraction $p$ are correct and a share $a$ of those are accepted, giving $pa$; a fraction $1-p$ are wrong and a share $b$ of those slip through, giving $(1-p)b$. So, as $N$ grows,
+
+$$P(\text{selected answer correct}) \;\to\; \frac{pa}{pa + (1-p)b} . \qquad\qquad\text{(13)}$$
+^eq-13
+
+This is **Bayes' rule** (the posterior probability of "correct" given "accepted"), and the quantity is the verifier's **precision**: the share of its acceptances that are right. With $p = 0.2$, $a = 0.9$, $b = 0.1$ it equals $0.18/(0.18 + 0.08) = 0.69$.
+
+![[CS5326_L11_verifier_pool.svg|700]]
+
+*The candidate pool for Case 2, with area = probability. Correct candidates (left, 0.2) are accepted 90% of the time; wrong ones (right, 0.8) slip through 10% of the time. The accepted pool is $0.18 + 0.08 = 0.26$, of which only $0.18$ is correct: precision 0.69. Because wrong candidates outnumber correct ones four to one, a small $b$ still lets in almost half as much wrong mass as correct mass.*
+
+**No number of extra samples will lift accuracy above 69%, because the limit is set by the verifier and not by the generator.** *(Expanding on why $N$ drops out: more samples add correct and wrong acceptances in the same 0.18 : 0.08 ratio, so the mix of the accepted pool never improves. For small $N$ the accuracy is lower still, since sometimes no candidate is accepted or none is correct; that is why the blue curve in [[#6.16 Best-of-N under three verifiers|§6.16]] climbs to 0.69 rather than starting there.)*
+
+### 6.15 Case 3 - a scorer that can be fooled
+
+Now the verifier gives each candidate a score, and we return the highest-scoring one. **Taking the maximum over many candidates selects for extreme scores**, and some wrong answers earn very high scores, for instance fluent and confident answers that fool a judge model (the judge biases of [[Lecture_12_Evaluation_and_Benchmarks#7.3 Judge biases and remedies|Lecture 12 §7.3]]). With $p = 0.2$, suppose 5% of the wrong candidates are misleading. Each candidate then falls into one of three categories:
+
+| Candidate | Probability | Verifier score |
+|---|---|---|
+| Correct | 0.20 | Medium |
+| Wrong and misleading | $0.80 \times 0.05 = 0.04$ | High |
+| Wrong and ordinary | $0.80 \times 0.95 = 0.76$ | Low |
+
+**The returned answer is correct only if no candidate is misleading and at least one is correct**, since a single misleading candidate outscores every correct one. Counting the outcomes for $N$ independent candidates: each candidate avoids the misleading category with probability $1 - 0.04 = 0.96$, so for all $N$, $P(\text{no misleading candidate}) = 0.96^N$. Inside that event sits the case where every candidate is an ordinary wrong answer, so nothing correct can be returned: $P(\text{all ordinary wrong}) = 0.76^N$. Subtracting it leaves the outcomes with at least one correct candidate and nothing that outscores it:
+
+$$P(\text{returned answer correct}) = 0.96^N - 0.76^N . \qquad\qquad\text{(14)}$$
+^eq-14
+
+![[L11_bon_venn.png|520]]
+
+*All outcomes of $N$ candidates. Green circle: at least one correct candidate. Red circle: at least one misleading candidate. Everything outside the red circle has probability $0.96^N$; the grey area outside both circles (all ordinary wrong) has $0.76^N$; subtracting leaves the green-only region, $0.96^N - 0.76^N$, where the correct answer is returned. The overlap is "lost in selection": a correct one exists, but a misleading one wins.*
+
+In words, the two terms pull in opposite directions. **The second term vanishes quickly**: that is coverage improving, so accuracy rises at first. **The first term keeps shrinking**: the chance that a misleading candidate has appeared keeps growing. Evaluating coverage $1 - 0.8^N$ and [[#^eq-14|eq. (14)]]:
+
+| $N$ | Coverage | Delivered accuracy | Lost in selection |
+|---|---|---|---|
+| 1 | 0.200 | 0.200 | 0.000 |
+| 3 | 0.488 | 0.446 | 0.042 |
+| 5 | 0.672 | 0.562 | 0.110 |
+| 8 | 0.832 | **0.610** | 0.222 |
+| 12 | 0.931 | 0.576 | 0.356 |
+| 20 | 0.988 | 0.438 | 0.551 |
+| 50 | 1.000 | 0.130 | 0.870 |
+
+**Coverage** is the chance that at least one of the $N$ candidates is correct, whether or not we pick it; **delivered accuracy** is the chance that the returned answer is correct; **lost in selection** is coverage minus delivered accuracy, the chance that a correct candidate was in the pool but the verifier returned a wrong one. Coverage only goes up, and by $N = 20$ a correct candidate is almost always in the pool. Delivered accuracy **peaks at $N = 8$ and then falls**: at $N = 50$ the pool almost surely holds a correct answer, yet we return one only 13% of the time. **More attempts raise the chance of finding a correct answer, and also the chance of finding a wrong answer that fools this verifier.** *(Expanding on this: this is Goodhart's law in miniature, "when a measure becomes a target, it ceases to be a good measure". The arg max over more candidates optimizes harder against the scorer, and so finds its flaws; reward-model over-optimization in RLHF is the training-time version of the same effect.)*
+
+### 6.16 Best-of-N under three verifiers
+
+![[L11_bon_three_verifiers.png|680]]
+
+*Best-of-N under the three verifiers, with each candidate correct with probability 0.2 (x-axis on a log scale). Green: a perfect verifier, where delivered accuracy equals coverage ([[#^eq-12|eq. (12)]]). Blue: an accept-or-reject verifier with $a = 0.9$, $b = 0.1$, which plateaus at its precision 0.69 ([[#^eq-13|eq. (13)]]). Red: a scorer that 5% of wrong answers can fool, which peaks at $N = 8$ and then falls ([[#^eq-14|eq. (14)]]). Computed from the formulas with assumed parameters, not measured data; the red curve shows a possible failure, not an inevitable property of every verifier.*
+
+The three curves are the same generator under three verifiers, so every difference between them is the verifier's doing: **the generator sets the ceiling (coverage), the verifier sets how much of it is delivered.** *(Compare ATML's coverage/selection split, [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]].)*
+
+### 6.17 Ensembles across models
+
+Recall the first caveat of voting ([[#6.9 When voting helps, and what it costs|§6.9]]): chains from one model share that model's blind spots. Different models have different blind spots, so combining them adds real diversity.
+- **Mixture-of-agents.** Several models each propose an answer. An aggregator model reads all the proposals and writes a combined answer. This can be repeated in layers, each layer's aggregators reading the previous layer's outputs. *(This is the "judge" way of combining from [[#6.1 How to sample and how to combine|§6.1]], with the candidates drawn from different models.)*
+- **Multi-agent debate.** Several model instances answer, read each other's answers and reasoning, and revise over a few rounds. The final answer is taken by vote or by a judge.
+
+These methods can help, but they must be compared fairly. A debate with three agents and three rounds costs nine or more calls, so **the right baseline is self-consistency with the same number of calls**, and that baseline is often competitive.
+
+### 6.18 When sampling pays off, and the gap that remains
+
+Two conditions summarize the section:
+- **Voting helps only when the correct answer is more common than any single wrong answer** ([[#6.9 When voting helps, and what it costs|§6.9]]).
+- **Best-of-N is capped by its verifier**: with a perfect one, such as passing tests, more samples keep helping, but with a noisy one the gains plateau and can reverse ([[#6.16 Best-of-N under three verifiers|§6.16]]).
+
+**The gap that remains.** The samples are independent, so compute is wasted. A chain that went wrong at step two is still run all the way to the end, and the chains that started well get no extra attention. **We pay full price for every failure.**
+
+---
+
+## 7. Search over Reasoning
+
+Sample-and-aggregate looks only at finished answers. The fix for paying full price on every failure is to **judge partial solutions, abandon the bad ones early, and spend the saved compute on the promising ones**. This is the "search" allocation of [[#5.1 Six ways to allocate extra effort|§5.1]] and the fourth row of the roadmap ([[#1.5 Roadmap|§1.5]]); ATML covers the same idea as verification-guided search ([[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.4 From verification to search|ATML L12 §4.4]]).
+
+### 7.1 Process reward models and PRM beam search
+
+The weak point so far is the evaluator. Asking the same model "is this partial solution promising?" is slow and unreliable. A **process reward model (PRM)** is a separate, usually small, model trained specifically to score **intermediate reasoning steps** (as opposed to an outcome reward model, which scores only the final answer; [[ATML_Lecture_8 - LLM Alignment#3.5 Sparse rewards, ORMs and PRMs|ATML L8 §3.5]], [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.3 Process verification|ATML L12 §4.3]]).
+- Its training data are solutions in which each step is labeled as correct or incorrect.
+- The labels come from human annotators, or are estimated automatically by completing a solution from that step many times and counting how often the final answer is right. *(Expanding on this: the automatic label is a Monte Carlo estimate of the step's value, the probability that a solution passing through it ends correctly; Math-Shepherd is a well-known example.)*
+
+A PRM makes a simple and effective search possible, a **beam search over reasoning steps** (the beam search of [[#2.2 Greedy decoding and beam search|§2.2]], but over whole steps scored by the PRM instead of tokens scored by likelihood):
+1. Keep $b$ partial solutions (the **beam**).
+2. For each, sample $k$ candidate next steps, giving $b \times k$ candidates.
+3. Score every candidate with the PRM and keep the best $b$.
+4. Repeat until the solutions are complete, then return the highest-scoring one.
+
+![[ATML_L12_beam_search.svg|640]]
+
+*Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.4 From verification to search|ATML L12 §4.4]]. One partial solution $S_t = (x, r_1, \dots, r_t)$ is extended by $J$ candidate next steps (here $k$); the verifier $V_\phi$ (here the PRM) scores each extension and the top $K$ (here $b$) form the next beam $B_{t+1}$.*
+
+**Worked example: one round of PRM beam search.** The pen problem again ([[#3.8 Chain of thought|§3.8]]), with $b = 2$ and $k = 3$. The beam holds two partial solutions, Beam 1: "12/3 = 4 groups of three." and Beam 2: "One pen costs 20/3 = 6.67 rupees." Each is extended in three ways (illustrative scores):
+
+| From | Candidate next step | PRM score | Kept |
+|---|---|---|---|
+| Beam 1 | Four groups cost 4 × 20 = 80 rupees. | 0.95 | Yes |
+| Beam 1 | Four groups cost 4 × 3 = 12 rupees. | 0.10 | |
+| Beam 1 | The cost is 12 × 20 = 240 rupees. | 0.05 | |
+| Beam 2 | 12 pens cost 12 × 6.67, about 80 rupees. | 0.80 | Yes |
+| Beam 2 | 12 pens cost 12 + 6.67 = 18.67 rupees. | 0.10 | |
+| Beam 2 | The change is 100 − 6.67 = 93.33 rupees. | 0.05 | |
+
+Six candidates are scored and the best two are kept. Here one comes from each beam member, but **both could have come from the same one**: the beam keeps the best $b$ candidates overall, not the best per parent. With $b = 4$ and $k = 4$, each round scores 16 candidates and keeps 4. Guided in this way, small models have matched much larger ones on math benchmarks. **The limitation: a PRM must be trained, and it works only in the domain it was trained for.**
+
+### 7.2 From independent chains to a tree
+
+PRM beam search already treats reasoning as a branching structure. Made explicit, **reasoning is a tree**:
+- The **root** is the problem.
+- Each **node** is a partial solution, meaning the steps taken so far.
+- Each **edge** is one candidate next thought.
+- A complete solution is a path from the root to a leaf.
+
+![[L11_chains_vs_tree.png|680]]
+
+*Left: four independent chains, as in sample-and-aggregate. Two fail early (red) and are still run to the end. Right: search evaluates each partial solution, prunes the ones judged hopeless (dashed red), and expands the rest, so compute goes only to the promising branches and one of them reaches the solution.*
+
+### 7.3 Three ingredients and Tree of Thoughts
+
+Every search method needs three ingredients:
+1. A **proposer** that generates candidate next thoughts from a node (the model).
+2. An **evaluator** that estimates how promising a partial solution is (the model itself, a trained scorer, or an external check).
+3. A **search strategy** that decides which node to expand next.
+
+**Tree of Thoughts (ToT)** uses the model for both proposing and evaluating, and a classical search strategy to organize the work:
+- **Breadth-first:** keep the best $b$ nodes at each level ($b$ is the **beam width**); expand each of them into $k$ candidate next thoughts, evaluate the children, and again keep the best $b$.
+- **Depth-first:** follow the most promising branch as far as possible, and **backtrack** to the most recent alternative when the evaluator declares a dead end.
+
+Breadth-first ToT is the beam search of [[#7.1 Process reward models and PRM beam search|§7.1]] with the PRM replaced by the model's own judgment.
+
+**One model, two prompts.** In Tree of Thoughts the proposer and the evaluator are the same model, called with two different prompts. The **propose prompt** asks for candidate next steps from the current state; the **value prompt** asks whether a state can still reach the goal, answering **sure**, **likely** or **impossible**. For the Game of 24 below (prompts shortened and paraphrased from the Tree of Thoughts paper):
+
+```text
+Input: 4 9 10 13
+Possible next steps:
+13 - 9 = 4 (left: 4 4 10)
+10 + 13 = 23 (left: 4 9 23)
+4 + 9 = 13 (left: 10 13 13)
+13 + 4 = 17 (left: 9 10 17)
+```
+
+```text
+Evaluate if the given numbers can reach 24 (sure / likely / impossible)
+4 4 10
+(10 - 4) * 4 = 24
+sure
+10 13 13
+13 + 13 - 10 = 16, 13 * 13 - 10 = 159
+impossible
+```
+
+### 7.4 Worked example - the Game of 24
+
+Use the numbers 4, 9, 10, 13 once each, with addition, subtraction, multiplication and division, to make 24. Search breadth-first with beam width $b = 2$.
+
+**Level 1.** The model proposes four first moves and rates what is left:
+- A: $13 - 9 = 4$, leaving 4, 4, 10. Rated **sure**, since $(10 - 4) \times 4 = 24$.
+- B: $10 + 13 = 23$, leaving 4, 9, 23. Rated **likely**, because 23 looks close to 24.
+- C: $4 + 9 = 13$ and D: $13 + 4 = 17$. Both are rated **impossible**.
+
+Keep the best two, A and B; C and D are pruned at once.
+
+**Level 2.** Both survivors are expanded. From A, $10 - 4 = 6$, leaving 4, 6, is rated sure, while $4 + 4 = 8$, leaving 8, 10, is rated impossible. From B, $23 + 9 = 32$ and $9 - 4 = 5$ both lead to states rated impossible. **The evaluator's optimism about B is corrected one level later.**
+
+**Level 3.** $4 \times 6 = 24$. The solution is $(10 - 4) \times (13 - 9) = 24$.
+
+![[L11_game24_tree.png|720]]
+
+*Breadth-first Tree of Thoughts with beam width 2 on 4, 9, 10, 13. Green: kept. Amber: kept on an optimistic rating (B, "likely"). Red, dashed: rated impossible and pruned. The ratings are illustrative, chosen to show the mechanics.*
+
+**What the example shows.**
+- **Early pruning saves work.** A single chain that happened to start with move C or D would have been lost from its first step, and still run to the end ([[#7.2 From independent chains to a tree|§7.2]]).
+- **The beam is insurance against a wrong rating.** Move B was rated likely and led nowhere. With $b = 2$ this cost a few calls; with $b = 1$ and an evaluator that preferred B, the search would have failed. The original paper reports the same effect: Tree of Thoughts solved about 45% of instances with $b = 1$ and about 74% with $b = 5$, against about 4% for chain of thought.
+- **The price is model calls.** This small tree used 4 propose calls (one at the root, one each for A and B, one for the final step) and 9 value calls (4 + 4 + 1 states rated): **13 calls where a single chain uses one.**
+
+**Search trades compute for the chance to abandon bad beginnings, and it is only as good as its evaluator.**
+
+### 7.5 Monte Carlo tree search - the motivation
+
+Tree of Thoughts trusts the evaluator's first impression: a branch that is rated poorly is discarded for good. But early estimates are noisy; in the Game of 24, move B was rated likely and led nowhere, and the mirror-image error (a good move rated poorly) would have lost the answer for good. A principled search should **keep refining its estimates**, and balance two pulls:
+- **Exploitation:** spend effort on branches that have looked good so far.
+- **Exploration:** occasionally try branches that have been tried little, in case their poor showing was bad luck.
+
+**Monte Carlo tree search (MCTS)** does this by keeping two numbers at every node and updating them again and again: the **visit count** (how many times the search has passed through this node) and the **average value** (the mean of all the evaluations collected beneath this node). How to trade the two pulls off is the classic **multi-armed bandit** problem, which comes first.
+
+### 7.6 The multi-armed bandit problem
+
+Stand in front of $K$ slot machines. A slot machine is nicknamed a "one-armed bandit", which gives the problem its name. Each machine pays out from its own unknown distribution. In every round we play one machine and see the reward for that machine only. The goal is to collect as much total reward as possible over $T$ plays. Every play serves two competing purposes:
+- **Exploit:** play the machine with the best average so far, to earn now.
+- **Explore:** play a less-tried machine, to learn whether it is actually better.
+
+Performance is measured by **regret**: the reward we would have earned by always playing the truly best machine, minus what we actually earned. A strategy that never explores can lock onto a bad machine forever, so its regret grows **linearly** with $T$. Good strategies achieve regret that grows only **logarithmically** with $T$, which is the best possible in general. *(Expanding on this: the logarithmic lower bound is Lai and Robbins, 1985. Intuitively, a good strategy still has to test each worse machine occasionally to stay sure it is worse, but it needs exponentially more evidence for each extra test, so the tests become rarer and rarer.)*
+
+**Three strategies.** Example: machine A has paid an average of 0.7 over 15 plays, machine B 0.5 over 4 plays, and machine C 0.4 on its single play. Which one do we play next?
+- **Epsilon-greedy:** play the best machine so far, except with a small probability $\epsilon$ play a random one. *(It explores blindly: a random play is as likely to go to a machine already known to be bad as to an untried one.)*
+- **UCB (upper confidence bound):** give each machine its average plus a bonus that shrinks as it is played more, then play the highest total. This is **optimism in proportion to our ignorance**.
+- **Thompson sampling:** keep a belief distribution over each machine's payout rate, draw one sample from each belief, and play the machine with the highest sample. C has been played once, so its belief is wide (a larger standard deviation) and its sample will sometimes land above A's, and then C gets played. A has been played 15 times, so its belief is narrow and its samples stay near 0.7. **In effect, each machine is played with the probability that it is the best one, given the evidence so far.**
+
+**What the belief is.** In Thompson sampling the belief is a whole probability distribution over what the machine's true payout rate might be: a curve saying how plausible each possible rate is, given the plays seen so far (in Bayesian terms, the **posterior**). Its **mean** is our best single guess, close to the observed average; its **standard deviation** is how unsure we are, which is what "wide" and "narrow" refer to, and it shrinks roughly like $1/\sqrt n$ after $n$ plays. With a uniform starting belief and a **Beta distribution**, the standard choice for rates between 0 and 1:
+- A after 15 plays: centered near 0.68 with a standard deviation of about 0.11, so its samples mostly fall between 0.5 and 0.9.
+- C after 1 play: centered near 0.47 with a standard deviation of about 0.25, so its samples range over almost the whole interval from 0 to 1.
+
+*(Expanding on where the numbers come from: a uniform prior is Beta(1, 1); after $n$ plays with total payout $s$ the posterior is Beta$(1 + s, 1 + n - s)$, with mean $\frac{1+s}{2+n}$. A has $s = 0.7 \times 15 = 10.5$, giving Beta(11.5, 5.5) with mean $11.5/17 = 0.68$; C has $s = 0.4$, giving Beta(1.4, 1.6) with mean $1.4/3 = 0.47$. The standard deviation of Beta$(\alpha, \beta)$ is $\sqrt{\alpha\beta/((\alpha+\beta)^2(\alpha+\beta+1))}$, which gives 0.11 and 0.25.)*
+
+![[CS5326_L11_bandit_beliefs.svg|640]]
+
+*Thompson-sampling beliefs for the three machines, computed as Beta posteriors. A (15 plays) is a narrow peak near 0.68; C (1 play) is almost flat, so a single draw from it lands above most of A's draws a fair share of the time (the region on the right where C's curve is above A's). B sits in between. Thompson sampling draws one number from each curve and plays the highest.*
+
+**Choosing a child in the search tree is the same problem: each child is a machine, and each evaluation is a play.**
+
+### 7.7 The selection rule (UCT)
+
+The standard rule for choosing a child is **UCT**, for **upper confidence bound applied to trees**: UCB from [[#7.6 The multi-armed bandit problem|§7.6]], applied at every node. For a child reached from state $s$ by action $a$,
+
+$$\text{UCT}(s, a) = Q(s, a) + c\sqrt{\frac{\ln N(s)}{N(s, a)}} \qquad\qquad\text{(15)}$$
+^eq-15
+
+- The **exploitation term** $Q(s, a)$ is the average value observed so far when taking this branch: branches that have paid off score high.
+- The **exploration bonus** uses two counts: $N(s)$, how many times the parent has been visited, and $N(s, a)$, how many times this child has been tried. The fraction is large when the child has been tried rarely relative to its parent. The **logarithm** lets the bonus of a neglected child keep growing as the parent is visited, but slowly. The **denominator** grows every time the child is tried, so the bonus shrinks as soon as we look at it. The **square root** comes from the statistics of averages: the uncertainty of an average of $n$ samples shrinks like $1/\sqrt n$.
+- The constant $c$ sets the balance: **a larger $c$ explores more.** *(In the classic UCB1 rule $c = \sqrt 2$, which is what gives the logarithmic regret of §7.6 for rewards in $[0, 1]$; in practice $c$ is tuned.)*
+
+### 7.8 Worked example - UCT over three iterations
+
+The three slot machines are now the three children of one node. The parent has been visited 20 times, so $\ln 20 = 3.0$, and $c = 1$.
+- Child A: average 0.7, tried 15 times. Bonus $\sqrt{3.0/15} = 0.45$. Score $0.7 + 0.45 = 1.15$.
+- Child B: average 0.5, tried 4 times. Bonus $\sqrt{3.0/4} = 0.87$. Score $0.5 + 0.87 = 1.37$.
+- Child C: average 0.4, tried once. Bonus $\sqrt{3.0/1} = 1.73$. Score $0.4 + 1.73 = 2.13$.
+
+**The search selects C, even though its average is the lowest.** The reasoning is sound: one try is too little evidence to give up on it.
+
+**What happens if C disappoints?** C was evaluated and returned a value of 0. Before selecting again, backpropagate ([[#7.9 The four phases of MCTS|§7.9]]): C's average becomes $(0.4 + 0)/2 = 0.20$ over 2 tries, and the parent has now been visited 21 times, so $\ln 21 = 3.04$. Recomputing, A scores $0.7 + \sqrt{3.04/15} = 0.7 + 0.45 = 1.15$, B scores $0.5 + \sqrt{3.04/4} = 0.5 + 0.87 = 1.37$, and C scores $0.20 + \sqrt{3.04/2} = 0.20 + 1.23 = 1.43$. **The search selects C again, but only just.** Its average halved and its bonus fell from 1.73 to 1.23, yet two tries are still little evidence. If C returns 0 once more, its score drops to 1.15 and B takes over with 1.38. Following this for three iterations (each value is between 0, a dead end, and 1, a solved problem, and scores are recomputed before every selection):
+
+| Iteration | Parent visits | Score A | Score B | Score C | Selected | Value returned | Update |
+|---|---|---|---|---|---|---|---|
+| 1 | 20 | 1.15 | 1.37 | **2.13** | C | 0 | C: average 0.20 over 2 tries |
+| 2 | 21 | 1.15 | 1.37 | **1.43** | C | 0 | C: average 0.13 over 3 tries |
+| 3 | 22 | 1.15 | **1.38** | 1.15 | B | 0.9 | B: average 0.58 over 5 tries |
+
+![[CS5326_L11_uct_trace.svg|760]]
+
+*Each UCT score split into its average (blue) and exploration bonus (orange), for the three iterations of the table and the fourth that follows. C's huge bonus at iteration 1 comes from a single try; each zero lowers both its average and its bonus, until at iteration 3 B's total is highest. B's 0.9 raises its average to 0.58, so at iteration 4 it leads with 1.37 against 1.16 for both A and C.*
+
+What the trace shows:
+- **One bad result did not end C.** At iteration 2 it still had the highest score, $0.20 + 1.23 = 1.43$.
+- After two bad results both its average and its bonus had dropped, and attention moved to B.
+- B's good result raised its average to $(0.5 \times 4 + 0.9)/5 = 0.58$, so B is selected again at iteration 4, with 1.37 against 1.16 for A and for C.
+
+**No branch is ever pruned.** A poor branch simply stops being chosen, and can return if the others disappoint. This is the fix for ToT's weakness in [[#7.5 Monte Carlo tree search - the motivation|§7.5]].
+
+### 7.9 The four phases of MCTS
+
+Every node stores a visit count $N$ and an average value $Q$. MCTS repeats four phases, and each repetition is one **iteration**:
+
+1. **Select.** Start at the root. At each node, compute the UCT score of every child ([[#^eq-15|eq. (15)]]) and move to the child with the highest score. Stop at the first node that has fewer than $k$ children, where $k$ is the number of next thoughts allowed per node. *(In the example: C has the highest score, 2.13, so the search moves to C. C has no children yet, so selection stops there.)*
+2. **Expand.** Ask the model for one next thought from that node, and add it to the tree as a new child with $N = 0$. *(C gets its first child.)*
+3. **Evaluate.** Give the new child a value $v$ between 0 and 1. Either ask the model to rate it, or let the model finish the solution quickly from there and check the final answer. *(The new child turns out to be a dead end, so $v = 0$.)*
+4. **Backpropagate.** For every node on the path from the new child back up to the root, count one more visit and fold $v$ into the average:
+
+$$N \leftarrow N + 1, \qquad Q \leftarrow Q + \frac{v - Q}{N} . \qquad\qquad\text{(16)}$$
+^eq-16
+
+The second rule is a **running mean**: after the update, $Q$ is the average of all $N$ values seen beneath the node, where $v$ is the value the Evaluate phase gave the newly added child (0 for a dead end, 1 for solved). Why this form? Because $Q$ is already an average of the earlier $N - 1$ values, not their sum, so to average in one more value we first recover the old sum:
+
+$$Q_{\text{new}} = \frac{Q \times (N - 1) + v}{N} = \frac{QN - Q + v}{N} = Q + \frac{v - Q}{N} .$$
+
+In the example, C goes from $N = 1$, $Q = 0.4$ to $N = 2$, $Q = 0.4 + (0 - 0.4)/2 = 0.20$, and the parent goes from 20 visits to 21. *("Backpropagate" here means passing a value up the tree; it has nothing to do with gradients.)*
+
+![[L11_mcts_iteration.png|720]]
+
+*One iteration of Monte Carlo tree search. (1) The highlighted path is selected by following the highest UCT score. (2) A new thought is added below the selected node. (3) It is evaluated, here with value 0.8. (4) The value updates $Q$ and the visit counts of every node on the path up to the root.*
+
+**The budget.** The loop stops after a fixed number of iterations, or a fixed number of model calls. Each iteration costs one call to propose and at least one call to evaluate.
+
+**The final answer.** A common choice is to walk down from the root through the **most visited** child at each level until a complete solution is reached. Visit counts are more trustworthy than averages here, because a high average may rest on a single lucky evaluation (as C's 0.4 did).
+
+**Nothing is ever deleted from the tree. The four phases only decide where the next model call is spent.**
+
+### 7.10 From game trees to reasoning trees
+
+MCTS was designed for board games (it is the search inside AlphaGo). To use it for reasoning, each piece must be given a meaning:
+
+| MCTS concept | In a board game | In language model reasoning |
+|---|---|---|
+| State (a node) | A board position | The question plus the thoughts written so far |
+| Action (an edge) | A legal move | One candidate next thought, sampled from the model |
+| Expansion | List the legal moves | Sample a few candidate next thoughts |
+| Evaluation | Play random moves to the end and see who wins | Ask the model to rate the state, or complete the solution quickly and check it |
+| Reward | Win or loss, given by the rules | A self-rating, a verifier's score, or feedback from an environment |
+
+**In a game, the rules supply the moves and the winner. In reasoning, the model usually supplies both.** That is why the choice of evaluator matters more than the choice of search strategy. The next two methods differ exactly in where the evaluation comes from.
+
+### 7.11 RAP - the model as agent and as world model
+
+**RAP (Reasoning via Planning)** runs MCTS with the model playing two roles at every step:
+- **Agent:** given the current state, propose a few candidate actions.
+- **World model:** given a state and an action, write out the state that results.
+
+**Why the second role matters.** In a plain chain of thought the model never writes down where things stand: it has to work out the current situation from the whole transcript, and it loses track. With a world model, every node of the tree holds an **explicit state**, and each new step is reasoned from that state alone.
+
+A **world model** is a predictor of consequences: given the current state and an action, it tells you the next state, without actually performing the action. It lets you try actions "in your head" and plan ahead before committing to anything real; a chess player who thinks "if I move the knight there, the board will look like this" is using one. In RAP the language model plays this role: given "yellow is on red, the hand is empty" and "unstack yellow from red", it writes "the hand is holding yellow, red is clear". **The catch: its predictions can be wrong, and nothing checks them.**
+
+**Example: Blocksworld**, a classic planning puzzle. A few colored blocks sit on a table, some stacked on others; a hand can hold one block at a time; only a block with nothing on top of it can be moved; the task is to reach a target arrangement, such as "the red block is on the blue block". One step of the search:
+- **State (a node):** "The red block is on the table. The yellow block is on the red block. The blue block is on the table. The hand is empty."
+- **The agent proposes actions (edges):** "Pick up the blue block." and "Unstack the yellow block from the red block."
+- **The world model writes the next state** for the second action: "The red block is on the table. The blue block is on the table. The hand is holding the yellow block."
+- **The reward** scores each action without leaving the model: how likely the model finds the action, given the state, and how well the predicted state matches the goal.
+
+MCTS then runs its four phases ([[#7.9 The four phases of MCTS|§7.9]]) on this tree. The second action is the right one: red cannot be moved until yellow is off it.
+
+![[L11_rap_blocksworld.png|560]]
+
+*RAP on Blocksworld. Top: from the current state (yellow on red, blue on the table; goal red on blue), the agent proposes two actions and the world model predicts each resulting state: picking up blue leaves red still under yellow, while unstacking yellow leaves red clear. Bottom: the full plan, unstack yellow from red, put down yellow, pick up red, stack red on blue.*
+
+**RAP searches inside the model's imagination. Nothing is checked against the real world.**
+
+### 7.12 LATS - search with a real environment
+
+**LATS (Language Agent Tree Search)** is MCTS in which the actions are carried out for real. RAP asks the model to imagine what an action does; **LATS asks the world**. The **environment** is whatever answers back when the model acts: a code interpreter that runs a program and its tests, or a search tool or a website that returns a page. Three things change compared with RAP:
+1. Actions are **executed**, and the result comes back as an **observation**.
+2. The observation enters the **evaluation**, next to the model's own rating.
+3. When an attempt fails, the model writes a short **reflection** on why, and later attempts see it. *(This is the Reflexion idea of verbal self-feedback stored in memory, built into the search.)*
+
+**One requirement: the search must be able to return to an earlier state.** This is easy when an action only reads, or when the environment can be reset, as when code is run again. It is not possible when an action cannot be undone, such as sending an email. *(MCTS keeps returning to old nodes, [[#7.8 Worked example - UCT over three iterations|§7.8]], so an irreversible action breaks it.)*
+
+![[L11_rap_vs_lats.png|560]]
+
+*RAP vs LATS. RAP imagines the action: the world model predicts "if I poke it, it will wake up angry", and nothing actually happens. LATS executes it: it pokes the tiger and reads the observation, with real feedback, real consequences and no undo. LATS then reflects on the failure ("Note to self: never wake a sleeping tiger") so that the next attempt sees the note.*
+
+**Example: LATS on a coding task.** Task: write a function that returns the median of a list of numbers.
+- **Act.** The model writes a candidate program. It becomes a new child node.
+- **Execute.** The environment runs the tests and returns an observation: "3 of 5 tests pass. The 2 failures are lists of even length."
+- **Evaluate.** The value combines the fraction of tests passed, 0.6, with the model's own rating of the attempt, and it is backpropagated exactly as before.
+- **Reflect.** Because the attempt failed, the model writes a note: "The function returns the middle element only. For an even length it must average the two middle elements." The next candidate is written with this note in view.
+
+**LATS is the first method in this lecture where the evaluation is not purely the model's own opinion.** Proposing an action, executing it and reading the feedback is **the loop of an agent**, which is where the course goes next. *(The unit tests here play the near-perfect verifier of [[#6.13 Case 1 - a perfect verifier|§6.13]], now applied to partial attempts.)*
+
+| | RAP | LATS |
+|---|---|---|
+| Search | MCTS | MCTS |
+| What an action does | imagined by the model (world model) | executed in a real environment |
+| Evaluation | model's likelihood + predicted-state match to goal | observation (e.g. tests passed) + model's rating |
+| After a failure | nothing | written reflection, seen by later attempts |
+| Requirement | none beyond the model | environment must allow returning to an earlier state |
+
+### 7.13 When search pays off, and what it costs
+
+Search pays off under three conditions:
+1. **The task decomposes into steps**, so that there are meaningful partial solutions.
+2. **Partial states can be evaluated reliably.** Otherwise search is expensive random wandering.
+3. **Mistakes are detectable before the end.**
+
+Puzzles, mathematics and code satisfy all three. Open-ended writing does not: half an essay cannot easily be scored as "on track to be a good essay".
+
+**The cost is real.** A breadth-first search with beam width $b$, $k$ candidates per kept node and depth $d$ makes about $b \times k \times d$ generation calls and a similar number of evaluation calls. With $b = 5$, $k = 5$ and $d = 3$ that is about 75 generations and 75 evaluations, for a question that a direct answer handles in one call. **Search should be justified by measurement at equal budget**: on many tasks plain best-of-N with a good verifier is competitive with elaborate search that uses the same number of tokens (the same equal-budget rule as for ensembles in [[#6.17 Ensembles across models|§6.17]]).
+
+### 7.14 A map of the methods, and the gap that remains
+
+Each method in this section is a choice of search strategy (columns) and a choice of evaluator (rows):
+
+| Evaluator | Breadth-first or depth-first | Beam search | Monte Carlo tree search |
+|---|---|---|---|
+| The model's own judgment | Tree of Thoughts | | RAP |
+| A trained scorer (PRM) | | PRM beam search | |
+| Feedback from an environment | | | LATS (with the model's own rating) |
+
+**The gap that remains.** In the top row, the evaluator is the same model that made the mistake. A model that believes a wrong step is right will both propose it and rate it highly. **Search organizes the model's judgment more efficiently but does not make that judgment more trustworthy.** The next row of the roadmap, refinement loops with feedback from outside the model ([[#1.5 Roadmap|§1.5]]), takes this up.
 
 ---
 
@@ -801,7 +1213,14 @@ The deck ends here, announcing that coverage is computed first and then three ki
 | Majority of 3 | $p^3 + 3p^2(1-p)$ | [[#6.4 Majority of three chains\|§6.4]] |
 | Binomial coefficient | $\binom{N}{k} = \frac{N!}{k!(N-k)!}$ | [[#6.5 Majority of five chains\|§6.5]] |
 | Majority of $N$ | $\sum_{k > N/2}\binom{N}{k}p^k(1-p)^{N-k}$ | [[#6.6 The general majority formula\|§6.6]], [[#6.7 With two answers, voting cuts both ways\|§6.7]] |
-| Coverage (pass@N) | $1 - (1-p)^N$ | [[#6.11 Best-of-N - replace the vote with a scorer\|§6.11]], [[Lecture_10_Neural_Scaling_Laws#16.2 Repeated sampling and pass@k\|L10 §16.2]] |
+| Coverage (pass@N), [[#^eq-12\|eq. (12)]] | $1 - (1-p)^N$; = delivered accuracy with a perfect verifier | [[#6.12 Coverage - is there a correct candidate at all\|§6.12]], [[#6.13 Case 1 - a perfect verifier\|§6.13]], [[Lecture_10_Neural_Scaling_Laws#16.2 Repeated sampling and pass@k\|L10 §16.2]] |
+| Delivered accuracy | $P(\text{coverage}) \times P(\text{correct selected} \mid \text{coverage})$ | [[#6.12 Coverage - is there a correct candidate at all\|§6.12]] |
+| Verifier precision, [[#^eq-13\|eq. (13)]] | $\frac{pa}{pa + (1-p)b}$ (0.69 for $p=0.2, a=0.9, b=0.1$) | [[#6.14 Case 2 - a noisy accept-or-reject verifier\|§6.14]], [[#6.16 Best-of-N under three verifiers\|§6.16]] |
+| Foolable scorer, [[#^eq-14\|eq. (14)]] | $0.96^N - 0.76^N$ (peak 0.61 at $N = 8$) | [[#6.15 Case 3 - a scorer that can be fooled\|§6.15]], [[#6.16 Best-of-N under three verifiers\|§6.16]] |
+| Beta posterior (Thompson) | Beta$(1+s, 1+n-s)$, mean $\frac{1+s}{2+n}$ | [[#7.6 The multi-armed bandit problem\|§7.6]] |
+| UCT, [[#^eq-15\|eq. (15)]] | $Q(s,a) + c\sqrt{\ln N(s)/N(s,a)}$ | [[#7.7 The selection rule (UCT)\|§7.7]], [[#7.8 Worked example - UCT over three iterations\|§7.8]] |
+| Backpropagation (running mean), [[#^eq-16\|eq. (16)]] | $N \leftarrow N+1$, $Q \leftarrow Q + (v - Q)/N$ | [[#7.9 The four phases of MCTS\|§7.9]] |
+| Search cost | $\approx b \times k \times d$ generations + as many evaluations | [[#7.13 When search pays off, and what it costs\|§7.13]] |
 
 ---
 
@@ -841,4 +1260,29 @@ The deck ends here, announcing that coverage is computed first and then three ki
   - Majority of $N$ is a binomial tail: $p = 0.6$ gives 0.648 (3), 0.683 (5), 0.903 (41). With $p < 0.5$ and two answers, voting makes things worse.
   - Plurality helps whenever the correct answer beats each single wrong answer (0.4 vs 0.2 ×3 gives 0.89 at $N = 41$); errors that agree get amplified.
   - Caveats: chains from one model are correlated, so real gains are smaller; temperature must be above 0. Cost is $N\times$ tokens, but parallel.
-  - USC lets a judge pick the most consistent free-form candidate. Best-of-N needs both coverage and selection (continued in part 2).
+  - USC lets a judge pick the most consistent free-form candidate. Best-of-N needs both coverage and selection.
+- **Best-of-N and its verifiers ([[#6.12 Coverage - is there a correct candidate at all|§6.12]]–[[#6.16 Best-of-N under three verifiers|§6.16]])**
+  - Coverage $1-(1-p)^N$ is the ceiling (0.2 → 0.99 at $N = 20$); the verifier decides how much is delivered.
+  - Perfect verifier (unit tests): delivered = coverage, so sampling keeps helping.
+  - Noisy accept/reject: accuracy plateaus at precision $pa/(pa + (1-p)b)$ = 0.69, whatever $N$; the limit is the verifier, not the generator.
+  - Foolable scorer: $0.96^N - 0.76^N$ peaks at $N = 8$ (0.61) and falls to 0.13 at $N = 50$, because arg max selects for extreme scores.
+- **Ensembles and the sampling gap ([[#6.17 Ensembles across models|§6.17]], [[#6.18 When sampling pays off, and the gap that remains|§6.18]])**
+  - Mixture-of-agents and multi-agent debate add cross-model diversity; compare with self-consistency at the same number of calls.
+  - Independent samples run failed chains to the end: full price for every failure.
+- **Search over reasoning ([[#7. Search over Reasoning|§7]])**
+  - Judge partial solutions, prune early, spend saved compute on promising branches; reasoning is a tree (root = problem, node = partial solution, edge = next thought).
+  - PRM: small model trained on step labels (human or Monte Carlo); PRM beam search keeps the best $b$ of $b \times k$ extensions; domain-bound.
+  - Three ingredients: proposer, evaluator, search strategy. Tree of Thoughts = same model proposes and rates (sure/likely/impossible), BFS or DFS.
+  - Game of 24: pruning saves work, the beam insures against an optimistic rating, 13 calls vs 1; ToT 4% (CoT) → 45% ($b=1$) → 74% ($b=5$).
+- **MCTS ([[#7.5 Monte Carlo tree search - the motivation|§7.5]]–[[#7.10 From game trees to reasoning trees|§7.10]])**
+  - Fixes ToT's one-shot pruning: keep refining estimates; balance exploitation and exploration (a bandit problem; good regret is logarithmic).
+  - Epsilon-greedy explores blindly; UCB = optimism in proportion to ignorance; Thompson samples from Beta beliefs (each arm played with its probability of being best).
+  - UCT $= Q + c\sqrt{\ln N(s)/N(s,a)}$: C (0.4, 1 try) scores 2.13 and is chosen over A (0.7, 15 tries); two zeros later B takes over.
+  - Select → expand → evaluate → backpropagate ($Q \leftarrow Q + (v-Q)/N$); final answer follows most-visited children; nothing is pruned.
+  - In games the rules give moves and winner; in reasoning the model gives both, so the evaluator matters more than the strategy.
+- **RAP, LATS and the limits of search ([[#7.11 RAP - the model as agent and as world model|§7.11]]–[[#7.14 A map of the methods, and the gap that remains|§7.14]])**
+  - RAP: model = agent + world model (explicit state per node), searched in imagination; predictions go unchecked.
+  - LATS: actions executed in an environment; observation enters the value; reflections after failures; needs resettable actions. The agent loop.
+  - Search pays off when tasks decompose, partial states are reliably scorable and mistakes show early; cost ≈ $bkd$ generations + evaluations (75 + 75).
+  - Justify search at equal budget; best-of-N with a good verifier is often competitive.
+  - With the model as its own evaluator, search organizes its judgment but does not make it more trustworthy.
