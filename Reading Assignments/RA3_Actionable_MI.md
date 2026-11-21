@@ -123,6 +123,10 @@ where $x^{l,\text{mid}}$ is the intermediate state after the MHA block. Normaliz
 
 **Why the additive structure matters for MI.** Unrolling [[#^eq-1|eq. (1)]] and [[#^eq-2|eq. (2)]] gives $x^L = x^0 + \sum_l h^l_{\text{attn}} + \sum_l h^l_{\text{ffn}}$: the final state is a *sum* of every component's output. *(Expanding on this:)* so the final prediction can be decomposed into individual component contributions, and each head or FFN can be studied by what it writes into the stream. Most methods in [[#3. Localizing Methods|§3]] rely on this; [[#9.4 Information flow in Transformer blocks (D.1)|§9.4]] gives the read/write picture.
 
+![[CS5326_RA3_residual_stream.svg|760]]
+
+*The residual stream as a shared channel ([[#^eq-1|eq. 1]], [[#^eq-2|eq. 2]]). Each MHA and FFN block reads the current state and adds its output back with a $+$; nothing overwrites the stream. That is why $x^L$ is a plain sum of component outputs, and why one head or FFN can be studied, patched or ablated on its own.*
+
 ### 2.2 Multi-head attention
 
 MHA lets tokens gather information from other positions through $H$ independent heads ([[Lecture_05_Attention_and_Multi_Head_Attention#3. Multi-Head Attention: The First Pass|Lecture 5 §3]]). For head $h$ at layer $l$ the learnable weights are $W_Q^{l,h}, W_K^{l,h}, W_V^{l,h} \in \mathbb R^{d_{\text{model}}\times d_{\text{head}}}$ and the output projection $W_O^{l,h} \in \mathbb R^{d_{\text{head}}\times d_{\text{model}}}$. With $N$ tokens, the **attention score matrix** $A^{l,h} \in \mathbb R^{N\times N}$ is
@@ -145,6 +149,10 @@ Following Geva et al. (2021, 2022), $W_{\text{up}}$ and $W_{\text{down}}$ are vi
 
 *(Expanding on the key–value reading:)* writing [[#^eq-4|eq. (4)]] neuron by neuron, $h^l_{\text{ffn}} = \sum_j s^l_j\, v_j^l$ with $s^l_j = \sigma(x^{l,\text{mid}}\cdot k_j^l)$. Each key is a pattern detector: its activation says how strongly the input matches. Each value is what that neuron writes into the residual stream when it fires. So the FFN looks up memories (values) by similarity to stored patterns (keys).
 
+![[CS5326_RA3_ffn_kv.svg|720]]
+
+*[[#^eq-4|Eq. (4)]] read neuron by neuron. Key $k_j$ scores how well the input matches a pattern, the activation $s_j$ is that score after $\sigma$, and value $v_j$ is added to the output in proportion to it. Editing $k_j$ changes what triggers a memory; editing $v_j$ changes what the memory says, which is what targeted optimization does in [[#4.2 Targeted optimization|§4.2]].*
+
 > [!warning] Possible source inconsistency
 > The paper calls $k_j^l$ "the $j$-th row of $W_{\text{up}}^l$" and $v_j^l$ "the $j$-th column of $W_{\text{down}}^l$". With the shapes the paper gives ($W_{\text{up}} \in \mathbb R^{d_{\text{model}}\times d_{\text{ff}}}$, row vectors multiplied on the left), neuron $j$'s key is a **column** of $W_{\text{up}}$ (length $d_{\text{model}}$) and its value a **row** of $W_{\text{down}}$. Rows and columns are swapped relative to the row-vector convention; the meaning, one key and one value vector per neuron, is unaffected.
 
@@ -162,6 +170,10 @@ with learnable $W_{\text{enc}} \in \mathbb R^{d_{\text{model}}\times d_{\text{SA
 $$\mathcal L = \lVert x^l - \hat x^l\rVert_2^2 + \lambda\lVert a\rVert_1.$$
 
 The **SAE feature** $f_j$ is the $j$-th row of $W_{\text{dec}}$, a semantic direction in the residual stream, and the **feature activation** $a_j$ (the $j$-th entry of $a$) measures how strongly it is present in the input. *(Expanding on why this works:)* the $\ell_1$ penalty forces only a few of the many features to be active for any input, so each feature is pushed to stand for one concept; the reconstruction term makes sure the features still explain $x^l$. Practical details (expansion factor, dead latents, feature absorption, pre-trained SAE suites) are in [[#9.5 SAEs in practice (D.2)|§9.5]].
+
+![[CS5326_RA3_sae.svg|720]]
+
+*(a) Superposition: three concept directions packed into a 2-d space, so each axis (neuron) responds to a mix of them. (b) The SAE of [[#^eq-5|eq. (5)]] maps $x^l$ to a much wider, mostly-zero code $a$; each active entry $a_j$ selects one dictionary row $f_j$, and their weighted sum rebuilds $x^l$.*
 
 ### 2.5 Notation summary
 
@@ -222,6 +234,10 @@ $$F(o_j + \Delta o_j) \approx F(o_j) + \nabla_{o_j}F(x)^\top\Delta o_j.$$
 
 It is **data-dependent and costs extra compute** for backpropagation, so it is often a lightweight ranking step before causal attribution. Pairing it with causal attribution also gives a contrastive signal through the counterfactual logit gap $\lvert\text{logit}(x) - \text{logit}(x_{\text{cf}})\rvert$.
 
+![[CS5326_RA3_causal_vs_gradient.svg|780]]
+
+*Measuring versus estimating the effect of an object. (a) Causal attribution ([[#3.2 Causal attribution|§3.2]]) patches layer 2's state from the Eiffel run into the Colosseum run and checks whether the answer flips: exact, but one forward pass per object. (b) Gradient detection follows the tangent at the current value down to $o_j=0$: one backward pass scores every object, but the estimate misses whatever curvature $F$ has between $o_j$ and 0, so large estimates still need the check in (a).*
+
 ### 3.4 Probing
 
 The first three methods ask how much an object *affects* the output. Probing asks what information an object *contains*.
@@ -244,6 +260,10 @@ $$p = \operatorname{softmax}(zW_U).$$
 
 Its scope is **direct semantic mapping**: unlike probing, it gives a **zero-shot** view with no auxiliary training. Case studies for each object type are in [[#9.6 Vocabulary projection case studies (E.1)|§9.6]].
 
+![[CS5326_RA3_probe_vs_lens.svg|700]]
+
+*Two ways to read what a residual state contains. A probe ([[#3.4 Probing|§3.4]]) is a new classifier trained on labels, so it can decode any concept but costs data and training. The logit lens reuses the model's own frozen $W_U$, so it is free but can only answer in vocabulary tokens.*
+
 ### 3.6 Circuit discovery
 
 The previous methods score objects one at a time. Circuit discovery looks for how they connect.
@@ -257,6 +277,10 @@ The previous methods score objects one at a time. Circuit discovery looks for ho
 
 Its scope is **causal subgraph identification**: extracting a minimally sufficient subnetwork, across layers, that mediates a behaviour. It relies on causal attribution for validation and often uses gradient signals to propose candidate edges, so it combines [[#3.2 Causal attribution|§3.2]] and [[#3.3 Gradient detection|§3.3]] at the level of edges; [[#9.10 Edge Attribution Patching (E.5)|§9.10]] shows how.
 
+![[CS5326_RA3_circuit.svg|680]]
+
+*A circuit is a subset of edges, not of nodes. The pink path from the embedding to the target logit is the candidate $\mathcal C$; every dashed edge is patched or ablated, and $\mathcal C$ counts as faithful only if $F(x)$ survives. The head and FFN labels are illustrative.*
+
 ### 3.7 The six methods side by side
 
 | Method | Question it answers | Needs training? | Cost | Typical objects |
@@ -269,6 +293,10 @@ Its scope is **causal subgraph identification**: extracting a minimally sufficie
 | Circuit discovery | Which pathway implements it? | sometimes (SAE/transcoder) | high | edges between objects |
 
 A pattern runs through the survey: a cheap method proposes candidates (magnitude, gradient, probing) and causal attribution confirms them.
+
+![[CS5326_RA3_screen_confirm.svg|780]]
+
+*The six localizing methods as one workflow, ordered by cost. The four grey methods propose candidates; causal attribution confirms that a candidate is necessary, and circuit discovery applies the same test to edges. Only confirmed objects go on to steering in [[#4. Steering Methods|§4]].*
 
 ---
 
@@ -326,18 +354,26 @@ How $v$ is computed in each case is in [[#9.7 Deriving steering vectors (E.2)|§
 | Persistence | per forward pass | permanent | additive, removable |
 | Scope (paper's label) | inference-time activation control | persistence and surgical precision | additive directionality |
 
+![[CS5326_RA3_steering.svg|760]]
+
+*The three steering operations. (a) Amplitude manipulation keeps an object's direction and changes its size, or replaces it with zero, its mean or a target value. (b) Vector arithmetic moves a state along the direction $v$ between the mean activations with and without the attribute, by an amount $\alpha$. (c) Targeted optimization changes the weights themselves, but only the localized subset $w$; everything else is frozen.*
+
 ---
 
 ## 5. Applications — Improve Alignment
 
 The rest of the survey shows the pipeline in use. Each application area is summarized as a few **paradigms**, combinations of a localizing method from [[#3. Localizing Methods|§3]] and a steering method from [[#4. Steering Methods|§4]]. Alignment comes first: making the model safer, fairer and controllable in persona.
 
+![[CS5326_RA3_app_matrix.svg|640]]
+
+*Which methods each application area in §5–§7 uses, as described in this note. Blue dots are localizing methods and orange dots steering methods. Safety (§5.1) names its target objects but no localizing method. In §7.2, the layer skipping and token pruning are counted as amplitude manipulation (ablation), and quantization is not one of the three steering methods. Read across a row to see an area's recipe, or down a column to see where a method is used.*
+
 ### 5.1 Safety and reliability
 
 Two steering paradigms dominate.
 
-1. **Component-level manipulation**, via amplitude manipulation and targeted optimization. Work here localizes specialized attention heads, neurons and SAE features that encode toxicity, harmfulness or hallucination. Mitigation is then usually **amplitude manipulation** to ablate or downscale those activations during the forward pass. Targeted optimization offers a **persistent** alternative, updating parameters within the identified safety circuits, neurons, layers or vectors.
-2. **Vector arithmetic.** Studies have established that high-level concepts such as **truthfulness, refusal and instruction following** are mediated by specific directions in latent space. Injecting steering vectors along them can inhibit hallucinations, correct failed refusals, or improve instruction following, bolstering safety and reliability while preserving general capabilities.
+1. **Component-level manipulation**, via amplitude manipulation and targeted optimization. Work here <mark style="background: #ABF7F7A6;">localizes specialized attention heads, neurons and SAE features that encode toxicity, harmfulness or hallucination</mark>. <mark style="background: #FFF3A3A6;">Mitigation is then usually amplitude manipulation to ablate or downscale those activations</mark> during the forward pass. <mark style="background: #FFF3A3A6;">Targeted optimization offers a **persistent** alternative</mark>, updating parameters within the identified safety circuits, neurons, layers or vectors.
+2. **Vector arithmetic.** Studies have established that high-level concepts such as **truthfulness, refusal and instruction following** are mediated by <mark style="background: #ABF7F7A6;">specific directions in latent space</mark>. <mark style="background: #FFF3A3A6;">Injecting steering vectors along them can inhibit hallucinations, correct failed refusals, or improve instruction following</mark>, bolstering safety and reliability while preserving general capabilities.
 
 ### 5.2 Fairness and bias
 
@@ -407,7 +443,7 @@ Two paradigms:
 
 ### 8.1 Conclusion
 
-The survey reframes MI from a mainly observational endeavour into a practical, actionable paradigm. Under the unified **Locate, Steer, and Improve** pipeline it shows how interpretable objects can be precisely **localized**, causally **manipulated**, and used to **improve** alignment, capability and efficiency. The authors' reading of the literature is that many recent advances, from safety and persona alignment to knowledge editing and sparse fine-tuning, are most effective when grounded in explicit mechanistic intervention. Challenges and future directions are in Appendix A (outside this note's scope).
+The survey reframes MI from a mainly observational endeavour into a practical, actionable paradigm. Under the unified **Locate, Steer, and Improve** pipeline it shows how interpretable objects can be precisely **localized**, causally **manipulated**, and used to **improve** alignment, capability and efficiency. The authors' reading of the literature is that many recent advances, from safety and persona alignment to knowledge editing and sparse fine-tuning, are most effective when grounded in explicit mechanistic intervention. Challenges and future directions are in Appendix A.
 
 ### 8.2 Limitation
 
