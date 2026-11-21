@@ -126,11 +126,11 @@ $$\text{score}(\text{dog}, \text{bites}) = (W_q e_{dog})\cdot(W_k e_{bites})$$
 
 is identical in "Dog bites man" and "Man bites dog". Every pair behaves this way, so the two attention matrices are the same up to relabeling rows and columns:
 
-| "Dog bites man" | Dog | bites | man |
-|---|---|---|---|
-| **Dog** | 0.34 | 0.41 | 0.25 |
-| **bites** | 0.30 | 0.38 | 0.32 |
-| **man** | 0.22 | 0.44 | 0.34 |
+| "Dog bites man" | Dog  | bites | man  |
+| --------------- | ---- | ----- | ---- |
+| **Dog**         | 0.34 | 0.41  | 0.25 |
+| **bites**       | 0.30 | 0.38  | 0.32 |
+| **man**         | 0.22 | 0.44  | 0.34 |
 
 | "Man bites dog" | Man | bites | dog |
 |---|---|---|---|
