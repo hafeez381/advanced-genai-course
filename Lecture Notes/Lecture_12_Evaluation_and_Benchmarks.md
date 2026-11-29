@@ -8,7 +8,7 @@ tags:
 ---
 
 %% nav:start %%
-[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_11_Inference_Time_Improvements_Part1]]
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_11_Inference_Time_Improvements_Part1]] · → [[Lecture_13_LLM_Agents]]
 Concepts: [[Perplexity]], [[BLEU]], [[BERTScore]], [[pass@k]], [[Cohen's Kappa]], [[LLM-as-Judge]], [[Calibration]], [[Benchmark Contamination]]
 %% nav:end %%
 
@@ -17,7 +17,7 @@ Concepts: [[Perplexity]], [[BLEU]], [[BERTScore]], [[pass@k]], [[Cohen's Kappa]]
 *[[Lecture_11_Inference_Time_Improvements_Part1|Lecture 11]] showed that the same frozen model can score very differently depending on how it is run: one attempt or ten, voting or a verifier. That raises the question this lecture takes up: when someone reports a score, what does the number actually tell us, and when should we believe it?*
 
 > [!info] Where this sits
-> This is Part 1 of a three-lecture module on evaluation (scoring outputs and reading benchmarks). Parts 2 and 3 cover leaderboards, RAG pipelines and agents, then red teaming. The professor numbers this deck's sections 1.1–1.9; here they are §2–§10, and §1 is the module's opening. Part 3 of the inference-time lecture will continue [[Lecture_11_Inference_Time_Improvements_Part1|Lecture 11]] separately.
+> This is Part 1 of a three-lecture module on evaluation (scoring outputs and reading benchmarks). Parts 2 and 3 cover leaderboards, RAG pipelines and agents ([[Lecture_14_Evaluation_and_Benchmarks_Part2|Lecture 14]]), then red teaming ([[Lecture_15_Evaluation_and_Benchmarks_Part3|Lecture 15]]). The professor numbers this deck's sections 1.1–1.9; here they are [[#2. What Are We Evaluating|§2]]–[[#10. How Scores Mislead|§10]], and [[#1. The Evaluation Question|§1]] is the module's opening. Part 3 of the inference-time lecture will continue [[Lecture_11_Inference_Time_Improvements_Part1|Lecture 11]] separately.
 
 ## Topic Inventory
 
@@ -111,7 +111,7 @@ Each failure needs a different kind of evidence, collected in three stages.
 
 ![[L12_three_lectures.png|650]]
 
-*The three lectures and the question connecting them. Lecture 1 (this note): one output, one score; from scores to benchmarks; how the numbers mislead. Lecture 2: rankings and generality, RAG pipelines and agents, building your own evaluation. Lecture 3: jailbreaks and injection, measuring attack and defence, guardrails, layers and watermarks.*
+*The three lectures and the question connecting them. Lecture 1 (this note, [[Lecture_12_Evaluation_and_Benchmarks|Lecture 12]]): one output, one score; from scores to benchmarks; how the numbers mislead. Lecture 2 ([[Lecture_14_Evaluation_and_Benchmarks_Part2|Lecture 14]]): rankings and generality, RAG pipelines and agents, building your own evaluation. Lecture 3 ([[Lecture_15_Evaluation_and_Benchmarks_Part3|Lecture 15]]): jailbreaks and injection, measuring attack and defence, guardrails, layers and watermarks.*
 
 - **Part 1** starts small: how a single output gets a score, how many scores become a benchmark number, and how that number can mislead.
 - **Part 2** scales up from single answers to leaderboards, to pipelines that retrieve documents, and to agents that take actions.
