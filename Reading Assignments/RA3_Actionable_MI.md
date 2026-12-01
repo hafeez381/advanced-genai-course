@@ -8,7 +8,7 @@ tags:
 ---
 
 %% nav:start %%
-[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[RA2_DPO]]
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[RA2_DPO]] · → [[RA4_Agent_Memory]]
 Related: [[Lecture_05_Attention_and_Multi_Head_Attention#3. Multi-Head Attention: The First Pass|Lecture 5 (MHA)]], [[Lecture_09_FFNs_Dense_and_MoE#1.2 The FFN equations and shapes|Lecture 9 (FFN)]]
 %% nav:end %%
 
