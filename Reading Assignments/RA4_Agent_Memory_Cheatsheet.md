@@ -76,9 +76,9 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 | RQ | Question | Answer |
 |---|---|---|
-| RQ1 | **Why** does memory evolve? | Long-range consistency, dynamic environments, continual learning ([[#3. Drivers (RQ1, Why)|§3]]) |
-| RQ2 | **How** does it evolve? | Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)|§4]]) |
-| RQ3 | **What** does Experience change? | Active exploration + cross-trajectory abstraction ([[#5. Transformative Experience (RQ3, What)|§5]]) |
+| RQ1 | **Why** does memory evolve? | Long-range consistency, dynamic environments, continual learning ([[#3. Drivers (RQ1, Why)\|§3]]) |
+| RQ2 | **How** does it evolve? | Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)\|§4]]) |
+| RQ3 | **What** does Experience change? | Active exploration + cross-trajectory abstraction ([[#5. Transformative Experience (RQ3, What)\|§5]]) |
 
 ![[RA4_fig1_overview.png|780]]
 
@@ -145,7 +145,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Driver | Status | Sub-dimensions |
 |---|---|---|
-| **Long-term consistency** | **Primary impetus of early evolution** | **State**: keep reasoning states (Tree of Thoughts), sync world picture with environment, persistent persona (Generative Agents). **Goals**: hold explicit high-level goals against local drift; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail|L13 §1.6]]). |
+| **Long-term consistency** | **Primary impetus of early evolution** | **State**: keep reasoning states (Tree of Thoughts), sync world picture with environment, persistent persona (Generative Agents). **Goals**: hold explicit high-level goals against local drift; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]]). |
 | **Dynamic environments** | **More enduring impetus** | **Temporal validity**: knowledge is conditional; **stale memory fails silently** and still looks semantically relevant, so similarity retrieval keeps returning it → time-awareness, decay, flexible retrieval. **Causal structure**: delayed, cascading effects → causal links across time steps, causally consistent world models. |
 | **Continual learning** | **Ultimate requirement** | **Storage constraints**: memory grows linearly; **unrestricted growth hurts** (errors propagate and contaminate learning) → strategic add/delete. **Need for experience**: memory is mostly **episodic** and task-tied (Reflexion) → must be abstracted. |
 
