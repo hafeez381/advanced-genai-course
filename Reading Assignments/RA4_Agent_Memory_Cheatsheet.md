@@ -9,7 +9,7 @@ tags:
 
 %% nav:start %%
 [[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · Full notes: [[RA4_Agent_Memory]]
-Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent components)]], [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|Lecture 13 (Reflexion)]]
+Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent components)]], [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|Lecture 13 (Reflexion)]], [[ATML_Lecture_13 - Model Compression#9. Compressing the KV Cache|ATML L13 (KV-cache compression)]]
 %% nav:end %%
 
 # RA4 Cheatsheet — From Storage to Experience: Evolution of LLM Agent Memory (Luo, Tian et al., Findings of ACL 2026)
@@ -139,7 +139,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 | Output | $\tau_i$ | $m'_i$ (critique or corrective insight, criteria $\phi$), stored as an independent entry | $\mathcal K$ = **policy prior** |
 
 - $\mathcal T$ = space of all trajectories; $T$ = steps in one run; $\mathcal S$ = space of evaluated or corrected reasoning paths.
-- **MDL** (Minimum Description Length): prefer the hypothesis minimizing $L(H) + L(D \mid H)$. Eq. (6) says abstraction is compression.
+- **MDL** (Minimum Description Length): prefer the hypothesis minimizing $L(H) + L(D \mid H)$. Eq. (6) says abstraction is compression (cf. rate–distortion, [[ATML_Lecture_13 - Model Compression#2.3 The rate–distortion objective|ATML L13 §2.3]]).
 - Reflexion's stored lesson ([[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|L13 §2.9]]) is an $m'_i$.
 
 > [!note] Unclear in source
@@ -198,7 +198,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Mode | Where it lives | Forms | Trade-off |
 |---|---|---|---|
-| **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable; costs context every call |
+| **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable; costs context every call (prefill + KV reads, [[ATML_Lecture_13 - Model Compression#^eq-16\|ATML L13 eq. (16)]]) |
 | **Implicit** | Model **parameters** | Fine-tuning; **latent variables** in hidden layers | No inference overhead or context limit; opaque, needs training |
 | **Hybrid** | Both | **Experience transfer**: explicit cache periodically compressed into weights | Aims for both: explicit memory for fast, editable updates now; internalized into weights later for cheap inference |
 
@@ -269,7 +269,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Direction | Problem today | Goal |
 |---|---|---|
-| **Active memory perception** | Passive triggering retrieves irrelevant or obsolete memory | Decide **whether** and **which type** of memory a task needs; on-demand invocation |
+| **Active memory perception** | Passive triggering retrieves irrelevant or obsolete memory | Decide **whether** and **which type** of memory a task needs; on-demand invocation (fewer bytes per step, [[ATML_Lecture_13 - Model Compression#8.5 Three ways to speed up decoding\|ATML L13 §8.5]]) |
 | **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Isolate interval memory, integrate key decision points, adaptively prune |
 | **Experience benchmarks** | Datasets test retrieval/denoising (Storage, Reflection) only | Test abstraction and generalization; tied to **meta-learning** |
 | **Distributed shared memory** | Explicit agent dialogue: bandwidth-limited, noisy | **Consensus memory systems** syncing individual and collective knowledge |
@@ -317,8 +317,8 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Mode | Sub-category | Mechanism | Examples |
 |---|---|---|---|
-| Linear (FIFO) | **Context window adaptation** | Change attention, positional encoding or input structure; **more capacity, same semantics** | StreamingLLM, SelfExtend, PCW (Parallel Context Windows) |
-| Linear | **Information sparsification** | **Mechanical denoising**, no reflection, no semantic abstraction | H2O (evict by cumulative attention), Quest (query–key block retrieval), LLMLingua (perplexity) |
+| Linear (FIFO) | **Context window adaptation** | Change attention, positional encoding or input structure; **more capacity, same semantics** | StreamingLLM ([[ATML_Lecture_13 - Model Compression#9.3 Eviction\|ATML L13 §9.3]]), SelfExtend, PCW (Parallel Context Windows) |
+| Linear | **Information sparsification** | **Mechanical denoising**, no reflection, no semantic abstraction | H2O (evict by cumulative attention, [[ATML_Lecture_13 - Model Compression#9.3 Eviction\|ATML §9.3]]), Quest (query–key block retrieval, [[ATML_Lecture_13 - Model Compression#9.4 Selection with page summaries — Quest\|§9.4]]), LLMLingua (perplexity, [[ATML_Lecture_13 - Model Compression#9.8 Compression — shrink the input\|§9.8]]) |
 | Vector | **Semantic retrieval** | Embedding proximity; retrieved content is **flat evidence** | ARM-RAG (past reasoning chains), MemLong (retrieval-attention in decoding), Larimar (latent-matrix episodic memory, one-shot read–write) |
 | Vector | **Weighted retrieval** | Multi-signal scores; **retrieval-centric, not abstraction-driven** | MemoryBank (Ebbinghaus decay), Generative Agents / Stanford Town (relevance + recency + importance) |
 | Structured | **Tabular database** | Relational DB as symbolic memory | ChatDB, DB-GPT (NL → SQL controller), MAC-SQL (multi-agent roles) |
@@ -360,7 +360,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 |---|---|
 | **Representation** | Dominant: **text-centred** (MLLM textualizes everything) → loses non-textual information. Fix: dense originals stored **alongside** text summaries, multi-path indexing, shared embedding space. Trend: pure text → **hybrid** representations. |
 | **Retrieval: parallel fusion** | Semantic, lexical and visual channels at once, combined by **rank fusion** |
-| **Retrieval: hierarchical** | Coarse filter on summaries → original modality for precision |
+| **Retrieval: hierarchical** | Coarse filter on summaries → original modality for precision (like Quest, [[ATML_Lecture_13 - Model Compression#9.4 Selection with page summaries — Quest\|ATML L13 §9.4]]) |
 | **Retrieval: agent-driven** | Agent issues modality-specific queries over turns until sufficient |
 | **Challenge: alignment** | Asymmetric granularity, different semantic density, divergent representations; misalignment loses recall and injects noise |
 | **Challenge: temporal consistency** | Continuous time, event boundaries ≠ physical time → adaptive segmentation, multi-scale indexing, hierarchical consolidation |
