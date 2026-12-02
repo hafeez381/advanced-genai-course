@@ -1,0 +1,311 @@
+---
+type: study-aid
+course: '[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]]'
+source:
+- '[[RA4.pdf]]'
+tags:
+- course/cs5326
+---
+
+%% nav:start %%
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · Full notes: [[RA4_Agent_Memory]]
+Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent components)]], [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|Lecture 13 (Reflexion)]]
+%% nav:end %%
+
+# RA4 Cheatsheet — From Storage to Experience: Evolution of LLM Agent Memory (Luo, Tian et al., Findings of ACL 2026)
+
+*Exam cheatsheet for [[RA4_Agent_Memory]]. Scope: Abstract through Limitations; Appendices A–D not covered.*
+
+## Topic Inventory
+
+- 1. Motivation and Framing
+  - 1.1 The problem
+  - 1.2 Two obstacles
+  - 1.3 Three stages, three RQs
+- 2. Formal Definitions
+  - 2.1 Agent with memory
+  - 2.2 The three stages as operators
+- 3. Drivers (RQ1, Why)
+- 4. Evolutionary Path (RQ2, How)
+  - 4.1 Storage modes
+  - 4.2 Reflection modes
+  - 4.3 Experience modes
+  - 4.4 Reflection versus experience
+- 5. Transformative Experience (RQ3, What)
+  - 5.1 Active exploration
+  - 5.2 Cross-trajectory abstraction
+- 6. Future Directions
+- 7. Conclusion and Limitations
+- Formula Summary Sheet
+- Summary
+
+---
+
+## Concept Map
+
+![[CS5326_RA4_concept.svg|760]]
+
+*Policy reads memory retrieved from an external repository ([[#2.1 Agent with memory|§2.1]]). Three drivers ([[#3. Drivers (RQ1, Why)|§3]]) push memory Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)|§4]]); Experience adds exploration and abstraction, which feed each other ([[#5. Transformative Experience (RQ3, What)|§5]]).*
+
+---
+
+## 1. Motivation and Framing
+
+### 1.1 The problem
+
+- LLMs are **stateless**: each call sees only its context ([[Lecture_13_LLM_Agents#2.7 What a long run costs|L13 §2.7]]).
+- Consequence: no logical consistency across multi-step tasks, no learning from past interactions, recurring reasoning errors.
+- **Memory** = the architectural cornerstone of agents and the path to **self-evolution** (an agent improving itself from its own experience).
+
+### 1.2 Two obstacles
+
+| Obstacle | Meaning |
+|---|---|
+| **Paradigmatic fragmentation** | Two weakly integrated paradigms: **engineering** (OS-style memory management, e.g. MemGPT paging between main context and external storage) vs **cognitive science** (simulating human memory, e.g. MemoryBank's Ebbinghaus forgetting curve). |
+| **No technological synthesis** | Methods address isolated stages; no roadmap of which innovations actually drove progress. |
+
+- Prior surveys: Zhang et al. (2024) classify engineering modules without the logic of transitions; Hu et al. (2025b) cover dynamics but in static functional categories.
+
+### 1.3 Three stages, three RQs
+
+| Stage | Role |
+|---|---|
+| **Storage** | Faithful recording of past trajectories |
+| **Reflection** | Evaluation loop that manages and refines records |
+| **Experience** | Prospective guidance: abstract behaviour patterns from clusters of interactions |
+
+| RQ | Question | Answer |
+|---|---|---|
+| RQ1 | **Why** does memory evolve? | Long-range consistency, dynamic environments, continual learning ([[#3. Drivers (RQ1, Why)|§3]]) |
+| RQ2 | **How** does it evolve? | Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)|§4]]) |
+| RQ3 | **What** does Experience change? | Active exploration + cross-trajectory abstraction ([[#5. Transformative Experience (RQ3, What)|§5]]) |
+
+![[RA4_fig1_overview.png|780]]
+
+*Survey Fig. 1: Reason/Act loop produces a trajectory (state summaries, CoT, actions, feedback); Store → Reflect → Abstract; Storage modes (linear, vector, structured), Reflection modes (introspection, environment, coordination), Experience modes (explicit, implicit, hybrid) with an evolver over $N$ trajectories.*
+
+---
+
+## 2. Formal Definitions
+
+### 2.1 Agent with memory
+
+$$a_t \sim \pi_\theta(a_t \mid I, o_t, m_t), \qquad m_t = \operatorname{Retrieve}(\mathcal M, o_t) \qquad\qquad\text{(1)}$$
+^eq-1
+
+| Symbol | Meaning |
+|---|---|
+| $\theta$ | LLM parameters (frozen parametric knowledge) |
+| $\pi_\theta$ | Policy: context → distribution over action space $\mathcal A$ |
+| $I$ | Static system instruction |
+| $o_t \in \mathcal O$ | Observation at step $t$ |
+| $\mathcal M$ | **Global memory repository**: externalized, bridges $\theta$ and the changing environment $E$ |
+| $m_t$ | **Retrieved instantiation** of $\mathcal M$ at step $t$ |
+
+- Stages are classified by **level of information abstraction and cognitive processing** (the survey: "degree of utilization of memory").
+- **Stages do not fully replace each other**: a mechanism can keep earlier-stage traits.
+
+### 2.2 The three stages as operators
+
+$$\tau = \langle(o_1, a_1), \dots, (o_T, a_T)\rangle \qquad\qquad\text{(2)}$$
+^eq-2
+
+$$\mathcal M_{\text{raw}} = \{\tau_i\}_{i=1}^{N}, \qquad \tau_i \in \mathcal T \qquad\qquad\text{(3)}$$
+^eq-3
+
+$$m'_i = \mathcal F_{\text{ref}}(\tau_i \mid \phi), \qquad \mathcal F_{\text{ref}} : \mathcal T \to \mathcal S, \qquad \mathcal M \leftarrow \mathcal M \cup \{m'_i\} \qquad\qquad\text{(4)}$$
+^eq-4
+
+$$\mathcal T_{\text{batch}} = \{\tau_i \mid \operatorname{Sim}(\tau_i, \tau_j) > \epsilon\} \subset \mathcal M_{\text{raw}} \qquad\qquad\text{(5)}$$
+^eq-5
+
+$$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \text{s.t.} \quad \lvert\mathcal K\rvert \ll \sum_{\tau\in\mathcal T_{\text{batch}}}\lvert\tau\rvert} \qquad\qquad\text{(6)}$$
+^eq-6
+
+| | Storage | Reflection | Experience |
+|---|---|---|---|
+| Operator | identity copy | $\mathcal F_{\text{ref}}$: one trajectory → one refined unit | $\mathcal F_{\text{exp}}$: batch of similar trajectories → rule set $\mathcal K$ |
+| Goal | **raw fidelity**, one-to-one with traces | **quality density**; a **semantic filter** | **cross-trajectory abstraction**, **MDL** compression |
+| Output | $\tau_i$ | $m'_i$ (critique or corrective insight, criteria $\phi$), stored as an independent entry | $\mathcal K$ = **policy prior** |
+
+- $\mathcal T$ = space of all trajectories; $T$ = steps in one run; $\mathcal S$ = space of evaluated or corrected reasoning paths.
+- **MDL** (Minimum Description Length): prefer the hypothesis minimizing $L(H) + L(D \mid H)$. Eq. (6) says abstraction is compression.
+- Reflexion's stored lesson ([[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|L13 §2.9]]) is an $m'_i$.
+
+> [!note] Unclear in source
+> [[#^eq-5|Eq. (5)]] leaves $\tau_j$ unbound; read as a reference trajectory (cluster centre). "Topologically similar" is not defined.
+
+![[CS5326_RA4_operators.svg|760]]
+
+*Storage copies each $\tau_i$ ([[#^eq-3|eq. (3)]]); Reflection maps each $\tau_i$ to $m'_i$ ([[#^eq-4|eq. (4)]]); Experience maps a batch to a much smaller $\mathcal K$ ([[#^eq-6|eq. (6)]]).*
+
+---
+
+## 3. Drivers (RQ1, Why)
+
+| Driver | Status | Sub-dimensions |
+|---|---|---|
+| **Long-term consistency** | **Primary impetus of early evolution** | **State**: keep reasoning states (Tree of Thoughts), sync world picture with environment, persistent persona (Generative Agents). **Goals**: hold explicit high-level goals against local drift; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail|L13 §1.6]]). |
+| **Dynamic environments** | **More enduring impetus** | **Temporal validity**: knowledge is conditional; **stale memory fails silently** and still looks semantically relevant, so similarity retrieval keeps returning it → time-awareness, decay, flexible retrieval. **Causal structure**: delayed, cascading effects → causal links across time steps, causally consistent world models. |
+| **Continual learning** | **Ultimate requirement** | **Storage constraints**: memory grows linearly; **unrestricted growth hurts** (errors propagate and contaminate learning) → strategic add/delete. **Need for experience**: memory is mostly **episodic** and task-tied (Reflexion) → must be abstracted. |
+
+![[RA4_fig2_dynamic_env.png|680]]
+
+*Survey Fig. 2. Left: the same query later retrieves stale but semantically matching memories, and the solution fails. Right: an action at $T_0$ causes feedback only at $T_k$, which causes feedback at $T_{k+1}$.*
+
+- Research vision: logical consistency → dynamic adaptation → autonomous evolution.
+- *(Mapping: consistency needs Storage; a changing world needs Reflection; learning beyond training data needs Experience.)*
+
+---
+
+## 4. Evolutionary Path (RQ2, How)
+
+### 4.1 Storage modes
+
+*Goal: resolve limited context window vs ever-growing history.*
+
+| Mode | Mechanism | Research focus |
+|---|---|---|
+| **Linear** | Time-ordered token stream, **FIFO** | Extend context (attention, position encoding: [[Lecture_04_Long_Context_Extension\|Lecture 4]]); sparsify (keep important tokens, compress prompts) |
+| **Vector** | Embed trajectories in high-dim space; large capacity | **Retrieval optimization**: semantic proximity; weighting by **temporal decay** and **importance** (Generative Agents: recency, importance, relevance) |
+| **Structured** | Explicit data structures; fixes linear capacity and vector ambiguity | Tables (relational DB); **hierarchies** (capacity vs speed, MemGPT); **topological networks** (knowledge graphs) |
+
+### 4.2 Reflection modes
+
+*Storage ignores quality (hallucinations, logic errors, useless attempts). Reflection: **passive recorder → active critic**.*
+
+| Mode | Feedback source | Does |
+|---|---|---|
+| **Introspection** | Model's internal knowledge, **no external feedback** | Correct trajectory errors; memory **lifecycle** (add, update, delete); compress or distil |
+| **Environment** | External outcomes as anchors | Mitigate hallucination; optimize policies; calibrate world models |
+| **Coordination** | Society of heterogeneous agents | Role division and consensus cover individual blind spots |
+
+- Introspection uses the same model that made the error; environment feedback is independent ([[Lecture_13_LLM_Agents#1.7 What a task needs, and what a retry buys|L13 §1.7]]).
+
+### 4.3 Experience modes
+
+*Why move past Reflection: reflected memories are **fragmented and context-dependent** (costly retrieval); agents **follow successful trajectories**, so un-abstracted corrections break under small context shifts.*
+
+| Mode | Where it lives | Forms | Trade-off |
+|---|---|---|---|
+| **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable; costs context every call |
+| **Implicit** | Model **parameters** | Fine-tuning; **latent variables** in hidden layers | No inference overhead or context limit; opaque, needs training |
+| **Hybrid** | Both | **Experience transfer**: explicit cache periodically compressed into weights | Cache written back to slow storage |
+
+### 4.4 Reflection versus experience
+
+| Dimension | Reflection | Experience |
+|---|---|---|
+| Signature | **Intra-trajectory transformation**: $\mathcal F_{\text{ref}}(\tau_i \mid \phi) = m'_i$ | **Inter-trajectory induction**: $\mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) = \mathcal K$ |
+| Output | $m'_i$ tied to original task context | Universal rules/skills $\mathcal K$, scenario-free |
+| Retrieval | Retrieved for semantically similar past tasks | Policy prior for **unseen** scenarios, no trajectory matching |
+| Examples | Reflexion, CLIN, AgentFold | FLEX, MemSkill, SkillRL |
+
+- Path: faithful recording → error correction → high-order abstraction.
+- Not every paper that says "experience" fits the survey's concept (Appendix B, not covered).
+
+---
+
+## 5. Transformative Experience (RQ3, What)
+
+### 5.1 Active exploration
+
+- **Passive recorder → goal-driven collector of experience.** Exploration is **memory-centric**: experience steers it, its outcomes are abstracted back.
+
+| Exploration mechanisms (random → intrinsic/feedback) | Exploration dimensions |
+|---|---|
+| **Reward-based**: design/optimize immediate rewards toward valuable states | **Breadth**: fill gaps in unfamiliar environments via **curiosity** |
+| **Curriculum-based**: task sequences of rising difficulty | **Depth**: high-order skills in specialized (vertical) tasks |
+| **Reuse-based**: abstract and reuse past trajectories | **Strategy**: optimize decision paths for long-horizon planning |
+
+### 5.2 Cross-trajectory abstraction
+
+- Isolated trajectories → **universal patterns** → **stable policy priors**. Reflection corrects **within** one trajectory; abstraction induces **across** trajectories.
+
+| Mechanism | Operation | Granularity produced |
+|---|---|---|
+| **Contrastive induction** | Success vs failure contrast sets policy boundaries | Shallow / intermediate |
+| **Action distillation** | Chunk fine-grained actions into high-order patterns | Shallow / intermediate |
+| **Code encapsulation** | Package recurring behaviour as reusable functions | Intermediate |
+| **Gradient internalization** | Fine-tune trajectory groups into weights | Deep |
+
+| Granularity | Form | Generalization | Interpretability |
+|---|---|---|---|
+| **Shallow** | Natural-language rules | lowest | highest |
+| **Intermediate** | Execution skeletons (code, plan templates) | middle | middle |
+| **Deep** | Weights ("intuition") | highest | lowest |
+
+![[RA4_fig3_abstraction.png|640]]
+
+*Survey Fig. 3: trajectory groups feed four mechanisms; three (blue) give shallow/intermediate experience, gradient internalization (pink) gives deep experience in the weights.*
+
+- **Exploration ⇄ abstraction feedback loop = the engine of self-evolution**: explore → abstract into priors → priors steer next exploration. High abstraction also avoids error propagation ([[#3. Drivers (RQ1, Why)|§3]]).
+
+---
+
+## 6. Future Directions
+
+| Direction | Problem today | Goal |
+|---|---|---|
+| **Active memory perception** | Passive triggering retrieves irrelevant or obsolete memory | Decide **whether** and **which type** of memory a task needs; on-demand invocation |
+| **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Isolate interval memory, integrate key decision points, adaptively prune |
+| **Experience benchmarks** | Datasets test retrieval/denoising (Storage, Reflection) only | Test abstraction and generalization; tied to **meta-learning** |
+| **Distributed shared memory** | Explicit agent dialogue: bandwidth-limited, noisy | **Consensus memory systems** syncing individual and collective knowledge |
+| **Multimodal memory** | Modalities not unified | Units with **unified timing and semantics**; world-model integrity for embodied agents |
+
+---
+
+## 7. Conclusion and Limitations
+
+- **Central claim:** memory evolution is **not capacity expansion** but higher **information density** and higher **cognitive abstraction**.
+
+| Limitation | Detail |
+|---|---|
+| No quantitative comparison | Stages have different goals; no unified benchmark; models, environments and prompts differ |
+| Overlap with learning paradigms | Experience (esp. implicit) overlaps fine-tuning, RL, meta-learning; **not** claimed as a new paradigm |
+| Recency bias | Boom in 2024–2025, Experience coherent only from H2 2025; early works may be underweighted; some preprints not peer reviewed |
+
+---
+
+## Formula Summary Sheet
+
+| Concept | Formula | Where |
+|---|---|---|
+| Agent policy with memory ([[#^eq-1\|eq. (1)]]) | $a_t \sim \pi_\theta(a_t \mid I, o_t, m_t)$, $m_t = \operatorname{Retrieve}(\mathcal M, o_t)$ | [[#2.1 Agent with memory\|§2.1]], [[RA4_Agent_Memory#2.1 The LLM agent framework\|RA4 §2.1]], [[Lecture_13_LLM_Agents#1.3 What an agent is\|L13 §1.3]] |
+| Trajectory ([[#^eq-2\|eq. (2)]]) | $\tau = \langle(o_1, a_1), \dots, (o_T, a_T)\rangle$ | [[#2.2 The three stages as operators\|§2.2]], [[RA4_Agent_Memory#2.2 Storage\|RA4 §2.2]] |
+| Raw storage ([[#^eq-3\|eq. (3)]]) | $\mathcal M_{\text{raw}} = \{\tau_i\}_{i=1}^N$, $\tau_i \in \mathcal T$ | [[#2.2 The three stages as operators\|§2.2]], [[#4.1 Storage modes\|§4.1]] |
+| Reflection ([[#^eq-4\|eq. (4)]]) | $m'_i = \mathcal F_{\text{ref}}(\tau_i \mid \phi)$, $\mathcal M \leftarrow \mathcal M \cup \{m'_i\}$ | [[#2.2 The three stages as operators\|§2.2]], [[#4.2 Reflection modes\|§4.2]], [[#4.4 Reflection versus experience\|§4.4]] |
+| Similar batch ([[#^eq-5\|eq. (5)]]) | $\mathcal T_{\text{batch}} = \{\tau_i \mid \operatorname{Sim}(\tau_i, \tau_j) > \epsilon\}$ | [[#2.2 The three stages as operators\|§2.2]] |
+| Experience ([[#^eq-6\|eq. (6)]]) | $\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}})$ s.t. $\lvert\mathcal K\rvert \ll \sum_{\tau\in\mathcal T_{\text{batch}}}\lvert\tau\rvert$ | [[#2.2 The three stages as operators\|§2.2]], [[#4.4 Reflection versus experience\|§4.4]], [[#5.2 Cross-trajectory abstraction\|§5.2]] |
+| MDL principle | prefer $H$ minimizing $L(H) + L(D \mid H)$ | [[#2.2 The three stages as operators\|§2.2]], [[RA4_Agent_Memory#2.4 Experience\|RA4 §2.4]] |
+
+---
+
+## Summary
+
+- **Motivation ([[#1. Motivation and Framing|§1]])**
+  - Stateless LLMs lose consistency and repeat errors; memory fixes this and enables self-evolution.
+  - Field split: OS-style engineering (MemGPT) vs cognitive science (MemoryBank); no synthesis of key technologies.
+  - Frame: Storage → Reflection → Experience; RQ1 why, RQ2 how, RQ3 what Experience changes.
+- **Formalism ([[#2. Formal Definitions|§2]])**
+  - $a_t \sim \pi_\theta(\cdot \mid I, o_t, m_t)$; $\mathcal M$ is external and distinct from $\theta$; $m_t$ is what is retrieved now.
+  - Storage = raw one-to-one copies; Reflection = one trajectory → one refined $m'_i$ (quality density); Experience = batch → short $\mathcal K$ (MDL, policy prior).
+  - Stages overlap; classification is by degree of memory utilization.
+- **Drivers ([[#3. Drivers (RQ1, Why)|§3]])**
+  - Consistency (state, goals) = primary early driver; dynamic environments = more enduring; continual learning = ultimate.
+  - Stale knowledge fails silently and still looks relevant to similarity retrieval.
+  - Unrestricted memory growth spreads errors; episodic memory must be abstracted.
+- **Path ([[#4. Evolutionary Path (RQ2, How)|§4]])**
+  - Storage: linear (FIFO), vector (retrieval with decay/importance), structured (tables, hierarchies, graphs).
+  - Reflection: introspection (no external signal), environment (outcome anchors), coordination (multi-agent consensus).
+  - Experience: explicit (text, code, skill library), implicit (weights, latents), hybrid (cache → weights).
+  - Reflection = intra-trajectory, needs similar-task retrieval; Experience = inter-trajectory, works on unseen scenarios.
+- **Experience's novelty ([[#5. Transformative Experience (RQ3, What)|§5]])**
+  - Exploration: reward-, curriculum-, reuse-based; breadth, depth, strategy.
+  - Abstraction: contrastive induction, action distillation, code encapsulation, gradient internalization.
+  - Shallow → intermediate → deep: more generalization, less interpretability.
+  - Exploration and abstraction form the self-evolution loop.
+- **Future and limits ([[#6. Future Directions|§6]], [[#7. Conclusion and Limitations|§7]])**
+  - Open: on-demand retrieval, working memory, Experience benchmarks, shared memory, multimodal memory.
+  - Evolution = density and abstraction, not capacity.
+  - Qualitative only; Experience is not a new learning paradigm; recency bias toward 2024–2025.
