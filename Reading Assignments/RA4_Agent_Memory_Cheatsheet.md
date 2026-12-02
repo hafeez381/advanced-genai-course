@@ -200,7 +200,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 |---|---|---|---|
 | **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable; costs context every call |
 | **Implicit** | Model **parameters** | Fine-tuning; **latent variables** in hidden layers | No inference overhead or context limit; opaque, needs training |
-| **Hybrid** | Both | **Experience transfer**: explicit cache periodically compressed into weights | Cache written back to slow storage |
+| **Hybrid** | Both | **Experience transfer**: explicit cache periodically compressed into weights | Aims for both: explicit memory for fast, editable updates now; internalized into weights later for cheap inference |
 
 ### 4.4 Reflection versus experience
 
@@ -246,9 +246,9 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Mechanism | Operation | Granularity produced |
 |---|---|---|
-| **Contrastive induction** | Success vs failure contrast sets policy boundaries | Shallow / intermediate |
-| **Action distillation** | Chunk fine-grained actions into high-order patterns | Shallow / intermediate |
-| **Code encapsulation** | Package recurring behaviour as reusable functions | Intermediate |
+| **Contrastive induction** | Success vs failure contrast sets policy boundaries | Shallow or intermediate (Fig. 3 groups these three together) |
+| **Action distillation** | Chunk fine-grained actions into high-order patterns | Shallow or intermediate |
+| **Code encapsulation** | Package recurring behaviour as reusable functions | Shallow or intermediate |
 | **Gradient internalization** | Fine-tune trajectory groups into weights | Deep |
 
 | Granularity | Form | Generalization | Interpretability |
@@ -381,7 +381,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | **Extreme context** (physical limits) | RULER (multi-needle, effective window), BABILong (1M words), HELMET (7 categories, 128k), MMNeedle (vision) |
 | **Interactive consistency** (across sessions) | BEAM (10M tokens), LongMemEval (knowledge update, abstention), LOCCO (decay), MemoryBank (persona) |
 | **Relational fact** (multi-hop) | MPR, HotpotQA, MADial-Bench (proactive and passive recall) |
-| Table only | LongBench (32k), LongBench v2 (8k–2M words), DialSim (multi-party dialogue) |
+| In Table 2 but given no type in the text | LongBench (32k), LongBench v2 (8k–2M words), DialSim (multi-party dialogue) |
 
 > [!warning] Possible source inconsistency
 > Table 2 credits LongMemEval and LoCoMo both to Maharana et al. (2024); LongMemEval is usually Wu et al. (2024).
@@ -391,8 +391,8 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Type | Benchmarks |
 |---|---|
 | **Error correction** | Minerva (search, edit, match), HaluMem (**fabrication and omission**) |
-| **Personalization** | PersonaMem v2, Mem-PAL (implicit preferences), PerLTQA, PrefEval (traits), PRM, ImplexConv (key info), LIDB, Share (shared components) |
-| **Dynamic reasoning** | MABench (selective forgetting, test-time learning), StoryBench (backtracking), MT-Mind2Web, WebChoreArena (real web), LoCoMo (summarization) |
+| **Personalization** | Implicit preferences: PersonaMem v2, Mem-PAL. User traits: PerLTQA, PrefEval. Key information: PRM, ImplexConv. Shared components: LIDB, Share |
+| **Dynamic reasoning** | Selective forgetting: MABench. Backtracking on decisions: StoryBench. Real-world scenarios: MT-Mind2Web, WebChoreArena. Summarization and transition: LoCoMo |
 
 ### 11.3 Experience-stage benchmarks
 
