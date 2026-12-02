@@ -222,11 +222,23 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 - **Passive recorder → goal-driven collector of experience.** Exploration is **memory-centric**: experience steers it, its outcomes are abstracted back.
 
-| Exploration mechanisms (random → intrinsic/feedback) | Exploration dimensions |
+Two independent classifications: **mechanisms** say *how* exploration is driven, **dimensions** say *which direction* capability grows. Any mechanism can serve any dimension; the paper pairs none of them.
+
+**Exploration mechanisms** (evolved from random exploration → intrinsic motivation and feedback):
+
+| Mechanism | How it drives exploration |
 |---|---|
-| **Reward-based**: design/optimize immediate rewards toward valuable states | **Breadth**: fill gaps in unfamiliar environments via **curiosity** |
-| **Curriculum-based**: task sequences of rising difficulty | **Depth**: high-order skills in specialized (vertical) tasks |
-| **Reuse-based**: abstract and reuse past trajectories | **Strategy**: optimize decision paths for long-horizon planning |
+| **Reward-based** | Design and optimize immediate rewards that pull the agent toward valuable states |
+| **Curriculum-based** | Generate and adjust task sequences of rising difficulty |
+| **Reuse-based** | Abstract and reuse past trajectories to explore efficiently |
+
+**Exploration dimensions** (which boundary of capability expands):
+
+| Dimension | What grows |
+|---|---|
+| **Breadth** | Coverage of unfamiliar environments, via **curiosity**; memory becomes structured experience |
+| **Depth** | High-order skills within specialized (vertical) tasks |
+| **Strategy** | Decision paths, so long-horizon planning gets more precise |
 
 ### 5.2 Cross-trajectory abstraction
 
