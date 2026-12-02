@@ -63,7 +63,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ### 1.1 Why agents need memory
 
-**LLM-based agents** integrate a large language model with external tools and modular components, enabling planning, tool use and interaction with an environment (ReAct, [[Lecture_13_LLM_Agents#2.2 ReAct - Thought, Action, Observation|Lecture 13 §2.2]]). But LLMs are **stateless**: each call sees only its context ([[Lecture_13_LLM_Agents#2.7 What a long run costs|Lecture 13 §2.7]]). That statelessness stops agents from keeping logical consistency across complex multi-step tasks and from learning from prior interactions, which often produces recurring reasoning errors. **Memory mechanisms** fix this deficiency; the authors call them the architectural cornerstone of LLM agents, underpinning robust operation and the path to **self-evolution** (an agent improving itself from its own experience).
+**LLM-based agents** integrate a large language model with external tools and modular components, enabling planning, tool use and interaction with an environment (ReAct, [[Lecture_13_LLM_Agents#2.2 ReAct - Thought, Action, Observation|Lecture 13 §2.2]]). ==But LLMs are **stateless**: each call sees only its context== ([[Lecture_13_LLM_Agents#2.7 What a long run costs|Lecture 13 §2.7]]). ==That statelessness stops agents from keeping logical consistency across complex multi-step tasks and from learning from prior interactions==, which often produces recurring reasoning errors. **Memory mechanisms** fix this deficiency; the authors call them the architectural cornerstone of LLM agents, underpinning robust operation and the path to **self-evolution** (an agent improving itself from its own experience).
 
 ### 1.2 Two obstacles in current research
 
@@ -75,9 +75,9 @@ Earlier surveys lack a unified evolutionary view: Zhang et al. (2024) classify e
 ### 1.3 The three stages and three research questions
 
 The survey proposes a framework centred on **dynamic evolution**, with three stages:
-1. **Storage**: diverse storage modes for the faithful recording of past interaction trajectories.
-2. **Reflection**: a loop of dynamic evaluation that actively manages and refines those records.
-3. **Experience**: prospective guidance, by abstracting high-level behaviour patterns and strategies from clusters of interactions.
+1. ==**Storage**: diverse storage modes for the faithful recording of past interaction trajectories.==
+2. ==**Reflection**: a loop of dynamic evaluation that actively manages and refines those records.==
+3. ==**Experience**: prospective guidance, by abstracting high-level behaviour patterns and strategies from clusters of interactions.==
 
 It then follows a **"Why–How–What"** logic:
 - **RQ1: Why do memory mechanisms evolve?** Long-range consistency, interaction with dynamic environments and continual learning are the catalysts ([[#3. Evolutionary Drivers|§3]]).
@@ -101,13 +101,13 @@ An LLM agent is a decision-making entity with parameters $\theta$, interacting w
 $$a_t \sim \pi_\theta(a_t \mid I, o_t, m_t), \qquad m_t = \operatorname{Retrieve}(\mathcal M, o_t), \qquad\qquad\text{(1)}$$
 ^eq-1
 
-where $I$ is the static system instruction. The survey separates the **global memory repository** $\mathcal M$ from its **retrieved instantiation** $m_t$ at time $t$, and defines **LLM agent memory** $\mathcal M$ as an **externalized repository** that bridges the frozen parametric knowledge in $\theta$ and the evolving dynamics of the environment. *(In [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13]]'s terms: $\theta$ is the LLM, $I$ the instructions, $o_t$ the latest observation, and $m_t$ what the memory component puts into the context on this call.)*
+where $I$ is the static system instruction. The survey separates the **global memory repository** $\mathcal M$ from its **retrieved instantiation** $m_t$ at time $t$, and ==defines **LLM agent memory** $\mathcal M$ as an **externalized repository** that bridges the frozen parametric knowledge in $\theta$ and the evolving dynamics of the environment==. *(In [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13]]'s terms: $\theta$ is the LLM, $I$ the instructions, $o_t$ the latest observation, and $m_t$ what the memory component puts into the context on this call.)*
 
 The three stages are classified by the **level of information abstraction and cognitive processing**.
 
 ### 2.2 Storage
 
-Storage is the foundational layer. It preserves trajectories with **minimal transformation**, keeping a **one-to-one correspondence** between memory entries and execution traces. A **trajectory** is the chronological sequence of observation–action pairs within one task session,
+Storage is the foundational layer. ==It preserves trajectories with **minimal transformation**, keeping a **one-to-one correspondence** between memory entries and execution traces.== A **trajectory** is the chronological sequence of observation–action pairs within one task session,
 
 $$\tau = \langle(o_1, a_1), \dots, (o_T, a_T)\rangle, \qquad\qquad\text{(2)}$$
 ^eq-2
@@ -121,16 +121,16 @@ where $\mathcal T$ is the space of all possible interaction trajectories. *(A tr
 
 ### 2.3 Reflection
 
-Reflection is a **semantic transformation** $\mathcal F_{\text{ref}} : \mathcal T \to \mathcal S$, where $\mathcal S$ is the space of evaluated or corrected reasoning paths. Like Storage, it populates the global repository, but it aims at **quality density rather than raw fidelity**. It analyses a completed trajectory $\tau_i$ and produces a refined memory unit that encapsulates critiques or corrective insights:
+Reflection is a **semantic transformation** $\mathcal F_{\text{ref}} : \mathcal T \to \mathcal S$, where $\mathcal S$ is the space of evaluated or corrected reasoning paths. Like Storage, it populates the global repository, ==but it aims at **quality density rather than raw fidelity**==. It analyses a completed trajectory $\tau_i$ and produces a refined memory unit that encapsulates critiques or corrective insights:
 
 $$m'_i = \mathcal F_{\text{ref}}(\tau_i \mid \phi), \qquad\qquad\text{(4)}$$
 ^eq-4
 
-where $\phi$ is the evaluation criteria. The key difference is the storage protocol: Storage keeps raw logs, while Reflection acts as a **semantic filter**, injecting processed insights back into the repository, $\mathcal M \leftarrow \mathcal M \cup \{m'_i\}$. Once stored, $m'_i$ is an independent entry that decouples the valuable logic from the noise of the original trajectory and serves as a refined reference for future retrieval. *(Reflexion's stored lesson, [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|Lecture 13 §2.9]], is exactly such an $m'_i$.)*
+where $\phi$ is the evaluation criteria. The key difference is the storage protocol: Storage keeps raw logs, while ==Reflection acts as a **semantic filter**, injecting processed insights back into the repository==, $\mathcal M \leftarrow \mathcal M \cup \{m'_i\}$. Once stored, $m'_i$ is an independent entry that decouples the valuable logic from the noise of the original trajectory and serves as a refined reference for future retrieval. *(Reflexion's stored lesson, [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|Lecture 13 §2.9]], is exactly such an $m'_i$.)*
 
 ### 2.4 Experience
 
-Experience is the highest cognitive layer, characterized by **cross-trajectory abstraction**. It aims to satisfy the **Minimum Description Length (MDL) principle** by compressing redundant trajectories into generalized schemas. *(Expanding on MDL: among hypotheses that explain the data, prefer the one that minimizes the total length of describing the hypothesis plus describing the data given it, $L(H) + L(D \mid H)$; a good rule is short and makes the trajectories cheap to describe.)* Let $\mathcal T_{\text{batch}} \subset \mathcal M_{\text{raw}}$ be a subset of topologically similar trajectories,
+==Experience is the highest cognitive layer, characterized by **cross-trajectory abstraction**.== It aims to satisfy the **Minimum Description Length (MDL) principle** by compressing redundant trajectories into generalized schemas. *(Expanding on MDL: among hypotheses that explain the data, prefer the one that minimizes the total length of describing the hypothesis plus describing the data given it, $L(H) + L(D \mid H)$; a good rule is short and makes the trajectories cheap to describe.)* Let $\mathcal T_{\text{batch}} \subset \mathcal M_{\text{raw}}$ be a subset of topologically similar trajectories,
 
 $$\mathcal T_{\text{batch}} = \{\tau_i \mid \operatorname{Sim}(\tau_i, \tau_j) > \epsilon\}, \qquad\qquad\text{(5)}$$
 ^eq-5
@@ -140,7 +140,7 @@ with $\operatorname{Sim}$ a similarity between trajectories and $\epsilon$ a thr
 $$\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \text{s.t.} \quad \lvert\mathcal K\rvert \ll \sum_{\tau\in\mathcal T_{\text{batch}}}\lvert\tau\rvert . \qquad\qquad\text{(6)}$$
 ^eq-6
 
-Formally, $\mathcal K$ serves as a **policy prior** that elevates $\pi_\theta$ beyond rule-consistent actions, enabling decisions at a higher level of abstraction. The constraint says the rules must be much shorter than the trajectories they summarize: abstraction is compression.
+==Formally, $\mathcal K$ serves as a **policy prior**== that elevates $\pi_\theta$ beyond rule-consistent actions, enabling decisions at a higher level of abstraction. ==The constraint says the rules must be much shorter than the trajectories they summarize: abstraction is compression.==
 
 > [!note] Unclear in source
 > [[#^eq-5|Eq. (5)]] leaves $\tau_j$ unbound. Read here as similarity to a reference trajectory $\tau_j$ (a cluster centre), i.e. $\mathcal T_{\text{batch}}$ is one cluster of mutually similar trajectories; "topologically similar" is not defined further.
@@ -154,7 +154,7 @@ Formally, $\mathcal K$ serves as a **policy prior** that elevates $\pi_\theta$ b
 The survey's own summary box makes three points:
 - It formalizes the agent workflow and characterizes memory within it as three stages of evolution: Storage, Reflection and Experience (Figure 1).
 - The stages are defined by the **degree of utilization of memory**, without other technical definitions.
-- **The stages do not replace each other completely.** A memory mechanism may keep features of an earlier stage even when its essence has moved to the next.
+- ==**The stages do not replace each other completely.**== A memory mechanism may keep features of an earlier stage even when its essence has moved to the next.
 
 ---
 
@@ -164,14 +164,14 @@ With the stages defined, the first question is RQ1: **why** do memory mechanisms
 
 ### 3.1 Long-term consistency
 
-Consistency across long horizons is a prerequisite for deploying agents in the real world and was **the primary impetus for the early evolution** of memory. LLMs are coherent locally, within the context window, but in multi-step interactions they suffer redundant exploration, accumulating errors and breaks in reasoning. Two dimensions:
+Consistency across long horizons is a prerequisite for deploying agents in the real world and ==was **the primary impetus for the early evolution** of memory==. LLMs are coherent locally, within the context window, but in multi-step interactions they suffer redundant exploration, accumulating errors and breaks in reasoning. Two dimensions:
 - **Consistency of state.** Statelessness leaves agents with no internal anchor, which led to memory modules. They (i) keep internal reasoning states so thought stays coherent (e.g. Tree of Thoughts, Yao et al. 2023); (ii) synchronize the agent's picture of the world with the external world, preventing decisions from inaccurate perception; and (iii) internalize interactions as persistent persona traits so behaviour stays uniform (e.g. Generative Agents, Park et al. 2023).
 - **Consistency of goals.** Because of how agents plan, they often optimize for locally consistent actions and drift from the global objective. Memory mitigates this by holding persistent, explicit high-level goals; in multi-agent systems, **shared memory of goals** turns isolated behaviours into coordinated collective execution. *(This is the compounding-error problem of [[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail|Lecture 13 §1.6]]: each locally reasonable step can still move the run away from its goal.)*
 
 ### 3.2 Dynamic environments
 
-Dynamic environments are **a more enduring impetus**. Unlike static benchmarks, real settings combine temporal validity and causality, which quickly make fixed reasoning patterns and static storage fragile.
-- **The temporal validity of knowledge.** Knowledge in a dynamic environment is usually **conditional rather than eternally valid**: strategies that were once correct gradually lose utility. Crucially, **outdated knowledge often fails without overt indication**: though factually wrong now, it may still look highly relevant in its semantic representation, so similarity-based retrieval keeps returning it. This pushes memory from static storage toward **active management**: awareness of time, decay policies and more flexible retrieval.
+==Dynamic environments are **a more enduring impetus**.== Unlike static benchmarks, real settings combine temporal validity and causality, which quickly make fixed reasoning patterns and static storage fragile.
+- **The temporal validity of knowledge.** ==Knowledge in a dynamic environment is usually **conditional rather than eternally valid**==: strategies that were once correct gradually lose utility. Crucially, ==**outdated knowledge often fails without overt indication**: though factually wrong now, it may still look highly relevant in its semantic representation, so similarity-based retrieval keeps returning it.== This pushes memory from static storage toward **active management**: awareness of time, decay policies and more flexible retrieval.
 - **The causal structure of the environment.** Real-world causes have delayed outcomes and cascading effects, so memory must go beyond documenting interactions to build **causal dependencies across time steps**. Robust planning then comes from internal world models that are causally consistent.
 
 ![[RA4_fig2_dynamic_env.png|680]]
@@ -180,8 +180,8 @@ Dynamic environments are **a more enduring impetus**. Unlike static benchmarks, 
 
 ### 3.3 Continual learning
 
-Continual learning is **the ultimate requirement**. Deployment in an open world inevitably meets patterns outside the training distribution, and without internalizing memories into reusable, actionable knowledge the agent stays in repetitive trial and error. So memory must not only reproduce past trajectories but also handle the bottlenecks of scale and the need for abstraction in dense memory.
-- **Constraints on storage.** Long real-world interaction makes memory grow linearly. Early mechanisms scaled capacity with vectorization, but recent work finds that **unrestricted growth hurts performance**: errors propagate within the memory and contaminate learning. Hence more strategic policies for adding and deleting memories.
+==Continual learning is **the ultimate requirement**.== Deployment in an open world inevitably meets patterns outside the training distribution, and without internalizing memories into reusable, actionable knowledge the agent stays in repetitive trial and error. So memory must not only reproduce past trajectories but also handle the bottlenecks of scale and the need for abstraction in dense memory.
+- **Constraints on storage.** Long real-world interaction makes memory grow linearly. Early mechanisms scaled capacity with vectorization, but recent work finds that ==**unrestricted growth hurts performance**: errors propagate within the memory and contaminate learning.== Hence more strategic policies for adding and deleting memories.
 - **The requirement for experience.** Most agent memory is **episodic** (records of specific episodes) and tied to specific tasks (e.g. Reflexion). Raw clusters of memory must be turned into experience that guides behaviour in future scenarios, which is why research now explores ways to abstract experience.
 
 **The survey's summary.** Long-horizon consistency, dynamic environments and continual learning drive agents from static models toward autonomous systems that operate in the real world over long horizons. The driving force is a leap in research vision: from logical consistency in complex reasoning, to dynamic adaptation in environmental perception, to the autonomous evolution of LLM agents. *(The three drivers line up with the three stages: consistency needs Storage, a world that changes needs Reflection to filter and update, and learning beyond the training distribution needs Experience.)*
@@ -201,7 +201,7 @@ Storage is the starting point. Its goal is to resolve the conflict between the *
 
 ### 4.2 Reflection - introspection, environment, coordination
 
-Storage does not address **quality**: raw trajectories are contaminated by hallucinations, logic errors and ineffective attempts. Reflection turns memory **from a passive recorder into an active critic**, using feedback signals to correct and denoise past trajectories.
+Storage does not address **quality**: raw trajectories are contaminated by hallucinations, logic errors and ineffective attempts. ==Reflection turns memory **from a passive recorder into an active critic**==, using feedback signals to correct and denoise past trajectories.
 - **Introspection.** The agent acts as its own critic, using the model's internal knowledge **without external feedback**. Work covers correcting errors within trajectories, maintaining the **lifecycle** of memories (adding, updating, deleting), and compressing or distilling long trajectories.
 - **Environment.** Signals from the external environment are the anchors for reflection, which mitigates hallucination: real-world outcomes are used to optimize behaviour policies proactively and to calibrate internal world models.
 - **Coordination.** Reflection extended to a collective: role division and consensus among **societies of heterogeneous agents** overcome the blind spots of individual cognition.
@@ -210,7 +210,7 @@ Storage does not address **quality**: raw trajectories are contaminated by hallu
 
 ### 4.3 Experience - explicit, implicit, hybrid
 
-Reflection removes noise and hallucination, but reflected memories are **fragmented and context-dependent**, which makes retrieval costly and burdens inference on new tasks. Recent work also finds that agents strongly tend to **follow successful trajectories**, so corrected trajectories without abstraction can still cause errors after minor shifts in context. Experience therefore extracts general heuristics by **isolating similar trajectories from their specific contexts**, compressing the repository and generalizing to unknown environments through something like human intuition.
+Reflection removes noise and hallucination, but ==reflected memories are **fragmented and context-dependent**==, which makes retrieval costly and burdens inference on new tasks. Recent work also finds that ==agents strongly tend to **follow successful trajectories**, so corrected trajectories without abstraction can still cause errors after minor shifts in context.== Experience therefore extracts general heuristics by **isolating similar trajectories from their specific contexts**, compressing the repository and generalizing to unknown environments through something like human intuition.
 - **Explicit.** Symbolic, human-readable and editable experience with high generalizability, extracted from clusters of trajectories. Experiences are concretized as **natural-language policies** or abstracted directly into **executable entities** (code); a further line distils trajectories into an **evolvable skill library** with a lifecycle of induction, reuse and refinement.
 - **Implicit.** Interaction histories are internalized **into the model's parameters**, removing the inference overhead and context limits of explicit memory: by fine-tuning experience into the model's capabilities, or by turning experience into **latent variables** in hidden layers that are invoked during inference.
 - **Hybrid.** A cycle of accumulation and internalization: through **experience transfer**, explicit experience acts as a high-capacity cache that is periodically compressed into the model's weights by parameter updates.
@@ -221,7 +221,7 @@ Reflection removes noise and hallucination, but reflected memories are **fragmen
 
 | Dimension | Reflection | Experience |
 |---|---|---|
-| Functional signature | Intra-trajectory transformation: $\mathcal F_{\text{ref}}(\tau_i \mid \phi) = m'_i$ | Inter-trajectory induction: $\mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) = \mathcal K$ |
+| Functional signature | ==Intra-trajectory transformation==: $\mathcal F_{\text{ref}}(\tau_i \mid \phi) = m'_i$ | ==Inter-trajectory induction==: $\mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) = \mathcal K$ |
 | Output form | Refined memory unit $m'_i$ tied to the original task context | Universal rules or skills $\mathcal K$ detached from any specific scenario |
 | Retrieval dependency | Retrieved to assist semantically similar past tasks at inference time | Applicable to unseen scenarios as a policy prior, without trajectory-level matching |
 | Representative works | Reflexion (Shinn et al., 2023), CLIN (Majumder et al., 2023), AgentFold (Ye et al., 2025) | FLEX (Cai et al., 2025b), MemSkill (Zhang et al., 2026), SkillRL (Xia et al., 2026) |
@@ -238,7 +238,7 @@ RQ3 asks **what changes Experience brings**. Two technical features define the s
 
 ### 5.1 Active exploration
 
-Active exploration uses memory to turn agents **from passive recorders into goal-driven collectors of experience**. In the Experience stage memory is no longer just storage of history; it also acquires valuable experience by actively exploring the environment. Exploration becomes a **memory-centric process**: prior experience guides its direction, and its outcomes are abstracted back into memory.
+==Active exploration uses memory to turn agents **from passive recorders into goal-driven collectors of experience**.== In the Experience stage memory is no longer just storage of history; it also acquires valuable experience by actively exploring the environment. Exploration becomes a **memory-centric process**: prior experience guides its direction, and its outcomes are abstracted back into memory.
 
 **Exploration mechanisms** have moved from random exploration toward intrinsic motivation and feedback:
 - **Reward-based** drivers guide agents toward more valuable states by designing and optimizing immediate reward functions.
@@ -254,7 +254,7 @@ Active exploration uses memory to turn agents **from passive recorders into goal
 
 Cross-trajectory abstraction compresses isolated trajectories into **universal patterns**, turning scattered episodic experience into **stable policy priors**. The agent can then go beyond specific action sequences, decide at a higher level of abstraction, get prospective guidance on unknown tasks and understand underlying regularities.
 
-**Abstraction mechanisms.** Unlike reflection, which corrects errors within single trajectories, abstraction performs **inductive operations across trajectories**. By operational logic:
+**Abstraction mechanisms.** ==Unlike reflection, which corrects errors within single trajectories, abstraction performs **inductive operations across trajectories**.== By operational logic:
 - **Contrastive induction:** uses the contrast between successful and failed trajectories to delineate the boundaries of a policy precisely.
 - **Action distillation:** chunks and aggregates fine-grained behaviour sequences across granularity levels into high-order patterns of thought.
 - **Code encapsulation:** packages recurring behaviour into reusable program functions, exploiting the compositionality of code.
@@ -265,13 +265,13 @@ Cross-trajectory abstraction compresses isolated trajectories into **universal p
 - **Intermediate:** removes the redundancy of natural language completely, keeping only modular **skeletons for execution** (e.g. code or plan templates).
 - **Deep:** compresses the distribution of trajectories into the model's weights, turning experience into decision-making **intuition**.
 
-Deeper levels generalize further but are less interpretable; the hierarchy sets both the boundary of generalization and the degree of interpretability.
+==Deeper levels generalize further but are less interpretable==; the hierarchy sets both the boundary of generalization and the degree of interpretability.
 
 ![[RA4_fig3_abstraction.png|640]]
 
 *Figure 3 of the survey. Groups of trajectories (1 to $N$) feed four abstraction mechanisms: contrastive induction, action distillation and code encapsulation (blue arrow) produce shallow and intermediate-level experience, while gradient internalization (pink arrow) produces deep-level experience in the weights.*
 
-**The survey's summary.** Active exploration and cross-trajectory abstraction are the two main features of the Experience stage, and **the feedback loop between them is the engine** of the agent's autonomous, continuous evolution: exploration gathers trajectories, abstraction turns them into priors, and the priors direct the next exploration. Highly abstract memories also let agents avoid problems common in conventional memory mechanisms (such as the error propagation of [[#3.3 Continual learning|§3.3]]).
+**The survey's summary.** Active exploration and cross-trajectory abstraction are the two main features of the Experience stage, and ==**the feedback loop between them is the engine** of the agent's autonomous, continuous evolution==: exploration gathers trajectories, abstraction turns them into priors, and the priors direct the next exploration. Highly abstract memories also let agents avoid problems common in conventional memory mechanisms (such as the error propagation of [[#3.3 Continual learning|§3.3]]).
 
 ---
 
@@ -290,12 +290,12 @@ The survey closes its argument with five open directions.
 
 ### 7.1 Conclusion
 
-The survey reviews memory mechanisms for LLM agents through an evolutionary framework of three progressive stages: storage, reflection and experience. Its central claim: **memory evolution is not merely the expansion of storage capacity but an increase in information density and a move up the dimensions of cognitive abstraction.** Through active exploration and cross-trajectory abstraction, Experience-stage memory lets agents transcend situational constraints and acquire transferable behavioural experience. The authors hope it guides the design of more advanced memory mechanisms toward general artificial intelligence.
+The survey reviews memory mechanisms for LLM agents through an evolutionary framework of three progressive stages: storage, reflection and experience. Its central claim: ==**memory evolution is not merely the expansion of storage capacity but an increase in information density and a move up the dimensions of cognitive abstraction.**== Through active exploration and cross-trajectory abstraction, Experience-stage memory lets agents transcend situational constraints and acquire transferable behavioural experience. The authors hope it guides the design of more advanced memory mechanisms toward general artificial intelligence.
 
 ### 7.2 Limitations
 
 - **No direct quantitative comparison.** The analysis is qualitative. The three stages have different design goals, no unified benchmark evaluates all stages, and differences in foundation models, environments and prompts across studies would make direct numerical comparison misleading.
-- **Relation to established learning paradigms.** The Experience stage, especially implicit experience, overlaps technically with fine-tuning, reinforcement learning and meta-learning. The taxonomy does **not** claim Experience is a new learning paradigm; it emphasizes how these techniques are deployed inside memory-centric agent architectures, as the intermediary between trajectories and parameter updates.
+- **Relation to established learning paradigms.** The Experience stage, especially implicit experience, overlaps technically with fine-tuning, reinforcement learning and meta-learning. ==The taxonomy does **not** claim Experience is a new learning paradigm==; it emphasizes how these techniques are deployed inside memory-centric agent architectures, as the intermediary between trajectories and parameter updates.
 - **Temporal coverage and recency bias.** Research grew rapidly in 2024–2025, and Experience emerged as a coherent direction only in the second half of 2025. So (i) early influential works may get less attention than they deserve, and (ii) some included preprints are not yet peer reviewed. The survey prioritizes works that propose novel architectures or show reproducible results.
 
 ---
