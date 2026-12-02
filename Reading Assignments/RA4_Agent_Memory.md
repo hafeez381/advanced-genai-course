@@ -14,7 +14,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 # From Storage to Experience — A Survey on the Evolution of LLM Agent Memory Mechanisms (Luo, Tian et al., Findings of ACL 2026)
 
-*Scope: Abstract through the Limitations section (pp. 41622–41630). The Acknowledgment, References and Appendices A–D (overview table, representative works, multimodal memory, datasets) are not covered.*
+*Scope: the whole paper. [[#1. Abstract and Introduction|§1]]–[[#7. Conclusion and Limitations|§7]] cover the main text (Abstract through Limitations, pp. 41622–41630); [[#8. Appendix A - Overview and Contributions|§8]]–[[#11. Appendix D - Datasets and Benchmarks|§11]] cover Appendices A–D (overview and contributions, representative works, multimodal memory, datasets and benchmarks). The References list is not reproduced; works it lists appear by name where the survey discusses them.*
 
 *[[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 §1.10]] listed memory as one of an agent's four components ("what do I know beyond this prompt?"), and the agent-memory part of the unit was still to come. This survey is about that component: how an agent keeps, cleans and generalizes what happened in past runs.*
 
@@ -46,6 +46,22 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 - 7. Conclusion and Limitations
   - 7.1 Conclusion
   - 7.2 Limitations
+  - 7.3 Acknowledgment
+- 8. Appendix A - Overview and Contributions
+  - 8.1 The three stages, restated
+  - 8.2 The four claimed contributions
+- 9. Appendix B - Representative Works along the Path
+  - 9.1 The taxonomy
+  - 9.2 Storage in detail
+  - 9.3 Reflection in detail
+  - 9.4 Experience in detail
+- 10. Appendix C - Multimodal Memory
+  - 10.1 Current approaches
+  - 10.2 Unique challenges
+- 11. Appendix D - Datasets and Benchmarks
+  - 11.1 Storage-stage benchmarks
+  - 11.2 Reflection-stage benchmarks
+  - 11.3 Experience-stage benchmarks
 - Formula Summary Sheet
 - Summary
 
@@ -67,8 +83,8 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ### 1.2 Two obstacles in current research
 
-1. **Paradigmatic fragmentation.** Methods oscillate between two weakly integrated paradigms: an **engineering** one that borrows design principles from operating systems to manage memory data (e.g. MemGPT, Packer et al. 2023, which pages information between a small "main context" and large external storage the way an OS pages memory), and a **cognitive-science** one that simulates how human memory forms, consolidates and is retrieved (e.g. MemoryBank, Zhong et al. 2023, which forgets memories along an Ebbinghaus-style forgetting curve). Without synergy, the field has no coherent line of evolution.
-2. **The absence of technological synthesis.** Many methods address isolated stages of memory processing, but no summary isolates the key technologies that actually drove progress, so researchers lack a roadmap of which innovations are robust enough to build on.
+1. **Paradigmatic fragmentation.** <mark style="background: #ABF7F7A6;">Methods oscillate between two weakly integrated paradigms</mark>: an **engineering** one that borrows design principles from <mark style="background: #FFF3A3A6;">operating systems to manage memory data</mark> (e.g. MemGPT, Packer et al. 2023, which pages information between a small "main context" and large external storage the way an OS pages memory), and a **cognitive-science** one that <mark style="background: #FFF3A3A6;">simulates how human memory forms</mark>, consolidates and is retrieved (e.g. MemoryBank, Zhong et al. 2023, which forgets memories along an Ebbinghaus-style forgetting curve). Without synergy, the field has no coherent line of evolution.
+2. **The absence of technological synthesis.** Many <mark style="background: #ABF7F7A6;">methods address isolated stages of memory processing</mark>, but no summary isolates the key technologies that actually drove progress, so researchers lack a roadmap of which innovations are robust enough to build on.
 
 Earlier surveys lack a unified evolutionary view: Zhang et al. (2024) classify engineering modules without explaining the logic of the key transitions, and Hu et al. (2025b) cover the dynamic processes of memory but stay within static functional categories.
 
@@ -228,7 +244,7 @@ Reflection removes noise and hallucination, but ==reflected memories are **fragm
 
 *Table 1 of the survey. Reflection injects refined units $m'_i$ back into $\mathcal M$ to help similar future tasks; Experience extracts a separate rule set $\mathcal K$ that serves as a policy prior for unseen scenarios: a shift from trajectory-local refinement to cross-trajectory abstraction.*
 
-**The survey's summary.** Memory evolves from faithful recording (Storage), to error correction (Reflection), to high-order abstraction (Experience). Some papers use the word "experience" but fall outside the survey's concept of it; representative studies are in its Appendix B, which these notes do not cover.
+**The survey's summary.** Memory evolves from faithful recording (Storage), to error correction (Reflection), to high-order abstraction (Experience). Some papers use the word "experience" but fall outside the survey's concept of it; representative studies are in its Appendix B ([[#9. Appendix B - Representative Works along the Path|§9]]).
 
 ---
 
@@ -280,9 +296,9 @@ Cross-trajectory abstraction compresses isolated trajectories into **universal p
 The survey closes its argument with five open directions.
 - **Active memory perception.** Some mechanisms still trigger passively, so the agent retrieves indiscriminately from much of the repository, and persistently retrieving irrelevant or obsolete memories disrupts its reasoning. Recent work uses autonomous retrieval controllers; future mechanisms should decide **whether** a task needs extra memory and **which type**, so memory is invoked on demand.
 - **Organization of working memory.** As tasks and horizons grow, building **working memory** within a task (the information actively held for the current step) becomes the main bottleneck. Agents must reorganize past trajectories into dynamic, plastic memory intervals to allocate attention well. Directions: isolating interval memory, retrospectively integrating critical decision points, and adaptively pruning working memory.
-- **Benchmarks for experience.** Existing datasets mainly test retrieval and denoising (the Storage and Reflection stages); tests of abstraction and generalization in the Experience stage are markedly insufficient. Evaluating the lifecycle of experience is tied to an agent's **meta-learning** ability (learning how to learn), which self-evolving systems need; the survey's evolution path is offered as a foundation for such benchmarks.
+- **Benchmarks for experience.** Existing datasets mainly test retrieval and denoising (the Storage and Reflection stages); tests of abstraction and generalization in the Experience stage are markedly insufficient. Evaluating the lifecycle of experience is tied to an agent's **meta-learning** ability (learning how to learn), which self-evolving systems need; the survey's evolution path is offered as a foundation for such benchmarks (the existing ones are catalogued in [[#11. Appendix D - Datasets and Benchmarks|§11]]).
 - **Distributed shared memory.** Multi-agent collaboration is the path toward "organizations", making shared memory central. Today it relies on explicit dialogue between agents, which is limited by bandwidth and adds noise. Future work should build **consensus memory systems** that synchronize individual and collective knowledge efficiently, for a more agile, socialized evolution of experience.
-- **Multimodal memory.** Visual perception, linguistic reasoning and other modalities need integrating into memory units with **unified timing and semantics**; for embodied agents, the integrity of internal world models directly affects planning and execution. Current work explores multimodal abstraction, temporal alignment across modalities and efficient consolidation (details in the survey's Appendix C, not covered here).
+- **Multimodal memory.** Visual perception, linguistic reasoning and other modalities need integrating into memory units with **unified timing and semantics**; for embodied agents, the integrity of internal world models directly affects planning and execution. Current work explores multimodal abstraction, temporal alignment across modalities and efficient consolidation (details in the survey's Appendix C, [[#10. Appendix C - Multimodal Memory|§10]]).
 
 ---
 
@@ -298,6 +314,231 @@ The survey reviews memory mechanisms for LLM agents through an evolutionary fram
 - **Relation to established learning paradigms.** The Experience stage, especially implicit experience, overlaps technically with fine-tuning, reinforcement learning and meta-learning. ==The taxonomy does **not** claim Experience is a new learning paradigm==; it emphasizes how these techniques are deployed inside memory-centric agent architectures, as the intermediary between trajectories and parameter updates.
 - **Temporal coverage and recency bias.** Research grew rapidly in 2024–2025, and Experience emerged as a coherent direction only in the second half of 2025. So (i) early influential works may get less attention than they deserve, and (ii) some included preprints are not yet peer reviewed. The survey prioritizes works that propose novel architectures or show reproducible results.
 
+### 7.3 Acknowledgment
+
+The work is partially supported by the National Natural Science Foundation of China Young Scientists Fund (No. 62206233) and RMGS (2025 First Processing Cycle).
+
+---
+
+## 8. Appendix A - Overview and Contributions
+
+The main text ends with its limitations; the appendices then fill in what the page limit left out, starting with an overview that restates the framework and spells out what the authors claim is new.
+
+### 8.1 The three stages, restated
+
+The overview repeats the formal set-up of [[#2. Background|§2]] and the three drivers of [[#3. Evolutionary Drivers|§3]], stressing that the drivers are the fundamental factors behind changes both in memory mechanisms and in the agent's own capabilities. The stages are again defined by **the depth to which historical trajectories are used**:
+- **Storage**, the foundational layer: faithful preservation of trajectories from long-duration interaction, to address the agent's limited memory capacity.
+- **Reflection**: dynamic evaluation loops turn memory **from a recorder of information into an evaluator**, mitigating hallucinations and logical errors in memory.
+- **Experience**, the highest level of cognition: abstraction across many trajectories extracts higher-order behaviour patterns, compressing redundant memory into **transferable, reusable heuristic strategies**.
+
+The two technological shifts needed to reach Experience are again active exploration and cross-trajectory abstraction ([[#5. Transformative Experience|§5]]); they turn agents from passive recipients of information into goal-driven collectors of experience and improve **proactive generalization to unknown tasks**.
+
+### 8.2 The four claimed contributions
+
+| Contribution | What the authors claim |
+|---|---|
+| **Scope and coverage** | A comprehensive, forward-looking overview that addresses the missing evolutionary perspective and the fragmentation of the field; it includes overlooked research, the most recent advances and broader theoretical perspectives. |
+| **Organization and structure** | The paper is organized around the three-stage framework, and on that basis systematically lays out the drivers, the pathways of development and the frontier characteristics of memory mechanisms. |
+| **Insights and critical analysis** | Original interpretation: a taxonomy from an evolutionary perspective that uses **the degree of utilization of past interaction trajectories** as its yardstick; the two pivotal characteristics of the Experience stage; and a list of underexplored or unresolved issues. |
+| **Timeliness and relevance** | Presented as the first survey to examine memory mechanisms from an evolutionary perspective, written in "the inaugural year of LLM agents" and covering the frontier through 2025, when agents first meet the real world and urgently need to adapt and learn. |
+
+The authors' stated aim is synthesis and analysis of existing research, giving researchers a foundation for understanding and designing memory mechanisms.
+
+---
+
+## 9. Appendix B - Representative Works along the Path
+
+[[#4. Evolutionary Path|§4]] described each stage's modes in a sentence or two; Appendix B names the representative works behind each mode and says, for each, its core contribution, its mechanism and where it sits on the evolution path.
+
+### 9.1 The taxonomy
+
+![[RA4_fig4_taxonomy.png|820]]
+
+*Figure 4 of the survey: the full taxonomy. Each stage (Storage §B.1, Reflection §B.2, Experience §B.3, coloured green, blue and pink down the "evolution path" arrow) splits into the modes of [[#4. Evolutionary Path|§4]] (linear, vector, structured; introspection, environment, coordination; explicit, implicit, hybrid), each mode into finer sub-categories, and each sub-category lists three or so example systems. The 18 sub-categories are the rows of the tables in [[#9.2 Storage in detail|§9.2]]–[[#9.4 Experience in detail|§9.4]].*
+
+### 9.2 Storage in detail
+
+Storage aims to preserve trajectories as precisely as possible so that the agent keeps an accurate picture of its internal and external state. It supplies the context needed for continuity and reasoning, but it **remains susceptible to contamination from the stochasticity and hallucinations of the underlying model**, since it records whatever the model produced. Work on writing, managing and retrieving memory falls into the three categories of [[#4.1 Storage - linear, vector, structured|§4.1]].
+
+**Linear** storage is the most primitive form: interaction records are a chronological token stream inside the context window, managed **first-in, first-out (FIFO)**, so the oldest tokens are dropped first.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Context window adaptation** | Extends the usable input length by modifying attention, positional encoding or input structure. **Expands raw capacity but does not change the semantics of what is stored.** | StreamingLLM (optimizes attention computation; keeps a few initial "attention sink" tokens plus a recent window), SelfExtend (remaps positions so unseen long distances reuse trained ones, [[Lecture_04_Long_Context_Extension\|Lecture 4]]), PCW, Parallel Context Windows (splits a long input into windows processed in parallel) |
+| **Information sparsification** | Compression as **mechanical denoising, independent of agent reflection**: statistical or attention-based heuristics drop low-utility tokens. Efficient, but **no semantic abstraction**. | H2O, Heavy-Hitter Oracle (evicts tokens with low cumulative attention scores from the KV cache), Quest and Xiao et al. (2024) (retrieve salient memory blocks by query–key similarity), LLMLingua (finds redundant segments by perplexity and deletes them) |
+
+**Vector** storage removes the capacity limit by embedding trajectories in a high-dimensional space, but it creates a new problem: finding the task-relevant memories in a huge repository. Research therefore moved to **retrieval optimization**.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Semantic retrieval** | Relevance = geometric proximity in embedding space. Better recall, but retrieved content is treated as **flat historical evidence**. | ARM-RAG (retrieves past reasoning chains by semantic alignment), MemLong (fine-grained retrieval-attention during decoding for long-context reasoning), Larimar (internalizes episodic memory into a latent matrix with one-shot read–write) |
+| **Weighted retrieval** | Adds multi-dimensional importance scores on top of similarity. Better prioritization, but still **retrieval-centric rather than abstraction-driven**. | MemoryBank (temporal decay by the **Ebbinghaus forgetting curve**), Generative Agents / "Stanford Town" (weighted sum of relevance, recency and importance) |
+
+*(Expanding on the two weighted scores. The Ebbinghaus curve models retention after time $t$ as $R = e^{-t/S}$, where $S > 0$ is the memory's strength; MemoryBank increases $S$ each time a memory is recalled, so used memories fade more slowly. Generative Agents score each memory as $\alpha_{\text{rec}}\,\text{recency} + \alpha_{\text{imp}}\,\text{importance} + \alpha_{\text{rel}}\,\text{relevance}$, with recency an exponential decay since last access, importance an LLM-rated 1–10 score, relevance the embedding cosine similarity, each min–max normalized to $[0,1]$ and all weights set to 1 in the original paper.)*
+
+**Structured** storage keeps memory in predefined relational structures, emphasizing the integrity and enforcement of knowledge, which allows precise operations, logic-based reasoning and efficient **multi-hop** retrieval (following several links in a row).
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Tabular database** | Stores knowledge in mature relational databases. | ChatDB (databases as symbolic memory), DB-GPT (a controller translates natural-language queries into SQL for secure, efficient access), MAC-SQL (multi-agent: database construction and maintenance split across specialized roles) |
+| **Tiered architectures** | Inspired by computer storage hierarchies and human cognition; trade capacity against access latency. | MemGPT (dual layer: main context and external context, giving "virtual context"), SwiftSage (cognitive-inspired, adjusts retrieval intensity dynamically), MemoChat and similar streaming-update designs (stay stable long-term without exhaustive retrieval), MemOS |
+| **Semantic graphs** | Interaction history as a network of entities and relations, for reasoning beyond flat storage. | MemLLM (triplet extraction for precise update and retrieval), neuro-symbolic graphs with logical constraints (Wang et al., 2024b), AriGraph (graph-based world model for environment-centric reasoning), GraphReader (coarse-to-fine traversal of text graphs for long-context retrieval) |
+
+### 9.3 Reflection in detail
+
+Storage keeps everything, so it does not touch **quality**: raw trajectories mix successful sequences with hallucinations, logic errors and invalid attempts, and storing all of them passively leads to **error accumulation and repeated failures**. Reflection uses introspection, the environment and coordination as feedback signals to rectify and denoise past trajectories ([[#4.2 Reflection - introspection, environment, coordination|§4.2]]).
+
+**Introspection** uses the agent's own knowledge, with no external feedback, through three functional pathways:
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Error rectification** | Targets hallucinations and multi-step reasoning errors by verifying and repairing stored trajectories through **self-critique**. | Reflexion (reflects on failed trajectories and distils corrective feedback into textual memory, which made introspective reflection a central mechanism rather than a peripheral heuristic, [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt\|Lecture 13 §2.9]]), TiM, Think-in-Memory (post-reasoning verification keeps only validated memories), LLM-MapRepair (introspective consistency checks find contradictory or erroneous segments) |
+| **Dynamic maintenance** | **Lifecycle management** of memory content. | CAMA (incrementally updates knowledge schemas by clustering), Zep and Mem0 (parse and update structured entity relations), OS-inspired rule-based controllers that update and persist core memories (MemGPT and others) |
+| **Knowledge compression** | Distils high-dimensional trajectories into compact, reusable representations. | MemOrb (structured reflections that extract coherent character profiles), LEGOMem (decomposes interactions into modular procedural memories), multi-granularity abstraction matched to task demands, AgentFold and other **context-folding** methods (keep the working context small during reasoning) |
+
+**Environment.** Introspection relies on the model's own knowledge, so it risks **inconsistency with factual reality**; environmental reflection uses real-world outcomes to optimize behaviour and calibrate the model's internal knowledge.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Environment modeling** | Aligns internal memory with changing external conditions: environments, tools and user preferences. | DEAL (infers and validates world rules from demonstrations), ToolMem (summarizes tool behaviour from execution outcomes), CLIN, preference-aware updates mixing short-term variation with long-term trends, EM-based (expectation–maximization) formulations that keep memory consistent under distribution shift |
+| **Decision optimization** | Treats **memory management as a learnable policy** driven by environmental rewards or execution feedback. | Memory-R1 (learns discrete memory actions, such as add, update and delete, from outcome-based rewards), MDSF (refines memory quality with value-annotated decision trajectories), Self-Goal (uses interaction feedback to validate and prune goal hierarchies) |
+
+**Coordination** extends reflection from the individual to the collective, using role specialization and consensus among multiple agents to relieve the cognitive bottlenecks and hallucinations of a single model on complex memory.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Multi-dimensional calibration** | Distributed memory management by **heterogeneous agent societies**. | MIRIX (coordinates core, episodic and semantic memory modules for multimodal long contexts), CoGent (splits graph reasoning into perception, caching and execution roles to reduce context loss), narrative coherence by integrating episodic and semantic memories across agents (Balestri and Pescatore, 2025), CSR and Ozer et al. (2025) (collaborative reflection across roles with personalized feedback) |
+
+### 9.4 Experience in detail
+
+Reflection corrects at the level of single trajectories, so it **does not yet yield transferable, strategy-level knowledge**. Trajectory-focused reflection can also **grow the memory bank linearly**, burdening inference, and may produce **trajectory following** (copying old runs instead of reasoning). Experience therefore abstracts **context-independent "universal wisdom"** from clusters of trajectories, freeing the agent from verbose memory banks and aiming at **zero-shot transfer** to unknown scenarios through intuitive skills or rules ([[#4.3 Experience - explicit, implicit, hybrid|§4.3]]).
+
+**Explicit** experience is human-readable, editable and generalizable, used like a reference manual or a function library; it eases inference and gives interpretability and self-evolution.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Heuristic guidelines** | Crystallize implicit intuition into **natural-language strategies**, then into structured schemas. | ReasoningBank (abstracts decision principles by **contrasting successful and failed trajectories**), Suzgun et al. (2025) (dynamically generated "prompt lists" for real-time guidance), rule induction from supervision with "cross-domain knowledge diffusion" (Xu et al., 2025a) and "semantic task guidance" (Hassell et al., 2025), ArcMem and Zhang et al. (2025b) (multi-turn traces abstracted into **experience graphs** whose topology captures logical dependencies), FLEX (modular, compositional heuristic units reused across tasks), LightMem |
+| **Procedural primitives** | Abstract complex reasoning chains into **executable entities**, cutting planning overhead. | IPS (skill induction: frequent action sequences become functions invoked as atomic actions), AccelOpt (accumulates kernel-optimization skills that iteratively improve accelerator performance), CASCADE (composes and cascades procedural primitives into complex behaviours) |
+
+*(Text rules alone are linear and cannot model complex dependencies, which is why heuristic guidelines moved toward graphs; procedural primitives go one step further and make the rule directly executable, the intermediate granularity of [[#5.2 Cross-trajectory abstraction|§5.2]].)*
+
+**Implicit** experience skips discrete text retrieval and stores history as **implicit priors**, removing inference overhead and context limits.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Latent modulation** | Encodes experience into latent variables or activations and "weaves" it into current reasoning **without parameter updates**. | MemGen (a "Memory Weaver" generates and injects latent token sequences conditioned on the current reasoning state), LatentEvolve (alternates Fast Retrieval and Slow Integration in latent space, transferring experience to decisions without changing static parameters) |
+| **Parameter internalization** | Turns explicit trajectories into capabilities in the weights by **gradient updates**. | Context distillation: Alakuijala et al. (2025) (iteratively distils corrective hints into weights), Liu et al. (2025b) (turns business rules into model priors, easing RAG retrieval overload), AgentEvolver ("Experience Stripping": removes retrieved segments during training so the model must internalize them). Reinforcement learning: Agent-LV (an "early experience" paradigm using implicit world models and sub-reflective prediction, internalizing trial and error **without extrinsic rewards**), Lyu et al. (2025) (RL on student-generated reflections, moving from Reflection to Experience), Feng et al. (2025a) (group-based policy optimization across multi-turn interactions), Verl (standard alignment of RL with tool calls) |
+
+**Hybrid** experience sets up a dynamic **"Accumulate–Internalize" cycle**. It targets two problems of explicit repositories over long interaction, **storage explosion** and **retrieval latency**, and one problem of implicit experience, **parameter updates lagging behind a changing environment**.
+
+| Sub-category | Mechanism | Representative works |
+|---|---|---|
+| **Experience transfer** | Progressively decouples the agent from external retrieval by internalizing capability. | EvolveR (offline distillation turns trajectories into structured experience for inference, which then generates high-quality trajectories for policy optimization; gradient updates move the explicit pool into the weights), Hybrid-Replay and ReasoningBank (an explicit **replay buffer** of high-value exploration trajectories; a hybrid on-policy and off-policy update uses explicit memory for immediate exploration and encodes successes into the weights offline, so the agent keeps performing from internalized "intuition" without external support) |
+
+*(On-policy updates learn from data the current policy just generated; off-policy updates learn from stored data generated earlier, here the replay buffer.)*
+
+---
+
+## 10. Appendix C - Multimodal Memory
+
+[[#6. Future Directions|§6]] listed multimodal memory as an open direction; Appendix C gives the detail. Multimodal memory extends text-centred memory to heterogeneous perception, mainly visual and auditory signals: inputs are text, audio and images, with video a composite of audio and vision. Agents in hybrid settings that need language reasoning and perception together, such as **embodied navigation** and **interactive web browsing**, need memory that captures cross-modal dependencies in real-world interaction.
+
+### 10.1 Current approaches
+
+Multimodal memory work is **still mostly at the Storage stage**, with little on Reflection or Experience. It is discussed along two dimensions.
+
+**Multimodal representation.** The dominant paradigm is **text-centred unified representation**: a pretrained **MLLM** (Multimodal Large Language Model) textualizes every modality. This loses whatever information resists description in text. To limit the loss of visual information, recent work stores **dense representations of the original modality alongside their text summaries**, and uses multi-path indexing and adaptive retrieval to compensate; **embedding into a shared space** (as in CLIP-style models) is another common tool. Overall the field trades off semantic-level operations against fidelity to the original modality, moving from pure textualization toward **hybrid representations** that keep several modalities side by side.
+
+**Multimodal retrieval.** Hybrid representations mean queries and targets often cross modality boundaries, and queries differ in how much they need semantic abstraction versus perceptual fidelity. Three strategies:
+
+| Strategy | How it works |
+|---|---|
+| **Parallel fusion** | Retrieve along semantic, lexical and visual channels at once, then combine the complementary signals by **rank fusion** for more robust recall. |
+| **Hierarchical retrieval** | Cascade across levels of abstraction: filter coarsely over semantic summaries, then go to the original modality for precise reconstruction. |
+| **Agent-driven retrieval** | The agent itself issues modality-specific queries over several turns, according to its current intent, until it judges the information sufficient. |
+
+### 10.2 Unique challenges
+
+Heterogeneity across modalities creates three problems that text memory does not have.
+- **Multimodal alignment.** Visual, auditory and textual signals must be bound into one semantic unit, which is much harder than single-modality alignment: signal granularity is asymmetric, semantic density differs greatly, and one entity's representations in different modalities may diverge entirely. Misalignment both prevents complete recall and may inject irrelevant signals that disrupt reasoning.
+- **Temporal consistency.** Multimodal memory runs along a continuous time axis rather than discrete tokens, so choosing the length and granularity of memory units matters. Event boundaries often do not match physical time: one action may span many frames and a long stretch of speech. Memory needs **adaptive segmentation, multi-scale indexing and hierarchical consolidation**.
+- **Consolidation and forgetting.** Text memory can consolidate and forget within one semantic space; multimodal memory cannot, because (i) similarity across modalities has **no unified metric**; (ii) **temporal validity differs by modality**: a textual preference may stay valid for a long time while a scene's state may become invalid immediately after the environment changes, which makes decay functions hard to design (compare [[#3.2 Dynamic environments|§3.2]]); and (iii) consolidation can lose perceptual detail in non-text signals.
+
+Because work is concentrated at Storage, multimodal memory is at an early stage. The survey expects future work to tackle **cross-modal errors and hallucinations at the Reflection stage**, and to extract **modality-invariant policy priors** from clusters of multimodal trajectories at the Experience stage.
+
+---
+
+## 11. Appendix D - Datasets and Benchmarks
+
+The last appendix backs the "benchmarks for experience" direction of [[#6. Future Directions|§6]] with evidence. Many datasets evaluate long-term consistency and self-evolution in dynamic environments, but **existing benchmarks still mainly test storage and retrieval of static data**, leaving other memory capabilities in dynamic interaction unevaluated. Following the evolution path of [[#4. Evolutionary Path|§4]], the survey sorts benchmarks by stage (Table 2 of the survey, reproduced below in three parts).
+
+### 11.1 Storage-stage benchmarks
+
+The cornerstone stage: can the agent **store and retrieve information accurately over long distances** across scenarios, tasks and modalities? The text groups them into three types:
+- **Extreme context**: the physical limits of memory, i.e. extracting tiny facts from masses of distracting information. Examples: RULER (multi-needle retrieval defines the model's *effective* window), BABILong (reasoning tasks embedded in million-word backgrounds), HELMET (memory reliability in long context), MMNeedle (the same challenge in vision). The core question is the model's authentic memory capacity.
+- **Interactive consistency**: memory consistency across sessions. Examples: BEAM (coherent dialogue at ten-million scale), LongMemEval (knowledge updates and the ability to refuse, i.e. abstain, during continuous interaction), LOCCO and MemoryBank (persona consistency and accuracy over long histories).
+- **Relational fact**: semantic association and **multi-hop** reasoning. Examples: MPR (multi-hop reasoning over personal trivia), HotpotQA (integrating facts across documents), fact-checking frameworks on knowledge recall and evidence integration (Lin et al., 2025a, 2026), MADial-Bench (recall in proactive and passive paradigms in emotional-support dialogue).
+
+| Dataset | Reference | Size | What it evaluates |
+|---|---|---|---|
+| LongBench | Bai et al. (2023) | 4.7k | Faithful preservation and retrieval: information extraction and reasoning across tasks, sequences up to 32k tokens |
+| LongBench v2 | Bai et al. (2024) | 503 | Complex multiple-choice questions over sequences of 8k to 2M words; memory capacity and reasoning precision |
+| RULER | Hsieh et al. (2024) | Scalable | Retrieval and synthesis in long context (multi-needle extraction, multi-hop reasoning) to find true memory capacity |
+| MMNeedle | Wang et al. (2024a) | 280k | Find a target sub-image in a huge image collection from text and visual content; limits of multimodal retrieval |
+| HotpotQA | Yang et al. (2018) | 113k | Multi-hop question answering over Wikipedia documents, with supporting facts |
+| MemoryBank | Zhong et al. (2023) | 194 | Recall and summarize user traits over ten days of interaction; retrieval precision and user portraits in long dialogue |
+| BABILong | Kuratov et al. (2024) | Scalable | Reasoning over facts scattered through extremely long natural-language documents, up to one million tokens |
+| DialSim | Kim et al. (2024b) | 1.3k | Retrieval precision on spontaneous questions in long multi-party, multi-session dialogue |
+| LongMemEval | Maharana et al. (2024) | 500 | Extract information from multi-session chat histories; retrieval and reasoning across long-range dependencies |
+| BEAM | Tavakoli et al. (2025) | 100 | Memory capacity and retrieval precision on coherent, topically diverse conversations up to ten million tokens |
+| MPR | Zhang et al. (2025k) | 108k | Multi-hop reasoning over user-specific facts with explicit or implicit memory; retrieval precision |
+| LOCCO | Jia et al. (2025) | 1.6k | Memory persistence and recall of historical facts across long chronological conversations; information decay |
+| MADial-Bench | He et al. (2024b) | 160 | Retrieval and recognition of past events over many turns, simulating passive and proactive recall for emotional support |
+| HELMET | Yen et al. (2024) | Scalable | Long-context models across seven categories, sequences up to 128k tokens; overall memory capacity |
+
+> [!warning] Possible source inconsistency
+> Table 2 cites Maharana et al. (2024) for both LongMemEval and LoCoMo. LoCoMo is the Maharana et al. paper; LongMemEval is usually credited to Wu et al. (2024, "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory"). Both are reproduced here as the survey gives them.
+
+### 11.2 Reflection-stage benchmarks
+
+How well does the agent turn raw trajectories into **high-quality memory**, with emphasis on denoising and fidelity, deep alignment with users, and perception in complex environments? Three types:
+- **Error correction**: do errors or hallucinations appear during the memory lifecycle? Minerva (search, edit and match operations on memory), HaluMem (hallucinations during extraction or update).
+- **Personalization**: mining deep personal information from history by reflection: implicit preferences (PersonaMem v2, Mem-PAL), user traits (PerLTQA, PrefEval), key information (PRM, ImplexConv) and shared components (LIDB, Share).
+- **Dynamic reasoning**: memory in multi-step reasoning and complex environments: selective forgetting (MABench), backtracking on decisions (StoryBench), real-world scenarios (MT-Mind2Web, WebChoreArena) and summarization and transition (LoCoMo).
+
+| Dataset | Reference | Size | What it evaluates |
+|---|---|---|---|
+| Minerva | Xia et al. (2025a) | Scalable | How well LLMs use and manipulate context memory, via a programmable framework of atomic and composite tasks that pinpoints specific deficiencies |
+| HaluMem | Chen et al. (2025b) | 3.5k | Memory fidelity: rates of **fabrication and omission** during storage and retrieval in multi-turn dialogue |
+| MABench | Hu et al. (2025a) | 2.1k | Accurate retrieval and **test-time learning** over incremental multi-turn interactions |
+| PRM | Yuan et al. (2023) | 700 | Personalized assistants keeping a dynamic memory bank of evolving user knowledge for tailored responses |
+| PersonaMem v2 | Jiang et al. (2025a) | 1k | Personalized responses from implicit personas extracted from long interactions with thousands of user preferences |
+| LoCoMo | Maharana et al. (2024) | 50 | Memory reliability: question answering and event summarization over conversations up to 9k tokens across 35 sessions |
+| WebChoreArena | Miyai et al. (2025) | 451 | Retrieval and complex aggregation through multi-step navigation and reasoning over hundreds of web pages |
+| MT-Mind2Web | Deng et al. (2024) | 720 | Conversational web navigation with multi-turn instruction following; context dependency and limited memory |
+| StoryBench | Wan and Ma (2025) | 80 | Reflection and sequential reasoning in interactive-fiction decision trees, tracing back and revising earlier choices |
+| PerLTQA | Du et al. (2024) | 8.6k | Personalized QA retrieving semantic and episodic memory from a bank of thirty characters |
+| ImplexConv | Li et al. (2025c) | 2.5k | Implicit reasoning in personalized dialogue: subtle or semantically distant information over 100 sessions; hierarchical memory efficiency |
+| Share | Kim et al. (2024a) | 3.2k | Long-term interaction quality: persona data and shared-history memories extracted from movie scripts to keep a consistent two-person relationship |
+| Mem-PAL | Huang et al. (2025c) | 100 | Service-oriented personalization: subjective traits and preferences from dialogue and behaviour logs over many sessions |
+| PrefEval | Zhao et al. (2025) | 3k | Robust proactive preference following: inferring explicit or implicit user traits amid long-context distraction, up to 100k tokens |
+| LIDB | Tsaknakis et al. (2025) | 210 | Discovering latent preferences over multi-turn interaction in a three-agent framework; elicitation and adaptation efficiency |
+
+*(The survey's text writes "PersonMemv2" in Table 2; the benchmark's own name is PersonaMem.)*
+
+### 11.3 Experience-stage benchmarks
+
+The pinnacle of the path: can the agent **abstract general experience from fragmented trajectories** in dynamic environments and keep evolving through use? Such benchmarks are scarce but strongly empirical. StreamBench and MemoryBench simulate real deployment and test extracting and internalizing experience over input–feedback cycles; Evo-Memory and LABench test **transfer**, measuring abstraction and generalization by applying acquired experience to a range of other tasks.
+
+| Dataset | Reference | Size | What it evaluates |
+|---|---|---|---|
+| StreamBench | Wu et al. (2024) | 9.7k | Continuous improvement and online learning from iterative feedback over diverse task streams; adaptation after deployment |
+| MemoryBench | Ai et al. (2025) | 20k | Continual learning of LLM systems from simulated accumulated user feedback across domains; effectiveness of **procedural memory** |
+| Evo-Memory | Wei et al. (2025a) | 3.7k | Test-time learning and memory evolution over continuous task streams; reuse of experience across scenarios |
+| LABench | Zheng et al. (2025) | 1.4k | Lifelong learning and knowledge transfer across interdependent tasks in dynamic environments; acquiring and retaining skills |
+
+*(Only four Experience benchmarks against fourteen Storage and fifteen Reflection ones: this imbalance is the gap the "benchmarks for experience" direction of [[#6. Future Directions|§6]] points to.)*
+
 ---
 
 ## Formula Summary Sheet
@@ -311,6 +552,8 @@ The survey reviews memory mechanisms for LLM agents through an evolutionary fram
 | Similar batch ([[#^eq-5\|eq. (5)]]) | $\mathcal T_{\text{batch}} = \{\tau_i \mid \operatorname{Sim}(\tau_i, \tau_j) > \epsilon\}$ | [[#2.4 Experience\|§2.4]] |
 | Experience ([[#^eq-6\|eq. (6)]]) | $\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}})$ s.t. $\lvert\mathcal K\rvert \ll \sum_{\tau\in\mathcal T_{\text{batch}}}\lvert\tau\rvert$ | [[#2.4 Experience\|§2.4]], [[#4.4 Reflection versus experience\|§4.4]], [[#5.2 Cross-trajectory abstraction\|§5.2]] |
 | MDL principle | prefer the hypothesis minimizing $L(H) + L(D \mid H)$ | [[#2.4 Experience\|§2.4]] |
+| Ebbinghaus retention (MemoryBank decay, outside the paper) | $R = e^{-t/S}$, strength $S > 0$ grows on each recall | [[#9.2 Storage in detail\|§9.2]] |
+| Weighted retrieval score (Generative Agents, outside the paper) | $\alpha_{\text{rec}}\,\text{recency} + \alpha_{\text{imp}}\,\text{importance} + \alpha_{\text{rel}}\,\text{relevance}$, each term in $[0,1]$ | [[#4.1 Storage - linear, vector, structured\|§4.1]], [[#9.2 Storage in detail\|§9.2]] |
 
 ---
 
@@ -346,3 +589,30 @@ The survey reviews memory mechanisms for LLM agents through an evolutionary fram
   - Open: on-demand memory retrieval, working-memory organization, Experience benchmarks, shared memory across agents, multimodal memory.
   - Memory evolution means higher information density and abstraction, not just capacity.
   - The survey is qualitative, does not claim Experience is a new learning paradigm, and leans toward 2024–2025 work, some not yet peer reviewed.
+
+- **Overview and contributions ([[#8. Appendix A - Overview and Contributions|§8]])**
+  - Stages are ranked by how deeply past trajectories are used: recorder (Storage), evaluator (Reflection), transferable heuristics (Experience).
+  - Claimed contributions: scope and coverage, three-stage organization, an evolutionary taxonomy keyed on trajectory utilization, and timeliness (first evolutionary survey, frontier through 2025).
+
+- **Representative works ([[#9. Appendix B - Representative Works along the Path|§9]])**
+  - Storage is still contaminated by the model's stochasticity and hallucinations.
+  - Linear: context-window adaptation (StreamingLLM, SelfExtend, PCW) adds capacity without changing semantics; sparsification (H2O, Quest, LLMLingua) is mechanical denoising with no abstraction.
+  - Vector: semantic retrieval (ARM-RAG, MemLong, Larimar) gives flat evidence; weighted retrieval (MemoryBank's Ebbinghaus decay, Generative Agents' recency + importance + relevance) prioritizes but does not abstract.
+  - Structured: tabular databases (ChatDB, DB-GPT, MAC-SQL), tiered architectures (MemGPT, SwiftSage, MemOS), semantic graphs (MemLLM, AriGraph, GraphReader).
+  - Introspection: error rectification (Reflexion, TiM, LLM-MapRepair), dynamic maintenance (CAMA, Zep, Mem0), knowledge compression (MemOrb, LEGOMem, AgentFold).
+  - Environment: modelling (DEAL, ToolMem, CLIN) and decision optimization, i.e. memory management as a learned policy (Memory-R1, MDSF, Self-Goal); coordination: multi-dimensional calibration (MIRIX, CoGent, CSR).
+  - Reflection stays trajectory-level, can grow memory linearly and cause trajectory following, which motivates Experience and zero-shot transfer.
+  - Explicit: heuristic guidelines (ReasoningBank's success-versus-failure contrast, experience graphs, FLEX) and procedural primitives (IPS, AccelOpt, CASCADE).
+  - Implicit: latent modulation without parameter updates (MemGen, LatentEvolve) and parameter internalization by distillation or RL (AgentEvolver's Experience Stripping, Agent-LV without extrinsic rewards, Verl).
+  - Hybrid: an Accumulate–Internalize cycle against storage explosion, retrieval latency and lagging weights (EvolveR, Hybrid-Replay replay buffer).
+
+- **Multimodal memory ([[#10. Appendix C - Multimodal Memory|§10]])**
+  - Mostly at the Storage stage; representation is moving from pure MLLM textualization to dense originals stored alongside text summaries.
+  - Retrieval: parallel fusion, hierarchical (coarse summaries, then originals), agent-driven.
+  - Challenges: cross-modal alignment, continuous-time segmentation, and consolidation and forgetting (no unified similarity, modality-specific validity, lost perceptual detail).
+
+- **Benchmarks ([[#11. Appendix D - Datasets and Benchmarks|§11]])**
+  - Existing benchmarks mostly test storage and retrieval of static data.
+  - Storage: extreme context (RULER, BABILong, HELMET, MMNeedle), interactive consistency (BEAM, LongMemEval, LOCCO, MemoryBank), relational fact (MPR, HotpotQA, MADial-Bench), plus LongBench (v1, v2) and DialSim.
+  - Reflection: error correction (Minerva, HaluMem), personalization (PersonaMem v2, Mem-PAL, PerLTQA, PrefEval, PRM, ImplexConv, LIDB, Share), dynamic reasoning (MABench, StoryBench, MT-Mind2Web, WebChoreArena, LoCoMo).
+  - Experience: only four, deployment-style (StreamBench, MemoryBench) and transfer-style (Evo-Memory, LABench).
