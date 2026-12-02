@@ -273,7 +273,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Isolate interval memory, integrate key decision points, adaptively prune |
 | **Experience benchmarks** | Datasets test retrieval/denoising (Storage, Reflection) only | Test abstraction and generalization; tied to **meta-learning** |
 | **Distributed shared memory** | Explicit agent dialogue: bandwidth-limited, noisy | **Consensus memory systems** syncing individual and collective knowledge |
-| **Multimodal memory** | Modalities not unified | Units with **unified timing and semantics**; world-model integrity for embodied agents |
+| **Multimodal memory** | Modalities not unified | **Memory units** (single stored entries) that bind all modalities of one event with **unified timing and semantics**: same time span, same meaning (e.g. the frames, speech and text of "user opened the fridge" in one entry); world-model integrity for embodied agents |
 
 ---
 
