@@ -63,6 +63,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ### 1.1 The problem
 
+- **LLM agent** = LLM + external tools + modular components → planning, tool use, environment interaction (ReAct).
 - LLMs are **stateless**: each call sees only its context ([[Lecture_13_LLM_Agents#2.7 What a long run costs|L13 §2.7]]).
 - Consequence: no logical consistency across multi-step tasks, no learning from past interactions, recurring reasoning errors.
 - **Memory** = the architectural cornerstone of agents and the path to **self-evolution** (an agent improving itself from its own experience).
@@ -136,10 +137,10 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 |---|---|---|---|
 | Operator | identity copy | $\mathcal F_{\text{ref}}$: one trajectory → one refined unit | $\mathcal F_{\text{exp}}$: batch of similar trajectories → rule set $\mathcal K$ |
 | Goal | **raw fidelity**, one-to-one with traces | **quality density**; a **semantic filter** | **cross-trajectory abstraction**, **MDL** compression |
-| Output | $\tau_i$ | $m'_i$ (critique or corrective insight, criteria $\phi$), stored as an independent entry | $\mathcal K$ = **policy prior** |
+| Output | $\tau_i$ | $m'_i$ (critique or corrective insight, criteria $\phi$), stored as an independent entry that separates the useful logic from the trajectory's noise | $\mathcal K$ = **policy prior**: lifts $\pi_\theta$ from rule-consistent actions to decisions at a higher abstraction level |
 
 - $\mathcal T$ = space of all trajectories; $T$ = steps in one run; $\mathcal S$ = space of evaluated or corrected reasoning paths.
-- **MDL** (Minimum Description Length): prefer the hypothesis minimizing $L(H) + L(D \mid H)$. Eq. (6) says abstraction is compression (cf. rate–distortion, [[ATML_Lecture_13 - Model Compression#2.3 The rate–distortion objective|ATML L13 §2.3]]).
+- **MDL** (Minimum Description Length): prefer the hypothesis minimizing $L(H) + L(D \mid H)$. Eq. (6) says abstraction is compression: the rules must be far shorter than the trajectories they summarize (cf. rate–distortion, [[ATML_Lecture_13 - Model Compression#2.3 The rate–distortion objective|ATML L13 §2.3]]).
 - Reflexion's stored lesson ([[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|L13 §2.9]]) is an $m'_i$.
 
 > [!note] Unclear in source
@@ -155,9 +156,9 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Driver                    | Status                                 | Sub-dimensions                                                                                                                                                                                                                                                                                                                       |
 | ------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Long-term consistency** | **Primary impetus of early evolution** | **State**: keep reasoning states (Tree of Thoughts), sync world picture with environment, persistent persona (Generative Agents). **Goals**: hold explicit high-level goals against local drift; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]]). |
+| **Long-term consistency** | **Primary impetus of early evolution** | LLMs are coherent only locally (inside the context); over many steps → redundant exploration, accumulating errors, broken reasoning. **State**: keep reasoning states (Tree of Thoughts), sync world picture with environment, persistent persona (Generative Agents). **Goals**: hold explicit high-level goals against local drift; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]]). |
 | **Dynamic environments**  | **More enduring impetus**              | **Temporal validity**: knowledge is conditional; **stale memory fails silently** and still looks semantically relevant, so similarity retrieval keeps returning it → time-awareness, decay, flexible retrieval. **Causal structure**: delayed, cascading effects → causal links across time steps, causally consistent world models. |
-| **Continual learning**    | **Ultimate requirement**               | **Storage constraints**: memory grows linearly; **unrestricted growth hurts** (errors propagate and contaminate learning) → strategic add/delete. **Need for experience**: memory is mostly **episodic** and task-tied (Reflexion) → must be abstracted.                                                                             |
+| **Continual learning**    | **Ultimate requirement**               | Open world → out-of-distribution patterns; without turning memory into reusable knowledge the agent stays in trial and error. **Storage constraints**: memory grows linearly; early fix was vectorization for capacity, but **unrestricted growth hurts** (errors propagate and contaminate learning) → strategic add/delete. **Need for experience**: memory is mostly **episodic** and task-tied (Reflexion) → must be abstracted.                                                                             |
 
 ![[RA4_fig2_dynamic_env.png|680]]
 
@@ -194,13 +195,13 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 ### 4.3 Experience modes
 
-*Why move past Reflection: reflected memories are **fragmented and context-dependent** (costly retrieval); agents **follow successful trajectories**, so un-abstracted corrections break under small context shifts.*
+*Why move past Reflection: reflected memories are **fragmented and context-dependent** (costly retrieval); agents **follow successful trajectories**, so un-abstracted corrections break under small context shifts. Experience isolates similar trajectories from their specific contexts → compresses the repository and generalizes to unknown environments ("intuition").*
 
 | Mode | Where it lives | Forms | Trade-off |
 |---|---|---|---|
 | **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable; costs context every call (prefill + KV reads, [[ATML_Lecture_13 - Model Compression#^eq-16\|ATML L13 eq. (16)]]) |
 | **Implicit** | Model **parameters** | Fine-tuning; **latent variables** in hidden layers | No inference overhead or context limit; opaque, needs training |
-| **Hybrid** | Both | **Experience transfer**: explicit cache periodically compressed into weights | Aims for both: explicit memory for fast, editable updates now; internalized into weights later for cheap inference |
+| **Hybrid** | Both | Cycle of accumulation and internalization. **Experience transfer**: explicit cache periodically compressed into weights | Aims for both: explicit memory for fast, editable updates now; internalized into weights later for cheap inference |
 
 ### 4.4 Reflection versus experience
 
@@ -212,7 +213,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 | Examples | Reflexion, CLIN, AgentFold | FLEX, MemSkill, SkillRL |
 
 - Path: faithful recording → error correction → high-order abstraction.
-- Not every paper that says "experience" fits the survey's concept (Appendix B, not covered).
+- Not every paper that says "experience" fits the survey's concept (representative works: [[#9. Appendix B - Representative Works|§9]]).
 
 ---
 
@@ -242,7 +243,8 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 ### 5.2 Cross-trajectory abstraction
 
-- Isolated trajectories → **universal patterns** → **stable policy priors**. Reflection corrects **within** one trajectory; abstraction induces **across** trajectories.
+- Isolated trajectories → **universal patterns** → **stable policy priors**. Reflection corrects **within** one trajectory; abstraction induces **across** trajectories. Lets the agent decide above specific action sequences: prospective guidance on unknown tasks, underlying regularities.
+- **Granularity** = how far the result departs from the original trajectories; it sets both the generalization boundary and the interpretability.
 
 | Mechanism | Operation | Granularity produced |
 |---|---|---|
@@ -254,7 +256,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Granularity | Form | Generalization | Interpretability |
 |---|---|---|---|
 | **Shallow** | Natural-language rules | lowest | highest |
-| **Intermediate** | Execution skeletons (code, plan templates) | middle | middle |
+| **Intermediate** | Execution skeletons (code, plan templates); NL redundancy removed completely | middle | middle |
 | **Deep** | Weights ("intuition") | highest | lowest |
 
 ![[RA4_fig3_abstraction.png|640]]
@@ -269,11 +271,11 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Direction | Problem today | Goal |
 |---|---|---|
-| **Active memory perception** | Passive triggering retrieves irrelevant or obsolete memory | Decide **whether** and **which type** of memory a task needs; on-demand invocation (fewer bytes per step, [[ATML_Lecture_13 - Model Compression#8.5 Three ways to speed up decoding\|ATML L13 §8.5]]) |
-| **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Isolate interval memory, integrate key decision points, adaptively prune |
-| **Experience benchmarks** | Datasets test retrieval/denoising (Storage, Reflection) only | Test abstraction and generalization; tied to **meta-learning** |
+| **Active memory perception** | Passive triggering retrieves indiscriminately; irrelevant or obsolete memory disrupts reasoning; recent work: autonomous retrieval controllers | Decide **whether** and **which type** of memory a task needs; on-demand invocation (fewer bytes per step, [[ATML_Lecture_13 - Model Compression#8.5 Three ways to speed up decoding\|ATML L13 §8.5]]) |
+| **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Reorganize past trajectories into dynamic, plastic memory intervals to allocate attention: isolate interval memory, integrate key decision points, adaptively prune |
+| **Experience benchmarks** | Datasets test retrieval/denoising (Storage, Reflection) only | Test abstraction and generalization over the experience lifecycle; tied to **meta-learning** (learning how to learn), which self-evolving systems need; the survey's path is offered as the foundation |
 | **Distributed shared memory** | Explicit agent dialogue: bandwidth-limited, noisy | **Consensus memory systems** syncing individual and collective knowledge |
-| **Multimodal memory** | Modalities not unified | **Memory units** (single stored entries) that bind all modalities of one event with **unified timing and semantics**: same time span, same meaning (e.g. the frames, speech and text of "user opened the fridge" in one entry); world-model integrity for embodied agents |
+| **Multimodal memory** | Modalities not unified | **Memory units** (single stored entries) that bind all modalities of one event with **unified timing and semantics**: same time span, same meaning (e.g. the frames, speech and text of "user opened the fridge" in one entry); world-model integrity for embodied agents; current work: multimodal abstraction, cross-modal temporal alignment, efficient consolidation |
 
 ---
 
@@ -284,8 +286,8 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Limitation | Detail |
 |---|---|
 | No quantitative comparison | Stages have different goals; no unified benchmark; models, environments and prompts differ |
-| Overlap with learning paradigms | Experience (esp. implicit) overlaps fine-tuning, RL, meta-learning; **not** claimed as a new paradigm |
-| Recency bias | Boom in 2024–2025, Experience coherent only from H2 2025; early works may be underweighted; some preprints not peer reviewed |
+| Overlap with learning paradigms | Experience (esp. implicit) overlaps fine-tuning, RL, meta-learning; **not** claimed as a new paradigm; the point is how these techniques sit inside memory-centric agents, bridging trajectories and parameter updates |
+| Recency bias | Boom in 2024–2025, Experience coherent only from H2 2025; early works may be underweighted; some preprints not peer reviewed; prioritizes works with novel architectures or reproducible results |
 
 - **Acknowledgment:** NSFC Young Scientists Fund (No. 62206233) and RMGS (2025 First Processing Cycle).
 
