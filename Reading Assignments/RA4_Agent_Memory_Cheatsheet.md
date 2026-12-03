@@ -18,6 +18,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ## Topic Inventory
 
+- The Story in One Chain
 - 1. Motivation and Framing
   - 1.1 The problem
   - 1.2 Two obstacles
@@ -56,6 +57,26 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 ![[CS5326_RA4_concept.svg|760]]
 
 *Policy reads memory retrieved from an external repository ([[#2.1 Agent with memory|§2.1]]). Three drivers ([[#3. Drivers (RQ1, Why)|§3]]) push memory Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)|§4]]); Experience adds exploration and abstraction, which feed each other ([[#5. Transformative Experience (RQ3, What)|§5]]).*
+
+---
+
+## The Story in One Chain
+
+*Each stage exists because the one before it fails somewhere. Retell this chain and the rest of the survey hangs off it.*
+
+![[CS5326_RA4_failure_chain.svg|820]]
+
+*Top row: the driver behind each stage ([[#3. Drivers (RQ1, Why)|§3]]). Middle row: the stages. Bottom row: how each one fails, which is what the next stage fixes. Inside Experience, exploration and abstraction feed each other ([[#5. Transformative Experience (RQ3, What)|§5]]).*
+
+1. **Start: the LLM agent is stateless.** Each call sees only its context, so across a long task it drifts from its goal and repeats the same errors ([[#1.1 The problem|§1.1]]).
+2. **Driver 1, long-term consistency (the primary, early driver) → Storage.** Record each trajectory $\tau_i$ faithfully, one entry per run. The research is about fitting an ever-growing history into a limited context: linear (longer windows, dropping tokens), then vector (embed and retrieve), then structured (databases, hierarchies, graphs) ([[#4.1 Storage modes|§4.1]]).
+3. **Storage fails.** It stores everything the model did, hallucinations, logic errors and failed attempts included. In a changing world, old entries go stale yet still look relevant, so similarity search keeps returning them. And memory grows linearly, so errors spread through it ([[#3. Drivers (RQ1, Why)|§3]]).
+4. **Driver 2, dynamic environments (the more enduring driver) → Reflection.** Turn memory from a recorder into a critic: evaluate each trajectory and store a corrected lesson $m'_i$, using the model itself (introspection), real outcomes (environment) or other agents (coordination) ([[#4.2 Reflection modes|§4.2]]).
+5. **Reflection fails.** It works one trajectory at a time, so its lessons are fragmented and tied to the task they came from: costly to retrieve, useless on a new task. Per-trajectory lessons still grow memory linearly, and agents tend to copy successful past runs, which breaks when the context shifts slightly ([[#4.3 Experience modes|§4.3]]).
+6. **Driver 3, continual learning (the ultimate driver) → Experience.** Induce a short rule set $\mathcal K$ from a whole batch of similar trajectories, far shorter than the batch (MDL, eq. 6). $\mathcal K$ is a policy prior that works on unseen tasks, with no trajectory matching. It can be explicit (text rules, code, skills), implicit (in the weights) or hybrid ([[#4.4 Reflection versus experience|§4.4]]).
+7. **What makes Experience work (RQ3).** Exploration actively gathers new trajectories, abstraction turns them into priors, and the priors steer the next exploration. This loop is the engine of self-evolution ([[#5.2 Cross-trajectory abstraction|§5.2]]).
+8. **What is still open.** Experience can barely be measured (4 Experience benchmarks against 14 Storage and 15 Reflection, [[#11.3 Experience-stage benchmarks|§11.3]]). Retrieval is still passive, working memory is unorganized, agents share memory only by talking, and multimodal memory is stuck at Storage ([[#6. Future Directions|§6]]).
+9. **The lesson.** Memory evolves by gaining information density and abstraction, not capacity. The stages overlap rather than replace each other ([[#7. Conclusion and Limitations|§7]]).
 
 ---
 
