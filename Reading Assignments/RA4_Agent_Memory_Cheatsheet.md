@@ -70,12 +70,12 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ### 1.2 Two obstacles
 
-| Obstacle | Meaning |
-|---|---|
-| **Paradigmatic fragmentation** | Two weakly integrated paradigms: **engineering** (OS-style memory management, e.g. MemGPT paging between main context and external storage) vs **cognitive science** (simulating human memory, e.g. MemoryBank's Ebbinghaus forgetting curve). |
-| **No technological synthesis** | Methods address isolated stages; no roadmap of which innovations actually drove progress. |
+| Obstacle                       | Meaning                                                                                                                                                                                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Paradigmatic fragmentation** | Two weakly integrated paradigms: **engineering** (OS-style memory management, e.g. MemGPT paging between main context and external storage) vs **cognitive science** (simulating human memory, e.g. MemoryBank's Ebbinghaus forgetting curve).            |
+| **No technological synthesis** | Most papers improve one isolated step of memory processing (only writing, only retrieving, or only updating memories). Nobody has identified which key technologies actually drove progress, so there is no roadmap of what is robust enough to build on. |
 
-- Prior surveys: Zhang et al. (2024) classify engineering modules without the logic of transitions; Hu et al. (2025b) cover dynamics but in static functional categories.
+- Prior surveys: Zhang et al. (2024) list engineering modules but don't explain why memory moved from one design to the next; Hu et al. (2025b) describe how memory is written, managed and retrieved, but sort methods into fixed functional categories rather than an evolution.
 
 ### 1.3 Three stages, three RQs
 
@@ -93,7 +93,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ![[RA4_fig1_overview.png|780]]
 
-*Survey Fig. 1: Reason/Act loop produces a trajectory (state summaries, CoT, actions, feedback); Store → Reflect → Abstract; Storage modes (linear, vector, structured), Reflection modes (introspection, environment, coordination), Experience modes (explicit, implicit, hybrid) with an evolver over $N$ trajectories.*
+*Survey Fig. 1: Reason/Act loop produces a trajectory (state summaries, CoT, actions, feedback); Store → Reflect → Abstract; Storage modes (linear, vector, structured), Reflection modes (introspection, environment, coordination), Experience modes (explicit, implicit, hybrid) each updated by an evolver that learns from $N$ trajectories.*
 
 ---
 
@@ -110,10 +110,10 @@ $$a_t \sim \pi_\theta(a_t \mid I, o_t, m_t), \qquad m_t = \operatorname{Retrieve
 | $\pi_\theta$ | Policy: context → distribution over action space $\mathcal A$ |
 | $I$ | Static system instruction |
 | $o_t \in \mathcal O$ | Observation at step $t$ |
-| $\mathcal M$ | **Global memory repository**: externalized, bridges $\theta$ and the changing environment $E$ |
-| $m_t$ | **Retrieved instantiation** of $\mathcal M$ at step $t$ |
+| $\mathcal M$ | **Global memory repository**: an external store that connects what the frozen weights $\theta$ know with an environment $E$ that keeps changing |
+| $m_t$ | **Retrieved instantiation**: the part of $\mathcal M$ fetched for $o_t$ and put into the context at step $t$ |
 
-- Stages are classified by **level of information abstraction and cognitive processing** (the survey: "degree of utilization of memory").
+- Stages are ranked by **how much processing past trajectories get**: kept raw (Storage), corrected one at a time (Reflection), abstracted across many (Experience). The survey calls this the "degree of utilization of memory".
 - **Stages do not fully replace each other**: a mechanism can keep earlier-stage traits.
 
 ### 2.2 The three stages as operators
@@ -136,7 +136,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 | | Storage | Reflection | Experience |
 |---|---|---|---|
 | Operator | identity copy | $\mathcal F_{\text{ref}}$: one trajectory → one refined unit | $\mathcal F_{\text{exp}}$: batch of similar trajectories → rule set $\mathcal K$ |
-| Goal | **raw fidelity**, one-to-one with traces | **quality density**; a **semantic filter** | **cross-trajectory abstraction**, **MDL** compression |
+| Goal | **raw fidelity**: one memory entry per execution trace, unchanged | **quality density**: keep only useful, corrected content (a **semantic filter**) | **cross-trajectory abstraction**: compress many trajectories into a few rules (**MDL**) |
 | Output | $\tau_i$ | $m'_i$ (critique or corrective insight, criteria $\phi$), stored as an independent entry that separates the useful logic from the trajectory's noise | $\mathcal K$ = **policy prior**: lifts $\pi_\theta$ from rule-consistent actions to decisions at a higher abstraction level |
 
 - $\mathcal T$ = space of all trajectories; $T$ = steps in one run; $\mathcal S$ = space of evaluated or corrected reasoning paths.
@@ -156,9 +156,9 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Driver                    | Status                                 | Sub-dimensions                                                                                                                                                                                                                                                                                                                       |
 | ------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Long-term consistency** | **Primary impetus of early evolution** | LLMs are coherent only locally (inside the context); over many steps → redundant exploration, accumulating errors, broken reasoning. **State**: keep reasoning states (Tree of Thoughts), sync world picture with environment, persistent persona (Generative Agents). **Goals**: hold explicit high-level goals against local drift; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]]). |
-| **Dynamic environments**  | **More enduring impetus**              | **Temporal validity**: knowledge is conditional; **stale memory fails silently** and still looks semantically relevant, so similarity retrieval keeps returning it → time-awareness, decay, flexible retrieval. **Causal structure**: delayed, cascading effects → causal links across time steps, causally consistent world models. |
-| **Continual learning**    | **Ultimate requirement**               | Open world → out-of-distribution patterns; without turning memory into reusable knowledge the agent stays in trial and error. **Storage constraints**: memory grows linearly; early fix was vectorization for capacity, but **unrestricted growth hurts** (errors propagate and contaminate learning) → strategic add/delete. **Need for experience**: memory is mostly **episodic** and task-tied (Reflexion) → must be abstracted.                                                                             |
+| **Long-term consistency** | **Primary impetus of early evolution** | LLMs are coherent only locally (inside the context); over many steps → redundant exploration, accumulating errors, broken reasoning. **State**: keep reasoning states (Tree of Thoughts), keep the agent's picture of the world in sync with the real environment, store interactions as persistent persona traits so behaviour stays uniform (Generative Agents). **Goals**: store the high-level goal explicitly, so locally sensible steps don't drift away from it; **shared goal memory** coordinates multi-agent systems ([[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]]). |
+| **Dynamic environments**  | **More enduring impetus**              | **Temporal validity**: knowledge is conditional; **stale memory fails silently** and still looks semantically relevant, so similarity retrieval keeps returning it; memory needs active management: timestamps, decay of old entries, more flexible retrieval. **Causal structure**: actions have delayed, cascading effects, so memory must link causes to effects across time steps and support causally consistent world models. |
+| **Continual learning**    | **Ultimate requirement**               | Open world → out-of-distribution patterns; without turning memory into reusable knowledge the agent stays in trial and error. **Storage constraints**: memory grows linearly; early fix was vectorization for capacity, but **unrestricted growth hurts** (errors propagate and contaminate learning) → deliberate policies for adding and deleting memories. **Need for experience**: most memory is **episodic** (records of specific episodes) and tied to one task (e.g. Reflexion), so it must be abstracted into experience that guides future tasks.                                                                             |
 
 ![[RA4_fig2_dynamic_env.png|680]]
 
@@ -177,9 +177,9 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Mode | Mechanism | Research focus |
 |---|---|---|
-| **Linear** | Time-ordered token stream, **FIFO** | Extend context (attention, position encoding: [[Lecture_04_Long_Context_Extension\|Lecture 4]]); sparsify (keep important tokens, compress prompts) |
+| **Linear** | Time-ordered token stream, **FIFO** | Extend the context window (change attention or position encoding, [[Lecture_04_Long_Context_Extension\|Lecture 4]]); sparsify: mechanically drop noise (keep only important tokens, compress prompts) |
 | **Vector** | Embed trajectories in high-dim space; large capacity | **Retrieval optimization**: semantic proximity; weighting by **temporal decay** and **importance** (Generative Agents: recency, importance, relevance) |
-| **Structured** | Explicit data structures; fixes linear capacity and vector ambiguity | Tables (relational DB); **hierarchies** (capacity vs speed, MemGPT); **topological networks** (knowledge graphs) |
+| **Structured** | Explicit data structures; fixes linear storage's capacity limit and vector retrieval's fuzzy matches | Tables in relational databases; **hierarchies** that trade capacity against retrieval speed (MemGPT); **networks of entities and relations** (knowledge graphs) |
 
 ### 4.2 Reflection modes
 
@@ -187,9 +187,9 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Mode | Feedback source | Does |
 |---|---|---|
-| **Introspection** | Model's internal knowledge, **no external feedback** | Correct trajectory errors; memory **lifecycle** (add, update, delete); compress or distil |
-| **Environment** | External outcomes as anchors | Mitigate hallucination; optimize policies; calibrate world models |
-| **Coordination** | Society of heterogeneous agents | Role division and consensus cover individual blind spots |
+| **Introspection** | Model's internal knowledge, **no external feedback** | Correct errors inside trajectories; manage the memory **lifecycle** (add, update, delete); compress or distil long trajectories |
+| **Environment** | External outcomes as anchors | Real outcomes anchor the critique, curbing hallucination; used to improve behaviour and calibrate the internal world model |
+| **Coordination** | Society of heterogeneous agents | Agents with different roles reach consensus, covering each single agent's blind spots |
 
 - Introspection uses the same model that made the error; environment feedback is independent ([[Lecture_13_LLM_Agents#1.7 What a task needs, and what a retry buys|L13 §1.7]]).
 
@@ -199,16 +199,16 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 
 | Mode | Where it lives | Forms | Trade-off |
 |---|---|---|---|
-| **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable; costs context every call (prefill + KV reads, [[ATML_Lecture_13 - Model Compression#^eq-16\|ATML L13 eq. (16)]]) |
-| **Implicit** | Model **parameters** | Fine-tuning; **latent variables** in hidden layers | No inference overhead or context limit; opaque, needs training |
-| **Hybrid** | Both | Cycle of accumulation and internalization. **Experience transfer**: explicit cache periodically compressed into weights | Aims for both: explicit memory for fast, editable updates now; internalized into weights later for cheap inference |
+| **Explicit** | Symbolic, human-readable, editable | Natural-language policies; executable code; **evolvable skill library** (induce, reuse, refine) | Interpretable and editable, but retrieved text fills the context on every call (more prefill and KV reads, [[ATML_Lecture_13 - Model Compression#^eq-16\|ATML L13 eq. (16)]]) |
+| **Implicit** | Model **parameters** | Fine-tuning; **latent variables** injected into hidden layers at inference | No inference overhead or context limit; opaque, needs training |
+| **Hybrid** | Both: an explicit store and the weights | Cycle of accumulation and internalization. **Experience transfer**: explicit cache periodically compressed into weights | Aims for both: explicit memory for fast, editable updates now; internalized into weights later for cheap inference |
 
 ### 4.4 Reflection versus experience
 
 | Dimension | Reflection | Experience |
 |---|---|---|
 | Signature | **Intra-trajectory transformation**: $\mathcal F_{\text{ref}}(\tau_i \mid \phi) = m'_i$ | **Inter-trajectory induction**: $\mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) = \mathcal K$ |
-| Output | $m'_i$ tied to original task context | Universal rules/skills $\mathcal K$, scenario-free |
+| Output | $m'_i$ tied to original task context | Universal rules/skills $\mathcal K$, not tied to any specific scenario |
 | Retrieval | Retrieved for semantically similar past tasks | Policy prior for **unseen** scenarios, no trajectory matching |
 | Examples | Reflexion, CLIN, AgentFold | FLEX, MemSkill, SkillRL |
 
@@ -237,7 +237,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Dimension | What grows |
 |---|---|
-| **Breadth** | Coverage of unfamiliar environments, via **curiosity**; memory becomes structured experience |
+| **Breadth** | Fills knowledge gaps in unfamiliar environments, driven by **curiosity**, turning memory into structured experience |
 | **Depth** | High-order skills within specialized (vertical) tasks |
 | **Strategy** | Decision paths, so long-horizon planning gets more precise |
 
@@ -248,8 +248,8 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Mechanism | Operation | Granularity produced |
 |---|---|---|
-| **Contrastive induction** | Success vs failure contrast sets policy boundaries | Shallow or intermediate (Fig. 3 groups these three together) |
-| **Action distillation** | Chunk fine-grained actions into high-order patterns | Shallow or intermediate |
+| **Contrastive induction** | Compare successful and failed trajectories to find where a strategy works and where it fails | Shallow or intermediate (Fig. 3 groups these three together) |
+| **Action distillation** | Group low-level action sequences into reusable higher-level patterns | Shallow or intermediate |
 | **Code encapsulation** | Package recurring behaviour as reusable functions | Shallow or intermediate |
 | **Gradient internalization** | Fine-tune trajectory groups into weights | Deep |
 
@@ -257,7 +257,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 |---|---|---|---|
 | **Shallow** | Natural-language rules | lowest | highest |
 | **Intermediate** | Execution skeletons (code, plan templates); NL redundancy removed completely | middle | middle |
-| **Deep** | Weights ("intuition") | highest | lowest |
+| **Deep** | Weights: experience becomes decision-making intuition | highest | lowest |
 
 ![[RA4_fig3_abstraction.png|640]]
 
@@ -272,9 +272,9 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Direction | Problem today | Goal |
 |---|---|---|
 | **Active memory perception** | Passive triggering retrieves indiscriminately; irrelevant or obsolete memory disrupts reasoning; recent work: autonomous retrieval controllers | Decide **whether** and **which type** of memory a task needs; on-demand invocation (fewer bytes per step, [[ATML_Lecture_13 - Model Compression#8.5 Three ways to speed up decoding\|ATML L13 §8.5]]) |
-| **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Reorganize past trajectories into dynamic, plastic memory intervals to allocate attention: isolate interval memory, integrate key decision points, adaptively prune |
+| **Working-memory organization** | Within-task working memory is the bottleneck on long horizons | Reorganize the task's history into flexible, editable segments so attention goes where it matters: keep the memory of separate sub-task stretches apart, revisit key decision points, prune adaptively |
 | **Experience benchmarks** | Datasets test retrieval/denoising (Storage, Reflection) only | Test abstraction and generalization over the experience lifecycle; tied to **meta-learning** (learning how to learn), which self-evolving systems need; the survey's path is offered as the foundation |
-| **Distributed shared memory** | Explicit agent dialogue: bandwidth-limited, noisy | **Consensus memory systems** syncing individual and collective knowledge |
+| **Distributed shared memory** | Agents share memory only by talking to each other, which is slow and noisy | **Consensus memory systems** syncing individual and collective knowledge |
 | **Multimodal memory** | Modalities not unified | **Memory units** (single stored entries) that bind all modalities of one event with **unified timing and semantics**: same time span, same meaning (e.g. the frames, speech and text of "user opened the fridge" in one entry); world-model integrity for embodied agents; current work: multimodal abstraction, cross-modal temporal alignment, efficient consolidation |
 
 ---
@@ -287,7 +287,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 |---|---|
 | No quantitative comparison | Stages have different goals; no unified benchmark; models, environments and prompts differ |
 | Overlap with learning paradigms | Experience (esp. implicit) overlaps fine-tuning, RL, meta-learning; **not** claimed as a new paradigm; the point is how these techniques sit inside memory-centric agents, bridging trajectories and parameter updates |
-| Recency bias | Boom in 2024–2025, Experience coherent only from H2 2025; early works may be underweighted; some preprints not peer reviewed; prioritizes works with novel architectures or reproducible results |
+| Recency bias | Boom in 2024–2025, Experience coherent only from the second half of 2025; early works may be underweighted; some preprints not peer reviewed; prioritizes works with novel architectures or reproducible results |
 
 - **Acknowledgment:** NSFC Young Scientists Fund (No. 62206233) and RMGS (2025 First Processing Cycle).
 
@@ -301,8 +301,8 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Claimed contribution | Content |
 |---|---|
 | **Scope and coverage** | Forward-looking overview; fixes missing evolutionary view and fragmentation; includes overlooked and newest work |
-| **Organization and structure** | Three-stage framework organizes drivers, pathways and frontier traits |
-| **Insights and critical analysis** | Evolutionary taxonomy keyed on **degree of utilization of past trajectories**; two pivotal Experience traits; open issues |
+| **Organization and structure** | The three-stage framework organizes the drivers, the evolution path and the newest traits of the field |
+| **Insights and critical analysis** | Evolutionary taxonomy keyed on **degree of utilization of past trajectories**; the two pivotal Experience traits (active exploration, cross-trajectory abstraction); open issues |
 | **Timeliness and relevance** | "Inaugural year of LLM agents"; **first** evolutionary survey of agent memory; frontier through 2025 |
 
 ---
@@ -319,13 +319,13 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Mode | Sub-category | Mechanism | Examples |
 |---|---|---|---|
-| Linear (FIFO) | **Context window adaptation** | Change attention, positional encoding or input structure; **more capacity, same semantics** | StreamingLLM ([[ATML_Lecture_13 - Model Compression#9.3 Eviction\|ATML L13 §9.3]]), SelfExtend, PCW (Parallel Context Windows) |
-| Linear | **Information sparsification** | **Mechanical denoising**, no reflection, no semantic abstraction | H2O (evict by cumulative attention, [[ATML_Lecture_13 - Model Compression#9.3 Eviction\|ATML §9.3]]), Quest (query–key block retrieval, [[ATML_Lecture_13 - Model Compression#9.4 Selection with page summaries — Quest\|§9.4]]), LLMLingua (perplexity, [[ATML_Lecture_13 - Model Compression#9.8 Compression — shrink the input\|§9.8]]) |
-| Vector | **Semantic retrieval** | Embedding proximity; retrieved content is **flat evidence** | ARM-RAG (past reasoning chains), MemLong (retrieval-attention in decoding), Larimar (latent-matrix episodic memory, one-shot read–write) |
-| Vector | **Weighted retrieval** | Multi-signal scores; **retrieval-centric, not abstraction-driven** | MemoryBank (Ebbinghaus decay), Generative Agents / Stanford Town (relevance + recency + importance) |
+| Linear (FIFO) | **Context window adaptation** | Change attention, positional encoding or input structure; **more capacity, stored content unchanged** | StreamingLLM ([[ATML_Lecture_13 - Model Compression#9.3 Eviction\|ATML L13 §9.3]]), SelfExtend, PCW (Parallel Context Windows) |
+| Linear | **Information sparsification** | **Mechanical denoising**: drop low-value tokens by statistics or attention scores; no reflection, no abstraction | H2O (evict by cumulative attention, [[ATML_Lecture_13 - Model Compression#9.3 Eviction\|ATML §9.3]]), Quest (query–key block retrieval, [[ATML_Lecture_13 - Model Compression#9.4 Selection with page summaries — Quest\|§9.4]]), LLMLingua (perplexity, [[ATML_Lecture_13 - Model Compression#9.8 Compression — shrink the input\|§9.8]]) |
+| Vector | **Semantic retrieval** | Fetch memories near the query in embedding space; results come back as **raw past records**, not organized or abstracted | ARM-RAG (retrieves past reasoning chains), MemLong (retrieval-attention in decoding), Larimar (latent-matrix episodic memory, one-shot read–write) |
+| Vector | **Weighted retrieval** | Score memories on several signals (recency, importance, relevance); better ranking, **still no abstraction** | MemoryBank (Ebbinghaus decay), Generative Agents / Stanford Town (relevance + recency + importance) |
 | Structured | **Tabular database** | Relational DB as symbolic memory | ChatDB, DB-GPT (NL → SQL controller), MAC-SQL (multi-agent roles) |
-| Structured | **Tiered architectures** | Storage hierarchy: capacity vs latency | MemGPT (main vs external context), SwiftSage (dynamic retrieval intensity), MemoChat, MemOS |
-| Structured | **Semantic graphs** | Entity–relation networks, multi-hop | MemLLM (triplets), AriGraph (graph world model), GraphReader (coarse-to-fine traversal) |
+| Structured | **Tiered architectures** | Layers like a computer's memory hierarchy: a small fast context plus a large slow store | MemGPT (main vs external context), SwiftSage (adjusts how much it retrieves), MemoChat, MemOS |
+| Structured | **Semantic graphs** | Store entities and their relations as a graph; supports multi-hop reasoning (chaining facts) | MemLLM (stores subject–relation–object triplets), AriGraph (graph world model), GraphReader (coarse-to-fine traversal) |
 
 ### 9.2 Reflection works
 
@@ -334,23 +334,23 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Mode | Sub-category | Mechanism | Examples |
 |---|---|---|---|
 | Introspection (no external feedback) | **Error rectification** | Verify and repair via **self-critique** | Reflexion, TiM (keep only validated memories), LLM-MapRepair (consistency checks) |
-| Introspection | **Dynamic maintenance** | Memory **lifecycle** | CAMA (schema clustering), Zep, Mem0 (entity relations), OS-style controllers (MemGPT) |
-| Introspection | **Knowledge compression** | Distil trajectories into compact units | MemOrb (character profiles), LEGOMem (modular procedural memory), AgentFold (**context folding**) |
-| Environment (fixes introspection's **risk of factual inconsistency**) | **Environment modeling** | Align memory with environments, tools, user preferences | DEAL (world rules from demos), ToolMem (tool behaviour from outcomes), CLIN, EM-based consistency under shift |
-| Environment | **Decision optimization** | **Memory management as a learnable policy** from rewards | Memory-R1 (discrete memory actions from outcome rewards), MDSF (value-annotated trajectories), Self-Goal (prune goal hierarchies) |
-| Coordination | **Multi-dimensional calibration** | Heterogeneous agent societies | MIRIX (core, episodic, semantic modules), CoGent (perception, caching, execution roles), CSR |
+| Introspection | **Dynamic maintenance** | Memory **lifecycle** | CAMA (updates knowledge schemas by clustering), Zep and Mem0 (keep structured entity relations up to date), OS-style controllers (MemGPT) |
+| Introspection | **Knowledge compression** | Distil trajectories into compact units | MemOrb (extracts coherent character profiles), LEGOMem (splits interactions into modular procedural memories), AgentFold (**context folding**: keeps the working context small) |
+| Environment (fixes introspection's **risk of factual inconsistency**) | **Environment modeling** | Align memory with environments, tools, user preferences | DEAL (world rules from demos), ToolMem (tool behaviour from outcomes), CLIN, EM (expectation–maximization) updates that keep memory consistent under distribution shift |
+| Environment | **Decision optimization** | **Memory management as a learnable policy** from rewards | Memory-R1 (discrete memory actions from outcome rewards), MDSF (refines memory with value-annotated trajectories), Self-Goal (prune goal hierarchies) |
+| Coordination | **Multi-dimensional calibration** | Several agents with different roles manage memory together | MIRIX (core, episodic, semantic modules), CoGent (perception, caching, execution roles), CSR (collaborative reflection across roles) |
 
 ### 9.3 Experience works
 
-*Why: reflection is trajectory-level (no transferable strategy), grows memory linearly, causes **trajectory following** → Experience extracts context-independent wisdom for **zero-shot transfer**.*
+*Why: reflection is trajectory-level (no transferable strategy), grows memory linearly, causes **trajectory following** (copying past runs instead of reasoning) → Experience extracts context-independent wisdom for **zero-shot transfer**.*
 
 | Mode | Sub-category | Mechanism | Examples |
 |---|---|---|---|
-| Explicit | **Heuristic guidelines** | Intuition → natural-language rules → structured schemas (graphs) | ReasoningBank (**success vs failure contrast**), dynamic "prompt lists" (Suzgun et al.), ArcMem (experience graphs), FLEX (modular units), LightMem |
-| Explicit | **Procedural primitives** | Reasoning chains → **executable** skills, less planning | IPS (frequent action sequences → functions), AccelOpt (kernel-optimization skills), CASCADE (composed skills) |
-| Implicit | **Latent modulation** | Inject experience into latents, **no parameter update** | MemGen ("Memory Weaver" latent tokens), LatentEvolve (Fast Retrieval + Slow Integration) |
-| Implicit | **Parameter internalization** | Gradient updates: distillation or RL | Hint distillation (Alakuijala et al.), AgentEvolver (**Experience Stripping**), Agent-LV (early experience, **no extrinsic reward**), Verl (RL + tool calls) |
-| Hybrid ("**Accumulate–Internalize**") | **Experience transfer** | Fixes **storage explosion**, **retrieval latency**, weights lagging the environment | EvolveR (offline distillation → policy optimization), Hybrid-Replay and ReasoningBank (replay buffer; on-policy + off-policy updates) |
+| Explicit | **Heuristic guidelines** | Turn intuition into natural-language rules, later into structured graphs of rules | ReasoningBank (**success vs failure contrast**), dynamic "prompt lists" (Suzgun et al.), ArcMem (experience graphs), FLEX (modular, composable rule units), LightMem |
+| Explicit | **Procedural primitives** | Turn reasoning chains into **executable** skills (functions), cutting planning | IPS (frequent action sequences → functions), AccelOpt (kernel-optimization skills), CASCADE (composed skills) |
+| Implicit | **Latent modulation** | Encode experience as latent vectors injected into reasoning; **weights unchanged** | MemGen ("Memory Weaver" latent tokens), LatentEvolve (Fast Retrieval + Slow Integration) |
+| Implicit | **Parameter internalization** | Train experience into the weights by distillation or RL | Hint distillation (Alakuijala et al.), AgentEvolver (**Experience Stripping**: drop retrieved text in training so the model must internalize it), Agent-LV (early experience, **no extrinsic reward**), Verl (RL + tool calls) |
+| Hybrid ("**Accumulate–Internalize**") | **Experience transfer** | Fixes explicit memory's **storage explosion** and **retrieval latency**, and the weights lagging behind a changing environment | EvolveR (offline distillation → policy optimization), Hybrid-Replay and ReasoningBank (replay buffer; on-policy + off-policy updates) |
 
 ---
 
@@ -360,12 +360,12 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 | Aspect | Content |
 |---|---|
-| **Representation** | Dominant: **text-centred** (MLLM textualizes everything) → loses non-textual information. Fix: dense originals stored **alongside** text summaries, multi-path indexing, shared embedding space. Trend: pure text → **hybrid** representations. |
+| **Representation** | Dominant: **text-centred** (an MLLM, a multimodal LLM, converts everything to text) → loses non-textual information. Fix: dense originals stored **alongside** text summaries, multi-path indexing, shared embedding space. Trend: pure text → **hybrid** representations. |
 | **Retrieval: parallel fusion** | Semantic, lexical and visual channels at once, combined by **rank fusion** |
 | **Retrieval: hierarchical** | Coarse filter on summaries → original modality for precision (like Quest, [[ATML_Lecture_13 - Model Compression#9.4 Selection with page summaries — Quest\|ATML L13 §9.4]]) |
 | **Retrieval: agent-driven** | Agent issues modality-specific queries over turns until sufficient |
-| **Challenge: alignment** | Asymmetric granularity, different semantic density, divergent representations; misalignment loses recall and injects noise |
-| **Challenge: temporal consistency** | Continuous time, event boundaries ≠ physical time → adaptive segmentation, multi-scale indexing, hierarchical consolidation |
+| **Challenge: alignment** | Modalities differ in granularity and in how much meaning each signal carries, and one entity can look entirely different across modalities; misalignment loses recall and injects noise |
+| **Challenge: temporal consistency** | Continuous time, events don't line up with fixed time windows (one action spans many frames) → adaptive segmentation, multi-scale indexing, hierarchical consolidation |
 | **Challenge: consolidation and forgetting** | No unified cross-modal similarity; **validity differs by modality** (preferences last, scene state expires); consolidation loses perceptual detail |
 
 - Future: cross-modal hallucination at Reflection; **modality-invariant policy priors** at Experience.
@@ -381,7 +381,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | Type | Benchmarks |
 |---|---|
 | **Extreme context** (physical limits) | RULER (multi-needle, effective window), BABILong (1M words), HELMET (7 categories, 128k), MMNeedle (vision) |
-| **Interactive consistency** (across sessions) | BEAM (10M tokens), LongMemEval (knowledge update, abstention), LOCCO (decay), MemoryBank (persona) |
+| **Interactive consistency** (across sessions) | BEAM (10M tokens), LongMemEval (knowledge update, abstention), LOCCO (memory decay over long chats), MemoryBank (persona and user traits) |
 | **Relational fact** (multi-hop) | MPR, HotpotQA, MADial-Bench (proactive and passive recall) |
 | In Table 2 but given no type in the text | LongBench (32k), LongBench v2 (8k–2M words), DialSim (multi-party dialogue) |
 
@@ -443,7 +443,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
   - Experience: explicit (text, code, skill library), implicit (weights, latents), hybrid (cache → weights).
   - Reflection = intra-trajectory, needs similar-task retrieval; Experience = inter-trajectory, works on unseen scenarios.
 - **Experience's novelty ([[#5. Transformative Experience (RQ3, What)|§5]])**
-  - Exploration: reward-, curriculum-, reuse-based; breadth, depth, strategy.
+  - Exploration mechanisms: reward-, curriculum-, reuse-based; separately, exploration dimensions: breadth, depth, strategy.
   - Abstraction: contrastive induction, action distillation, code encapsulation, gradient internalization.
   - Shallow → intermediate → deep: more generalization, less interpretability.
   - Exploration and abstraction form the self-evolution loop.
