@@ -8,7 +8,7 @@ tags:
 ---
 
 %% nav:start %%
-[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_12_Evaluation_and_Benchmarks]] · → [[Lecture_14_Evaluation_and_Benchmarks_Part2]]
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_12_Evaluation_and_Benchmarks]] · → [[Lecture_14_Evaluation_and_Benchmarks_Part2]] · Cheatsheet: [[Lecture_13_LLM_Agents_Cheatsheet]]
 Concepts: [[LLM Agent]], [[Agent Loop]], [[ReAct]], [[Reflexion]], [[Context Window]], [[Prompt Caching]]
 %% nav:end %%
 
@@ -20,7 +20,7 @@ Concepts: [[LLM Agent]], [[Agent Loop]], [[ReAct]], [[Reflexion]], [[Context Win
 *[[Lecture_11_Inference_Time_Improvements_Part1|Lecture 11]] improved a single answer by voting, search and refinement, but every one of those methods ends the same way: the model emits text and stops, and the user closes the loop. This lecture builds what goes around a frozen model so that it can act, see the result and decide again.*
 
 > [!info] Where this sits
-> The deck is the first part of a two-lecture unit on agents ("LLM Agents: Tools, Memory, Planning & Teams"). The professor's map ([[#1.2 The one question, and the map of the unit|§1.2]]) splits the unit into a first lecture (1A the loop, 1B tools) and a second (2A memory, 2B planning, 2C teams). This deck covers the agent loop and the format of one step (ReAct, Reflexion); tools, memory, planning and teams follow in later decks. PA4 builds exactly this loop ([[CS5326_PA4_Working_Document|PA4 working document]], its section on the agent loop).
+> The deck is the first part of a two-lecture unit on agents ("LLM Agents: Tools, Memory, Planning & Teams"; an LLM is a large language model). The professor's map ([[#1.2 The one question, and the map of the unit|§1.2]]) splits the unit into a first lecture (1A the loop, 1B tools) and a second (2A memory, 2B planning, 2C teams). This deck covers the agent loop and the format of one step (ReAct, Reflexion); tools, memory, planning and teams follow in later decks. PA4 (programming assignment 4) builds exactly this loop ([[CS5326_PA4_Working_Document|PA4 working document]], its section on the agent loop).
 
 ## Topic Inventory
 
@@ -51,7 +51,7 @@ Concepts: [[LLM Agent]], [[Agent Loop]], [[ReAct]], [[Reflexion]], [[Context Win
 
 ## Concept Map
 
-![[CS5326_L13_concept_map.svg|850]]
+![[02 - Attachments/CS5326_L13_concept_map.svg|850]]
 
 *The lecture is one sequence that snakes along the map. Part 1 ([[#1. The Agent Loop|§1]]) defines an agent ([[#1.3 What an agent is|§1.3]]), tests whether a system is one ([[#1.5 Four questions and six verdicts|§1.5]]), prices its freedom in reliability ([[#1.6 The price of freedom - why long tasks fail|§1.6]]) and names its four components ([[#1.10 The four components|§1.10]]); the gap left there, how to write one step, opens Part 2 ([[#2. ReAct and Reflexion|§2]]), where ReAct ([[#2.2 ReAct - Thought, Action, Observation|§2.2]]) is run by a controller ([[#2.3 How ReAct is implemented|§2.3]]), costs quadratically in tokens ([[#2.7 What a long run costs|§2.7]]), has limits ([[#2.8 Strengths and limits of ReAct|§2.8]]), and its last limit is fixed by Reflexion ([[#2.9 Reflexion - learning from a failed attempt|§2.9]]).*
 
@@ -59,11 +59,11 @@ Concepts: [[LLM Agent]], [[Agent Loop]], [[ReAct]], [[Reflexion]], [[Context Win
 
 1. A chat leaves the user as the loop, with three gaps (the model cannot look things up, cannot change anything and never sees the result); an agent is a model in a loop with feedback, in which the model chooses an action, the controller executes it and the result returns as text ([[#1.1 Where the last unit stopped|§1.1]], [[#1.3 What an agent is|§1.3]]).
 2. A system is a chatbot, a workflow or an agent according to who decides the next step (nobody, the programmer, the model); the four questions goal, hands, driver and feedback separate them, and only driver and feedback decide agency, so a plan run blind is not an agent ([[#1.4 Chatbot, workflow or agent - who decides the next step|§1.4]], [[#1.5 Four questions and six verdicts|§1.5]]).
-3. Freedom costs reliability: if each of $n$ independent steps succeeds with probability $p$ then $P = p^n$, so at $p = 0.95$ and $n = 20$ the task succeeds only $0.358$ of the time and $n_{1/2} = \ln 0.5/\ln p = 13.5$ ([[#1.6 The price of freedom - why long tasks fail|§1.6]], [[#1.8 Worked example - a 20-step task|§1.8]]).
-4. The task needs $p = P^{1/n}$ per step, and one retry per step gives $p_k = 1-(1-p)^k$ (here $P_2 = 0.951$), so detecting and repairing a failed step beats a slightly better model, provided failures are noticed, retries are independent and the right attempt can be recognized ([[#1.7 What a task needs, and what a retry buys|§1.7]], [[#1.9 How per-step reliability compounds, and the limits of the formula|§1.9]]).
+3. Freedom costs reliability: if each of $n$ independent steps succeeds with probability $p$ then $P = p^n$, so at $p = 0.95$ and $n = 20$ the task succeeds with probability only $0.95^{20} \approx 0.358$, and $n_{1/2} = \ln 0.5/\ln p \approx 13.5$ ([[#1.6 The price of freedom - why long tasks fail|§1.6]], [[#1.8 Worked example - a 20-step task|§1.8]]).
+4. The task needs $p = P^{1/n}$ per step, and one retry per step gives $p_k = 1-(1-p)^k$ (here $P_2 \approx 0.951$), so detecting and repairing a failed step beats a slightly better model, provided failures are noticed, retries are independent and the right attempt can be recognized ([[#1.7 What a task needs, and what a retry buys|§1.7]], [[#1.9 How per-step reliability compounds, and the limits of the formula|§1.9]]).
 5. Every component is judged by whether it raises $p$ or lets a failure be repaired: the LLM decides, tools act, memory holds what the prompt cannot, planning orders the steps, and a controller wraps them; but this says what an agent has, not how one step is written ([[#1.10 The four components|§1.10]], [[#1.11 The gap that remains|§1.11]]).
 6. ReAct writes one step as a Thought, an Action and an Observation that the controller inserts; the controller asks, checks, acts and appends, stops generation at "Observation:", enforces a step limit, and a loop ends by finishing, hitting a limit or needing a person and reports Complete, Partial or Blocked ([[#2.2 ReAct - Thought, Action, Observation|§2.2]], [[#2.3 How ReAct is implemented|§2.3]], [[#2.5 How a loop ends, and how to report it|§2.5]], [[#2.6 Step, run and attempt|§2.6]]).
-7. Because the context only grows, the context at call $i$ is $c+(i-1)t$ but the total read is $nc + t\,n(n-1)/2$, which is $77{,}000$ tokens at $n = 20$ and $274{,}000$ at $n = 40$ for $c = 1{,}000$ and $t = 300$ ([[#2.7 What a long run costs|§2.7]]).
+7. Because the context only grows, the context at call $i$ is $c+(i-1)t$ but the total read is $nc + t\,n(n-1)/2$, which is $77{,}000$ input tokens at $n = 20$ and $274{,}000$ at $n = 40$ for $c = 1{,}000$ and $t = 300$ ([[#2.7 What a long run costs|§2.7]]).
 8. ReAct beat baselines by 34 points on ALFWorld and 10 on WebShop, but it is greedy, overflows the context, breaks when an action is rephrased and teaches the next run nothing; Reflexion repairs the last limit by storing a plain-language lesson after a failed attempt and starting the next prompt with it, without changing the weights ([[#2.8 Strengths and limits of ReAct|§2.8]], [[#2.9 Reflexion - learning from a failed attempt|§2.9]]).
 
 ---
@@ -85,7 +85,7 @@ The pure-LLM methods of [[Lecture_11_Inference_Time_Improvements_Part1|Lecture 1
 
 The question that drives both lectures of the unit: **what must we build around a frozen model so it can finish a long task in the world without small errors compounding?** A ==**frozen model** is one whose weights are fixed: nothing in these two lectures retrains it==. Each part adds one thing the model lacks, and each addition is motivated by a failure of what came before.
 
-![[L13_agent_map.png|720]]
+![[02 - Attachments/L13_agent_map.png|720]]
 
 *The map of the two lectures. First lecture: 1A the loop (act, observe, decide again) closes the gap "answers only once"; 1B tools (function calling, MCP) closes "cannot act". Second lecture: 2A memory (RAG, MemGPT) closes "forgets"; 2B planning (decompose, reflect, simulate) closes "acts greedily"; 2C teams (manager, debate, negotiation) closes "one context". This deck covers 1A and the format of one step.*
 
@@ -136,7 +136,7 @@ The four questions turn into a verdict:
 | ==A fixed process with one agentic step inside== | ==Hybrid: name the agentic step== |
 | ==We cannot see what it did== | ==Insufficient evidence== |
 
-![[CS5326_L13_verdicts.svg|560]]
+![[02 - Attachments/CS5326_L13_verdicts.svg|560]]
 
 *The table as a decision path. Without a record of actions the verdict is "insufficient evidence"; otherwise the first "no" among Hands, Driver and Feedback names the non-agentic kind, and only a system that passes all three is agentic. A workflow with one model-driven step inside is a hybrid.*
 
@@ -171,6 +171,8 @@ An agent's freedom has a price: it takes many steps, and every step can go wrong
 $$P = \underbrace{p\times p\times\cdots\times p}_{n} = p^n . \qquad\qquad\text{(1)}$$
 ^eq-1
 
+**Notation used throughout this note.** $n \in \{1, 2, \dots\}$ is the number of steps in a task, and in [[#2.7 What a long run costs|§2.7]] the number of model calls in a run (one call per step). Lower-case $p \in (0, 1)$ is the probability that one step succeeds, and capital $P \in (0, 1)$ the probability that the whole task succeeds; capital $P$ here is a probability, not the permutation matrix of [[Lecture_01_Position_and_Ordering#3.4 Permutation invariance vs. permutation equivariance|Lecture 1 §3.4]]. $k \in \{1, 2, \dots\}$ counts attempts at one step, and $c \ge 0$ and $t \ge 0$ in [[#2.7 What a long run costs|§2.7]] are token counts (nonnegative integers when every step has the same length, with $t$ a nonnegative average otherwise). *Notation made precise:* the slides write $n$ for the number of steps, and it is kept; it is not the sequence length $n$ of [[Lecture_01_Position_and_Ordering#3.2 Self-attention and permutation equivariance|Lecture 1 §3.2]], which this note never needs.
+
 ==**How long can a task be?** Set $P = 0.5$ and take logarithms to bring the exponent down:==
 
 $$n\ln p = \ln 0.5 \quad\Longrightarrow\quad n_{1/2} = \frac{\ln 0.5}{\ln p} . \qquad\qquad\text{(2)}$$
@@ -182,9 +184,11 @@ In words, ==$n_{1/2}$ is the number of steps at which success falls to one half.
 
 $$n = \frac{\ln P}{\ln p} .$$
 
+This $n$ is a real number. Since $\ln p < 0$, dividing $n \ln p \ge \ln P$ by $\ln p$ flips the inequality, so $p^n \ge P$ holds exactly when $n \le \ln P/\ln p$: the formula is the longest task that meets the target, and a task in whole steps may have at most $\lfloor \ln P/\ln p \rfloor$ steps.
+
 For $p = 0.95$:
 
-| Target success $P$ | Steps the task can have |
+| Target success $P$ | Steps the task can have, $\ln P/\ln 0.95$ |
 |---|---|
 | ==0.9== | ==2.1== |
 | ==0.8== | ==4.4== |
@@ -199,7 +203,9 @@ So 0.5 is the generous choice. ==A deployed system usually needs 0.9 or more, an
 $$p = P^{1/n} . \qquad\qquad\text{(3)}$$
 ^eq-3
 
-**Allow a failed step to be retried.** ==Suppose the agent detects a failed step and tries again, up to $k \ge 1$ attempts in total. The step fails only if all $k$ attempts fail, which has probability $(1-p)^k$, so the repaired per-step success is one minus that==, and the task success follows from [[#^eq-1|eq. (1)]] with $p_k$ in place of $p$:
+For $P \in (0, 1)$ and $n \in \{1, 2, \dots\}$, the map $x \mapsto x^n$ is strictly increasing on $(0, 1)$, so $p^n \ge P$ holds if and only if $p \ge P^{1/n}$: [[#^eq-3|eq. (3)]] is the minimum per-step reliability needed.
+
+**Allow a failed step to be retried.** ==Suppose the agent detects a failed step and tries again, up to $k \ge 1$ attempts in total. The step fails only if all $k$ attempts fail, which has probability $(1-p)^k$ when the attempts are independent and each succeeds with probability $p$, so the repaired per-step success is one minus that==, and the task success follows from [[#^eq-1|eq. (1)]] with $p_k$ in place of $p$:
 
 $$p_k = 1 - (1-p)^k, \qquad P_k = \big(1 - (1-p)^k\big)^n . \qquad\qquad\text{(4)}$$
 ^eq-4
@@ -211,16 +217,16 @@ $$p_k = 1 - (1-p)^k, \qquad P_k = \big(1 - (1-p)^k\big)^n . \qquad\qquad\text{(4
 ### 1.8 Worked example - a 20-step task
 
 ==Take $p = 0.95$ and $n = 20$.== Find $P$, $n_{1/2}$, the $p$ needed for $P = 0.90$, and $p_2$ and $P_2$.
-- By [[#^eq-1|eq. (1)]], ==$P = 0.95^{20} = 0.358$, so the task fails almost two times in three==.
-- By [[#^eq-2|eq. (2)]], ==$n_{1/2} = \ln 0.5/\ln 0.95 = 13.5$, so after 14 steps failure is more likely than success==.
-- By [[#^eq-3|eq. (3)]], ==a target of $P = 0.90$ needs $p = 0.90^{1/20} = 0.9948$==.
-- By [[#^eq-4|eq. (4)]] ==with one retry ($k = 2$), $p_2 = 1 - 0.05^2 = 0.9975$ and $P_2 = 0.9975^{20} = 0.951$==.
+- By [[#^eq-1|eq. (1)]], ==$P = 0.95^{20} \approx 0.358$, so the task fails almost two times in three==.
+- By [[#^eq-2|eq. (2)]], ==$n_{1/2} = \ln 0.5/\ln 0.95 \approx 13.5$, so a task of 14 or more steps fails more often than it succeeds ($0.95^{13} \approx 0.513$, $0.95^{14} \approx 0.488$)==.
+- By [[#^eq-3|eq. (3)]], ==a target of $P = 0.90$ needs $p = 0.90^{1/20} \approx 0.9947$== (more precisely $0.99475$; the slide writes $0.9948$, rounding up so that $0.9948^{20} \approx 0.901 \ge 0.90$, whereas $0.9947^{20} \approx 0.899$).
+- By [[#^eq-4|eq. (4)]] ==with one retry ($k = 2$), $p_2 = 1 - 0.05^2 = 0.9975$ and $P_2 = 0.9975^{20} \approx 0.951$==.
 
-$$\boxed{P = 0.358 \;\longrightarrow\; P_2 = 0.951}$$
+$$\boxed{P \approx 0.358 \;\longrightarrow\; P_2 \approx 0.951}$$
 
 ==One retry per step lifts the task from 36 percent to 95 percent. **Detecting and repairing a failed step is worth far more than a slightly better model.**==
 
-![[L13_reliability_curves.png|640]]
+![[02 - Attachments/L13_reliability_curves.png|640]]
 
 *Task success against task length for per-step success 99 percent (grey), 95 percent (blue) and 90 percent (orange), and (dashed green) the 95 percent agent with one retry per step. At 20 steps the 95 percent agent succeeds 36 percent of the time; with one retry, 95 percent. Computed from [[#^eq-1|eqs. (1)]] and [[#^eq-4|(4)]]; the rates are illustrative.*
 
@@ -253,7 +259,7 @@ The same formulas for three values of $p$:
 
 ==The **controller** is the ordinary program around all four: it calls the model, runs the chosen action and returns the result.== ==A model with tools, retrieval and memory attached is called an **augmented LLM**== (Anthropic, 2024).
 
-![[L13_four_components.png|720]]
+![[02 - Attachments/L13_four_components.png|720]]
 
 *The agent loop and its four components. The goal from the user enters the LLM, which sits in the middle of three exchanges: steps and progress with planning, action and observation with tools, and store and recall with memory.*
 
@@ -321,6 +327,8 @@ In plain words, the controller does the same things on every trip around the loo
 
 ==Two safeguards sit **in the controller, not in the model**: the cut-off in step 1 stops the model from inventing the tool's reply, and a **step limit** ends the loop if no answer comes, so the run stops and says so. **The model only ever writes text; the controller does everything else.**==
 
+*Notation made precise:* the slide gives the loop as pseudocode; as a recurrence it reads as follows. Let $\mathcal V$ be the model's token vocabulary and $\mathcal V^*$ the set of finite token strings. The context sent at call $i \in \{1, 2, \dots\}$ (at most `max_steps` calls) is $C_i \in \mathcal V^*$, with $C_1$ the instructions, examples and question. The model is a map $M : \mathcal V^* \to \mathcal V^*$ (with sampling it returns a random draw, so strictly it is a distribution over strings for each context) that returns the text $y_i = M(C_i)$, cut at the stop string "Observation:". If $y_i$ contains "Answer:", the run ends. Otherwise the controller reads the last Action line $a_i \in \mathcal V^*$ of $y_i$, the environment runs it and returns the observation $o_i \in \mathcal V^*$ (running it may also change the environment, which is why $o_i$ is not a fixed function of $a_i$ alone), and $C_{i+1} = C_i \,\Vert\, y_i \,\Vert\, \text{"Observation: "} \,\Vert\, o_i$, where $\Vert$ joins two strings. In the language of [[#1.3 What an agent is|§1.3]], $a_i$ is the action, $o_i$ the observation, and $M$ acts as the policy: it maps everything seen so far, $C_i$, to the next step. The model never sees the environment's state directly, only the observations in its context.
+
 > [!note] Unclear in source
 > The slide titles this "the same five things" but lists four numbered steps after the Start; the Start step is presumably the fifth. Also, the safeguard bullet says "the cut-off in step 2", while the cut-off is described in step 1 (Ask). Read here as the cut-off in the Ask step.
 
@@ -328,7 +336,7 @@ In plain words, the controller does the same things on every trip around the loo
 
 Which is taller, K2 or Nanga Parbat, and by how much? The only tool is a search function. ==Within one run, each step appends to the context, and nothing is removed.==
 
-![[L13_react_k2.png|780]]
+![[02 - Attachments/L13_react_k2.png|780]]
 
 *One ReAct run in five frames. Frame 1: the model thinks ("I need both heights") and acts (search K2 height). Frame 2: the environment replies 8,611 m. Frame 3: the model acts again (search Nanga Parbat height). Frame 4: the environment replies 8,126 m. Frame 5: the model computes $8{,}611 - 8{,}126 = 485$ and answers "K2, by 485 m". Blue rows (Thought, Action) are written by the model, orange rows (Observation) by the environment; heavy outlines mark what is new in each frame, and the context only grows.*
 
@@ -367,6 +375,8 @@ The K2 run showed two facts about the context: ==it **only grows** (each step ap
 
 $$\text{prompt}_i = c + (i-1)t .$$
 
+In the notation of [[#2.3 How ReAct is implemented|§2.3]], $\text{prompt}_i$ is the length of $C_i$ in tokens, and $t$ is the length of $y_i \,\Vert\, \text{"Observation: "} \,\Vert\, o_i$. The formulas are exact when every step adds exactly $t$ tokens; with unequal steps and $t$ their average, $\text{prompt}_i$ and the total below are approximations (exact for the final context $c + nt$, not for the total, which weights early steps more). Both count **input** tokens, the tokens the model reads; each token the model writes is generated once and then read again on every later call.
+
 Adding the prompts of all $n$ calls,
 
 $$\text{total} = \sum_{i=1}^{n}\big(c + (i-1)t\big) = nc + t\sum_{i=1}^{n}(i-1),$$
@@ -382,7 +392,7 @@ $$\boxed{\text{total} = nc + t\,\frac{n(n-1)}{2}} . \qquad\qquad\text{(5)}$$
 - ==The first three contexts are 1,000, then 1,300, then 1,600 tokens, a running total of 3,900.== Check with [[#^eq-5|eq. (5)]] for $n = 3$: $3\times1{,}000 + 300\times3 = 3{,}900$.
 - ==For all 20 steps: $20\times1{,}000 + 300\times190 = 77{,}000$ tokens.==
 - ==The final transcript is only $1{,}000 + 20\times300 = 7{,}000$ tokens long, so the model has read 11 times the length of the finished transcript.==
-- ==For $n = 40$ the total is $40{,}000 + 300\times780 = 274{,}000$ tokens, 3.6 times the 20-step total: doubling the task length almost quadruples the bill.==
+- ==For $n = 40$ the total is $40{,}000 + 300\times780 = 274{,}000$ tokens, about 3.6 times the 20-step total ($274/77 \approx 3.56$): doubling the task length almost quadruples the bill.==
 
 **Two different quantities.** The last call is sent only the context as it stands at that point: ==call 20 is sent $1{,}000 + 19\times300 = 6{,}700$ tokens, and after its own 300 tokens are appended the transcript is 7,000 tokens. That is the requirement on the **context window**.== ==The 77,000 is not the size of any prompt: it is the running sum $1{,}000 + 1{,}300 + 1{,}600 + \cdots + 6{,}700$ of what the model read across all 20 calls, which is the **token bill** and the time.== The context grows in a straight line because each step appends its own 300 tokens once; earlier prompts are not appended again, because they are already in it.
 
@@ -391,7 +401,7 @@ An everyday version: a diary that gains one page a day is 20 pages long on day 2
 > [!note] Two numbers for the "final context"
 > One slide gives the final context as $1{,}000 + 20\times300 = 7{,}000$ and the next as $1{,}000 + 19\times300 = 6{,}700$. ==Both are right: 6,700 is what call 20 reads, and 7,000 is the transcript after call 20's own step is appended.==
 
-![[CS5326_L13_context_cost.svg|620]]
+![[02 - Attachments/CS5326_L13_context_cost.svg|620]]
 
 *[[#^eq-5|Eq. (5)]] for $c = 1{,}000$ and $t = 300$. The context sent at call $n$ (blue) grows linearly and is 6,700 tokens at call 20; the total read across all calls (orange) grows quadratically: 77,000 at $n = 20$ and 274,000 at $n = 40$.*
 
@@ -405,7 +415,7 @@ Yao et al. (2022) report, with only one or two examples in the prompt:
 - ==On question answering, grounding each step in a lookup reduced hallucination.==
 
 Limits:
-- ==**ReAct is greedy:** it commits to one step at a time and cannot go back and try another branch.== *(Tree search over ReAct-style steps, LATS in [[Lecture_11_Inference_Time_Improvements_Part1#7.12 LATS - search with a real environment|Lecture 11 §7.12]], is one remedy.)*
+- ==**ReAct is greedy:** it commits to one step at a time and cannot go back and try another branch.== *(Tree search over ReAct-style steps, LATS (Language Agent Tree Search) in [[Lecture_11_Inference_Time_Improvements_Part1#7.12 LATS - search with a real environment|Lecture 11 §7.12]], is one remedy.)*
 - ==**Every thought and observation stays in the prompt**, so long tasks overflow the context== ([[#2.7 What a long run costs|§2.7]]).
 - ==**Free-text actions must be parsed, and parsing breaks if the model rephrases.**== An action is a line of free text, and the controller extracts the tool and its argument by pattern matching. `Action: search[K2 height]` parses; `Action: I will search for the height of K2`, `Action: Search("K2 height")` and `Action: search[K2 height` (a missing bracket) do not, so the step is lost. ==Structured function calling, in the tools part of the unit, fixes this.==
 - ==**A failed run teaches the next run nothing:** the context lasts only for the run== ([[#2.6 Step, run and attempt|§2.6]]), ==so a second attempt starts again from the question alone.==
@@ -418,7 +428,7 @@ A ReAct agent that fails and tries again starts from the same prompt, so it will
 
 The paper calls this ==**verbal reinforcement learning**: classical reinforcement learning sends back a number (a reward) and changes weights, while Reflexion sends back a sentence and changes the next prompt.==
 
-![[L13_react_vs_reflexion.png|680]]
+![[02 - Attachments/L13_react_vs_reflexion.png|680]]
 
 *ReAct versus Reflexion on a second attempt. Left: ReAct keeps nothing from the last attempt, so the robot walks into the glass door again ("The exit is straight ahead. I am sure of it."); attempt 1 ended the same way. Right: Reflexion's episodic memory holds a note ("the door is glass. Use the handle."), so the stored lesson changes the next attempt while the model weights do not change.*
 
@@ -431,11 +441,11 @@ The paper calls this ==**verbal reinforcement learning**: classical reinforcemen
 | Concept | Formula | Where |
 |---|---|---|
 | Task success ([[#^eq-1\|eq. (1)]]) | ==$P = p^n$, steps independent, all must succeed== | [[#1.6 The price of freedom - why long tasks fail\|§1.6]], [[#1.8 Worked example - a 20-step task\|§1.8]] |
-| Half-life length ([[#^eq-2\|eq. (2)]]) | ==$n_{1/2} = \ln 0.5/\ln p$; general target $n = \ln P/\ln p$== | [[#1.6 The price of freedom - why long tasks fail\|§1.6]], [[#1.9 How per-step reliability compounds, and the limits of the formula\|§1.9]] |
-| Required per-step success ([[#^eq-3\|eq. (3)]]) | ==$p = P^{1/n}$== | [[#1.7 What a task needs, and what a retry buys\|§1.7]] |
-| Retry ([[#^eq-4\|eq. (4)]]) | ==$p_k = 1 - (1-p)^k$, $P_k = (1-(1-p)^k)^n$, $k$ attempts== | [[#1.7 What a task needs, and what a retry buys\|§1.7]], [[#1.8 Worked example - a 20-step task\|§1.8]] |
-| Context at call $i$ | ==$c + (i-1)t$== | [[#2.7 What a long run costs\|§2.7]] |
-| Total tokens read ([[#^eq-5\|eq. (5)]]) | ==$nc + t\,n(n-1)/2$== | [[#2.7 What a long run costs\|§2.7]] |
+| Half-life length ([[#^eq-2\|eq. (2)]]) | ==$n_{1/2} = \ln 0.5/\ln p$; general target $n = \ln P/\ln p$==, the longest task with $p^n \ge P$ | [[#1.6 The price of freedom - why long tasks fail\|§1.6]], [[#1.9 How per-step reliability compounds, and the limits of the formula\|§1.9]] |
+| Required per-step success ([[#^eq-3\|eq. (3)]]) | ==$p = P^{1/n}$==, minimum for $p^n \ge P$ | [[#1.7 What a task needs, and what a retry buys\|§1.7]] |
+| Retry ([[#^eq-4\|eq. (4)]]) | ==$p_k = 1 - (1-p)^k$, $P_k = (1-(1-p)^k)^n$, $k$ attempts==, independent attempts and steps | [[#1.7 What a task needs, and what a retry buys\|§1.7]], [[#1.8 Worked example - a 20-step task\|§1.8]] |
+| Context at call $i$ | ==$c + (i-1)t$== tokens, $i \in \{1, \dots, n\}$ | [[#2.7 What a long run costs\|§2.7]] |
+| Total tokens read ([[#^eq-5\|eq. (5)]]) | ==$nc + t\,n(n-1)/2$== input tokens over $n$ calls | [[#2.7 What a long run costs\|§2.7]] |
 
 ---
 
@@ -447,8 +457,8 @@ The paper calls this ==**verbal reinforcement learning**: classical reinforcemen
   - Who decides the next step: nobody (chatbot), the programmer (workflow), the model at run time (agent).
   - Four questions: goal, hands, driver, feedback; driver and feedback decide agency. A plan run blind passes driver and fails feedback.
   - Six verdicts; read the pattern, not a count; approval limits authority, not agency; judge from the record of actions.
-  - $P = p^n$: at $p = 0.95$, 20 steps succeed 36% of the time, and $n_{1/2} = 13.5$. A 0.9 target allows only about 2 steps.
-  - One retry per step ($p_2 = 0.9975$) lifts 20-step success to 95%; detecting and repairing failure beats a slightly better model, if failures are noticed, retries independent, and the right attempt recognizable.
+  - $P = p^n$: at $p = 0.95$, 20 steps succeed about 36% of the time, and $n_{1/2} \approx 13.5$. A 0.9 target allows only about 2 steps.
+  - One retry per step ($p_2 = 0.9975$) lifts 20-step success to about 95%; detecting and repairing failure beats a slightly better model, if failures are noticed, retries independent, and the right attempt recognizable.
   - 0.99 vs 0.95 per step is a 69-step vs a 14-step task. The formula assumes independence, fatal failures and perfect detection.
   - Four components: LLM, tools, memory, planning, with a controller around them; a teaching map, not an architecture.
 

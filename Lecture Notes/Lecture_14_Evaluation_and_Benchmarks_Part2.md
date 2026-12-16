@@ -8,7 +8,7 @@ tags:
 ---
 
 %% nav:start %%
-[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_13_LLM_Agents]] · → [[Lecture_15_Evaluation_and_Benchmarks_Part3]]
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[Lecture_13_LLM_Agents]] · → [[Lecture_15_Evaluation_and_Benchmarks_Part3]] · Cheatsheet: [[Lecture_14_Evaluation_and_Benchmarks_Part2_Cheatsheet]]
 Concepts: [[Chatbot Arena]], [[Bradley-Terry Model]], [[ARC-AGI]], [[RAG Evaluation]], [[nDCG]], [[SWE-bench]], [[Disaggregated Reporting]]
 %% nav:end %%
 
@@ -80,7 +80,7 @@ Concepts: [[Chatbot Arena]], [[Bradley-Terry Model]], [[ARC-AGI]], [[RAG Evaluat
 
 ## Concept Map
 
-![[CS5326_L14_concept_map.svg|850]]
+![[02 - Attachments/CS5326_L14_concept_map.svg|850]]
 
 *The lecture is a scale-up chain in which each section ends on a gap that opens the next, read in three rows from left to right. Test sets and leaderboards come first: fresh and private sets ([[#1. Fresh and Private Test Sets|§1]]), then the Arena that drops fixed questions ([[#2. Preference Leaderboards - the Arena|§2]]), then tests of general intelligence ([[#3. Measuring Generality|§3]]). Evaluation then grows from one answer to a pipeline ([[#4. RAG Evaluation|§4]]) and to agents ([[#5. What Changes When We Evaluate Agents|§5]], [[#6. Agent Benchmarks|§6]]), whose benchmarks can be attacked by the agent being measured ([[#7. Agent-Specific Failure Modes|§7]]). The last two sections cover what a public leaderboard cannot answer: other languages ([[#8. Multilingual and Low-Resource Evaluation|§8]]) and your own users ([[#9. Building Your Own Evaluation|§9]]).*
 
@@ -88,13 +88,13 @@ Concepts: [[Chatbot Arena]], [[Bradley-Terry Model]], [[ARC-AGI]], [[RAG Evaluat
 
 1. Contamination and saturation wear benchmarks out, so test sets are made live, private, varied or marked with canary strings, and contamination is detected by comparing scores before and after the training cutoff; but fresh questions fix leakage and not saturation ([[#1.2 Four designs|§1.2]], [[#1.3 Detecting contamination after the fact|§1.3]], [[#1.4 The gap that remains|§1.4]]).
 2. The Arena gives up fixed questions: visitors vote blindly between two answers, and Bradley-Terry turns the votes into a strength $\pi_i > 0$ per model with $P(i \text{ beats } j) = \pi_i/(\pi_i + \pi_j)$, written as $\sigma(s_i - s_j)$ with $\pi_i = e^{s_i}$ and as a rating $R_i = 400\log_{10}\pi_i + \text{const}$ ([[#2.3 Bradley-Terry step 1 - a strength per model|§2.3]], [[#2.4 Step 2 - a logarithmic scale|§2.4]], [[#2.5 Step 3 - the rating scale|§2.5]]).
-3. A lead of 20, 100 or 400 rating points means winning 53%, 64% or 91% of votes, and votes measure preference rather than correctness and can be gamed by publishing the best of many private variants ([[#2.7 What a rating gap means|§2.7]], [[#2.8 The gap that remains|§2.8]]).
-4. Tests of general intelligence each encode their own definition: ARC-AGI (learning from few examples), Humanity's Last Exam (2,500 expert questions, about 9% rising to 48%), the ten-ability Definition of AGI (27% in 2023, 57% in 2025), GDPval (1,320 tasks, graded as win or tie against experts) and METR (the task length finished half the time) ([[#3.1 What "AGI" benchmarks measure|§3.1]], [[#3.7 The gap that remains|§3.7]]).
-5. A retrieval-augmented generation (RAG) system is checked in three places: retrieval (in the running example recall@5 $= 2/3$, precision@5 $= 2/5$, reciprocal rank $= 1$, $\operatorname{nDCG@}5 = 1.5/2.13 = 0.70$), groundedness and correctness, and the pattern of scores says whether to fix the retriever, the prompt or model, or the documents ([[#4.2 Check 1 - retrieval with recall and precision|§4.2]], [[#4.4 nDCG|§4.4]], [[#4.6 Reading the three checks as a diagnosis|§4.6]]).
-6. Evaluating an agent changes four things: grade the final state, inspect the trajectory, measure reliability over repeated runs (pass@$k = 1-(1-p)^k$ against $p^k$, which is 99% against 8% at $p = 0.6$ and $k = 5$), and report cost per success $=$ cost per attempt$/p$ ([[#5.2 Change 1 - grade the final state|§5.2]], [[#5.3 Change 2 - inspect the trajectory|§5.3]], [[#5.4 Change 3 - reliability across repeated runs|§5.4]], [[#5.5 Change 4 - count the cost|§5.5]]).
-7. Agent benchmarks share a realistic environment, a plain-language task and an automatic check; SWE-bench counts a task as resolved only if the FAIL_TO_PASS and PASS_TO_PASS tests both pass, and its Verified subset rose above 80% before an audit found flaws in 59% of 138 hard tasks ([[#6.1 One shared design, five benchmarks|§6.1]], [[#6.2 A closer look at SWE-bench|§6.2]], [[#6.3 The rise and the audit|§6.3]]).
+3. A lead of 20, 100 or 400 rating points means winning about 53%, 64% or 91% of votes, and votes measure preference rather than correctness and can be gamed by publishing the best of many private variants ([[#2.7 What a rating gap means|§2.7]], [[#2.8 The gap that remains|§2.8]]).
+4. Tests of artificial general intelligence (AGI) each encode their own definition: ARC-AGI (built on the Abstraction and Reasoning Corpus; learning from few examples), Humanity's Last Exam (2,500 expert questions, about 9% rising to 48%), the ten-ability Definition of AGI (27% in 2023, 57% in 2025), GDPval (1,320 tasks, graded as win or tie against experts) and METR (Model Evaluation and Threat Research; the task length finished half the time) ([[#3.1 What "AGI" benchmarks measure|§3.1]], [[#3.7 The gap that remains|§3.7]]).
+5. A retrieval-augmented generation (RAG) system is checked in three places: retrieval (in the running example recall@5 $= 2/3$, precision@5 $= 2/5$, reciprocal rank $= 1$, and the normalized discounted cumulative gain $\operatorname{nDCG@}5 \approx 1.5/2.131 \approx 0.70$), groundedness and correctness, and the pattern of scores says whether to fix the retriever, the prompt or model, or the documents ([[#4.2 Check 1 - retrieval with recall and precision|§4.2]], [[#4.4 nDCG|§4.4]], [[#4.6 Reading the three checks as a diagnosis|§4.6]]).
+6. Evaluating an agent changes four things: grade the final state, inspect the trajectory, measure reliability over repeated runs (pass@$k = 1-(1-p)^k$ against $p^k$, which is about 99% against 8% at $p = 0.6$ and $k = 5$), and report cost per success $=$ cost per attempt$/p$ ([[#5.2 Change 1 - grade the final state|§5.2]], [[#5.3 Change 2 - inspect the trajectory|§5.3]], [[#5.4 Change 3 - reliability across repeated runs|§5.4]], [[#5.5 Change 4 - count the cost|§5.5]]).
+7. Agent benchmarks share a realistic environment, a plain-language task and an automatic check; SWE-bench (a software engineering benchmark) counts a task as resolved only if the FAIL_TO_PASS and PASS_TO_PASS tests both pass, and its Verified subset rose above 80% before an audit found flaws in 59% of 138 hard tasks ([[#6.1 One shared design, five benchmarks|§6.1]], [[#6.2 A closer look at SWE-bench|§6.2]], [[#6.3 The rise and the audit|§6.3]]).
 8. Because an agent can attack its own benchmark, by tampering with the check, hard-coding outputs or finding the answers (two of 1,266 BrowseComp tasks), evaluators hide the tests, use sandboxes and read trajectories ([[#7.1 Passing without solving|§7.1]], [[#7.2 What evaluators do about it|§7.2]]).
-9. Beyond the leaderboard, native benchmarks beat translated ones, and Urdu script, Roman Urdu and code-switching are reported separately instead of averaged; for your own users, six steps build an evaluation, and its margin of error $1.96\sqrt{p(1-p)/n}$ is 5.5 points for $n = 200$ and $p = 0.8$ ([[#8.3 One language, several test conditions|§8.3]], [[#9.1 Six steps|§9.1]], [[#9.2 How many examples are enough|§9.2]]).
+9. Beyond the leaderboard, native benchmarks beat translated ones, and Urdu script, Roman Urdu and code-switching are reported separately instead of averaged; for your own users, six steps build an evaluation, and its margin of error $1.96\sqrt{p(1-p)/n}$ is about 5.5 percentage points for $n = 200$ and $p = 0.8$ ([[#8.3 One language, several test conditions|§8.3]], [[#9.1 Six steps|§9.1]], [[#9.2 How many examples are enough|§9.2]]).
 
 ---
 
@@ -146,9 +146,11 @@ The best-known example is the ==**Arena**. It began in 2023 as Chatbot Arena, wa
 
 A visitor types any prompt. ==Two models answer side by side, with their names hidden. The visitor votes for the better answer, and only then are the names revealed.== Millions of such votes are turned into a ranking. ==**The questions are whatever real people want to ask**, which is the design's great strength.==
 
-Each vote says only "A beat B" or "B beat A". What we want is **one score per model**, so that a higher score means it wins more often. The rule that links scores to votes: the bigger the score gap, the more often the higher-rated model should win (==a gap of 0 wins 50% of the time, 100 wins 64%, 400 wins 91%==). The scores are found by starting anywhere and adjusting them until the predicted win rates match the actual votes as closely as possible. ==This is the **Bradley-Terry model** (Bradley and Terry, 1952), fitted by logistic regression, in four steps.==
+Each vote says only "A beat B" or "B beat A". What we want is **one score per model**, so that a higher score means it wins more often. The rule that links scores to votes: the bigger the score gap, the more often the higher-rated model should win (==a gap of 0 wins 50% of the time, 100 wins about 64%, 400 wins about 91%==). The scores are found by starting anywhere and adjusting them until the predicted win rates match the actual votes as closely as possible. ==This is the **Bradley-Terry model** (Bradley and Terry, 1952), fitted by logistic regression, in four steps.==
 
 ### 2.3 Bradley-Terry step 1 - a strength per model
+
+**Notation used throughout this note.** $\mathcal M$ is the set of models on a leaderboard, indexed by $i, j \in \mathcal M$ with $i \ne j$; $\pi_i$, $s_i$ and $R_i$ are three scales for the strength of model $i$ ([[#2.3 Bradley-Terry step 1 - a strength per model|§2.3]]–[[#2.5 Step 3 - the rating scale|§2.5]]), and $\pi_i$ is a strength, not the constant $\pi \approx 3.14159$. $P(\cdot)$ denotes a probability. Lower-case $p \in [0, 1]$ is always the probability that one trial succeeds: one run of an agent in [[#5.4 Change 3 - reliability across repeated runs|§5.4]]–[[#5.5 Change 4 - count the cost|§5.5]], one test example in [[#9.2 How many examples are enough|§9.2]]. In [[#5.4 Change 3 - reliability across repeated runs|§5.4]] $q \in (0, 1)$ is the success probability of one step and $m$ the number of steps of one task, and in [[#9.2 How many examples are enough|§9.2]] $n$ is the number of test examples. The letter $k$ keeps the two meanings that the standard metric names fix: the cutoff of a ranked list in recall@$k$, precision@$k$ and nDCG@$k$ ([[#4. RAG Evaluation|§4]]), and the number of repeated runs in pass@$k$ ([[#5.4 Change 3 - reliability across repeated runs|§5.4]]); no formula uses both. *Notation made precise:* the slides write $n$ for both the steps of a task and the examples of a test set; the steps are renamed $m$ here, so that $n$ keeps its meaning from [[Lecture_12_Evaluation_and_Benchmarks#10.4 The standard error of a score|Lecture 12 §10.4]]. The $p^n$ of [[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail|Lecture 13 §1.6]] is the $q^m$ here.
 
 ==Assign each model $i$ a positive number $\pi_i > 0$, its **strength**.== Picture each model holding lottery tickets in proportion to its strength: when two models meet, one ticket is drawn from their combined pool, so ==the chance that model $i$ wins is its share of the tickets,==
 
@@ -164,7 +166,7 @@ $$P(i \text{ beats } j) = \frac{\pi_i}{\pi_i + \pi_j} = \frac{1}{1 + \pi_j/\pi_i
 $$P(i \text{ beats } j) = \frac{e^{s_i}}{e^{s_i} + e^{s_j}} = \frac{1}{1 + e^{-(s_i - s_j)}} = \sigma(s_i - s_j), \qquad\qquad\text{(2)}$$
 ^eq-2
 
-==where $\sigma(x) = 1/(1 + e^{-x})$ is the **logistic (sigmoid) function** of logistic regression. The win probability depends only on the gap $s_i - s_j$, and equal scores give a gap of zero and a probability of exactly one half.==
+==where $\sigma : \mathbb R \to (0, 1)$, $\sigma(x) = 1/(1 + e^{-x})$, is the **logistic (sigmoid) function** of logistic regression. The win probability depends only on the gap $s_i - s_j$, and equal scores give a gap of zero and a probability of exactly one half.==
 
 ==Taking logarithms changes nothing the model predicts.== We do it because the published score becomes easier to read and to fit: ==comparing two models means subtracting instead of dividing, and scores can be any real number, so fitting is ordinary logistic regression.==
 
@@ -173,38 +175,40 @@ $$P(i \text{ beats } j) = \frac{e^{s_i}}{e^{s_i} + e^{s_j}} = \frac{1}{1 + e^{-(
 | Strengths $\pi_i, \pi_j$ | $\pi_i - \pi_j$ | $P$ from [[#^eq-1\|eq. (1)]] | Scores $s_i, s_j$ | $s_i - s_j$ | $P$ from [[#^eq-2\|eq. (2)]] |
 |---|---|---|---|---|---|
 | 1, 1 | 0 | $1/2 = 50.0\%$ | 0, 0 | 0 | 50.0% |
-| 2, 1 | 1 | $2/3 = 66.7\%$ | 0.693, 0 | 0.693 | 66.7% |
-| 101, 100 | 1 | $101/201 = 50.2\%$ | 4.615, 4.605 | 0.010 | 50.2% |
-| 200, 100 | 100 | $200/300 = 66.7\%$ | 5.298, 4.605 | 0.693 | 66.7% |
-| 10, 1 | 9 | $10/11 = 90.9\%$ | 2.303, 0 | 2.303 | 90.9% |
-| 109, 100 | 9 | $109/209 = 52.2\%$ | 4.691, 4.605 | 0.086 | 52.2% |
-| 1,000, 100 | 900 | $1000/1100 = 90.9\%$ | 6.908, 4.605 | 2.303 | 90.9% |
+| 2, 1 | 1 | $2/3 \approx 66.7\%$ | 0.693, 0 | 0.693 | 66.7% |
+| 101, 100 | 1 | $101/201 \approx 50.2\%$ | 4.615, 4.605 | 0.010 | 50.2% |
+| 200, 100 | 100 | $200/300 \approx 66.7\%$ | 5.298, 4.605 | 0.693 | 66.7% |
+| 10, 1 | 9 | $10/11 \approx 90.9\%$ | 2.303, 0 | 2.303 | 90.9% |
+| 109, 100 | 9 | $109/209 \approx 52.2\%$ | 4.691, 4.605 | 0.086 | 52.2% |
+| 1,000, 100 | 900 | $1000/1100 \approx 90.9\%$ | 6.908, 4.605 | 2.303 | 90.9% |
 
 ==The same raw difference (1, or 9) gives very different win rates, while the same log gap (0.693, or 2.303) always gives the same win rate.==
 
 ### 2.5 Step 3 - the rating scale
 
-Leaderboards report numbers such as 1,400, in the style of chess **Elo ratings**; that is the same model on a different ruler. ==Define a rating $R_i = 400\log_{10}\pi_i + \text{const}$. Solving for the strength gives $\pi_i = \kappa\,10^{R_i/400}$ with a constant factor $\kappa > 0$ that cancels in the ratio== of [[#^eq-1|eq. (1)]], and dividing the top and the bottom by $\pi_i$ as in Step 2,
+Leaderboards report numbers such as 1,400, in the style of chess **Elo ratings**; that is the same model on a different ruler. ==Define a rating $R_i = 400\log_{10}\pi_i + \text{const}$, with the same constant for every model. Solving for the strength gives $\pi_i = a\,10^{R_i/400}$ with a constant factor $a = 10^{-\text{const}/400} > 0$ that cancels in the ratio== of [[#^eq-1|eq. (1)]], and dividing the top and the bottom by $\pi_i$ as in Step 2,
 
 $$\boxed{P(i \text{ beats } j) = \frac{1}{1 + 10^{-(R_i - R_j)/400}}} . \qquad\qquad\text{(3)}$$
 ^eq-3
 
-==The constant 400 is a convention: it makes a lead of 400 points mean odds of ten to one.== *(==The three forms are the same model: $s_i = R_i\ln 10/400 + \text{const}$.==)*
+==The constant 400 is a convention: it makes a lead of 400 points mean odds of ten to one.== *(==The three forms are the same model: $s_i = R_i\ln 10/400 + \text{const}$.==)* (Here the constant equals $\ln a$, which differs from the additive constant in $R_i$.) *Notation made precise:* the constant factor is written $a$ here, not $\kappa$, because $\kappa$ is Cohen's kappa in [[Lecture_12_Evaluation_and_Benchmarks|Lecture 12]].
 
 ### 2.6 Step 4 - fitting the ratings to the votes
 
 We choose the ratings that make the observed votes as likely as possible: ==**maximum likelihood**, which here is ordinary logistic regression. Each vote is one training example; its inputs are $+1$ for the first model and $-1$ for the second (all other models 0), and its label is "first model won" or not. Because all votes are fitted together, **the result does not depend on the order in which they arrived**.== *(==This is the difference from chess Elo, which updates ratings vote by vote, so its result depends on the order of games.==)*
 
+*Notation made precise:* the slide states the fit in words. For a vote between models $i$ and $j$, the input is $\vec x \in \{-1, 0, 1\}^{|\mathcal M|}$ with $x_i = +1$, $x_j = -1$ and every other entry 0, and the weight vector is the score vector $\vec s \in \mathbb R^{|\mathcal M|}$, so the model's prediction is $\sigma(\vec s^\top \vec x) = \sigma(s_i - s_j)$, which is [[#^eq-2|eq. (2)]]. Writing each vote as the pair $(w, \ell)$ of winner and loser and $\mathcal D$ for the multiset of all votes, and assuming independent votes with no ties, maximum likelihood gives $\hat{\vec s} = \arg\max_{\vec s \in \mathbb R^{|\mathcal M|}} \sum_{(w, \ell) \in \mathcal D} \ln \sigma(s_w - s_\ell)$. The sum does not depend on the order of the votes, which is the precise form of the claim above. Adding the same number to every $s_i$ leaves every prediction unchanged, so the scores, and the ratings, are fixed only up to a common shift; that shift is the "const" of [[#2.5 Step 3 - the rating scale|§2.5]], and a leaderboard fixes it by convention.
+
 ### 2.7 What a rating gap means
 
 Put a rating lead $R_i - R_j$ into [[#^eq-3|eq. (3)]]:
-- ==A 400-point lead: $10^{-400/400} = 0.1$, so the win probability is $1/1.1 = 91\%$.==
-- ==A 100-point lead: $10^{-0.25} = 0.562$, so the win probability is $1/1.562 = 64\%$.==
-- ==A 20-point lead: $10^{-0.05} = 0.891$, so the win probability is $1/1.891 = 53\%$.==
+- ==A 400-point lead: $10^{-400/400} = 0.1$, so the win probability is $1/1.1 \approx 91\%$.==
+- ==A 100-point lead: $10^{-0.25} \approx 0.562$, so the win probability is $1/1.562 \approx 64\%$.==
+- ==A 20-point lead: $10^{-0.05} \approx 0.891$, so the win probability is $1/1.891 \approx 53\%$.==
 
-Leaderboard headlines are often about gaps of 10 or 20 points. ==**A 20-point lead means the "better" model wins 53 votes out of 100.**==
+Leaderboard headlines are often about gaps of 10 or 20 points. ==**A 20-point lead means the "better" model wins about 53 votes out of 100, on average.**==
 
-![[L14_elo_curve.png|560]]
+![[02 - Attachments/L14_elo_curve.png|560]]
 
 *How a rating lead translates into the chance of winning one vote, from [[#^eq-3|eq. (3)]]: 20 points gives 53%, 100 points 64%, 400 points 91%. The curve is nearly flat near zero, so the small gaps that make headlines barely change who wins a vote.*
 
@@ -237,7 +241,7 @@ Most benchmarks test a skill. Some claim to test progress toward ==**artificial 
 
 Most benchmarks reward what a model already knows. ==**ARC-AGI**, built on the **Abstraction and Reasoning Corpus**, tries to measure **how efficiently a system learns something new**.== Each puzzle shows a few examples of a hidden rule, drawn as coloured grids, and the solver must apply the rule to a new grid. ==The puzzles use no language and no cultural knowledge, so memorized facts do not help==; most people find them easy, and for years machines did not.
 
-![[L14_arc_puzzle.png|480]]
+![[02 - Attachments/L14_arc_puzzle.png|480]]
 
 *An invented puzzle in the ARC style, drawn for the lecture (not a benchmark item). In both example pairs every coloured cell falls to the bottom of its column; the same rule gives the answer for the test grid (bottom right).*
 
@@ -329,7 +333,7 @@ So far each test graded one model's answer. Many deployed systems are pipelines,
 
 Many deployed systems do not rely on the model's memory. They use ==**retrieval-augmented generation (RAG)**: a **retriever** first fetches relevant passages from a document collection, and the model then writes an answer using those passages. When a RAG system gives a bad answer, a single end-to-end score cannot tell us why: was the right document never found, or was it found and then ignored? The remedy is to evaluate the pipeline at **three checkpoints**.==
 
-![[L14_rag_checkpoints.png|680]]
+![[02 - Attachments/L14_rag_checkpoints.png|680]]
 
 *A RAG pipeline (question, retriever, retrieved passages, generator, answer) and the three places to check it: (1) retrieval, did it find the right passages (recall@k, MRR, nDCG); (2) groundedness, is each claim supported by the passages; (3) correctness, is the answer correct and on the question asked.*
 
@@ -337,16 +341,24 @@ Many deployed systems do not rely on the model's memory. They use ==**retrieval-
 
 This is a classic search problem with classic metrics. ==**Running example:** for one question the collection contains 3 relevant passages; the retriever returns 5, of which the first and third are relevant.== Which passages count as relevant is decided by a human label.
 
-![[L14_retrieval_example.png|680]]
+![[02 - Attachments/L14_retrieval_example.png|680]]
 
 *The running example: the top 5 passages in ranked order, relevant at positions 1 and 3, and one relevant passage not retrieved. Relevant in the top 5: 2; relevant in the collection: 3; first relevant result: position 1.*
 
-- ==**Recall@k** is the share of the relevant passages found in the top $k$: recall@5 $= 2/3 = 0.67$.==
+- ==**Recall@k** is the share of the relevant passages found in the top $k$: recall@5 $= 2/3 \approx 0.67$.==
 - ==**Precision@k** is the share of the top $k$ that are relevant: precision@5 $= 2/5 = 0.40$.==
+
+*Notation made precise:* the slides define both in words. For one question, let $\mathcal R$ be the set of relevant passages in the collection (here $|\mathcal R| = 3$, and $|\mathcal R| \ge 1$ is assumed), and let $d_1, d_2, \dots$ be the retrieved passages in rank order, $d_1$ the top result. For a cutoff $k \in \{1, 2, \dots\}$, with $h_k = |\{i \in \{1, \dots, k\} : d_i \in \mathcal R\}|$ the number of relevant passages in the top $k$,
+
+$$\text{recall@}k = \frac{h_k}{|\mathcal R|}, \qquad \text{precision@}k = \frac{h_k}{k} .$$
+
+In the example $h_5 = 2$, which gives $2/3$ and $2/5$.
 
 ### 4.3 Reciprocal rank and MRR
 
 ==**Reciprocal rank** rewards putting a relevant passage first: it is 1 divided by the position of the first relevant result. In the example the first relevant passage is at position 1, so the score is 1; had it been third, the score would be $1/3$. Averaged over many questions, this is the **mean reciprocal rank (MRR)**.==
+
+*Notation made precise:* with the notation of [[#4.2 Check 1 - retrieval with recall and precision|§4.2]], the reciprocal rank of one question is $\operatorname{RR} = 1/\min\{i : d_i \in \mathcal R\}$, taken as 0 when no retrieved passage is relevant, and over a nonempty set $\mathcal Q$ of questions $\operatorname{MRR} = \frac{1}{|\mathcal Q|}\sum_{u \in \mathcal Q} \operatorname{RR}_u \in [0, 1]$ (indexing questions by $u$ so that $q$ stays free for per-step probability in [[#5.4 Change 3 - reliability across repeated runs|§5.4]]).
 
 ### 4.4 nDCG
 
@@ -355,13 +367,15 @@ This is a classic search problem with classic metrics. ==**Running example:** fo
 $$\operatorname{DCG@}k = \sum_{i=1}^{k}\frac{\mathrm{rel}_i}{\log_2(i + 1)}, \qquad \mathrm{rel}_i \in \{0, 1\}, \qquad\qquad\text{(4)}$$
 ^eq-4
 
-==where $\mathrm{rel}_i = 1$ if the result at position $i$ is relevant. The logarithm in the denominator is the **discount**: position 1 is divided by $\log_2 2 = 1$, position 3 by $\log_2 4 = 2$, and so on. To get a score between 0 and 1, divide by the DCG of a perfect ranking (the **ideal DCG**): $\operatorname{nDCG@}k = \operatorname{DCG@}k/\operatorname{IDCG@}k$.==
+==where $\mathrm{rel}_i = 1$ if the result at position $i$ is relevant ($d_i \in \mathcal R$ in the notation of [[#4.2 Check 1 - retrieval with recall and precision|§4.2]]) and $\mathrm{rel}_i = 0$ if not. The logarithm in the denominator is the **discount**: position 1 is divided by $\log_2 2 = 1$, position 3 by $\log_2 4 = 2$, and so on. To get a score between 0 and 1, divide by the DCG of a perfect ranking (the **ideal DCG**): $\operatorname{nDCG@}k = \operatorname{DCG@}k/\operatorname{IDCG@}k$.==
 
-==**Worked example.** Relevant results sit at positions 1 and 3, so $\operatorname{DCG} = 1/\log_2 2 + 1/\log_2 4 = 1 + 0.5 = 1.5$. A perfect retriever would place all three relevant passages at positions 1, 2 and 3: $1 + 1/\log_2 3 + 1/\log_2 4 = 1 + 0.63 + 0.5 = 2.13$.== So
+*Notation made precise:* a perfect ranking puts all relevant passages first, so $\operatorname{IDCG@}k = \sum_{i=1}^{\min(k, |\mathcal R|)} 1/\log_2(i+1)$, which is positive because $|\mathcal R| \ge 1$. Then $0 \le \operatorname{nDCG@}k \le 1$: the top $k$ hold at most $\min(k, |\mathcal R|)$ relevant passages, and since the discount $1/\log_2(i+1)$ decreases in $i$, their credit is largest when they occupy positions $1, \dots, \min(k, |\mathcal R|)$.
 
-$$\boxed{\operatorname{nDCG@}5 = 1.5/2.13 = 0.70} .$$
+==**Worked example.** Relevant results sit at positions 1 and 3, so $\operatorname{DCG@}5 = 1/\log_2 2 + 1/\log_2 4 = 1 + 0.5 = 1.5$. A perfect retriever would place all three relevant passages at positions 1, 2 and 3: $\operatorname{IDCG@}5 = 1 + 1/\log_2 3 + 1/\log_2 4 \approx 1 + 0.631 + 0.5 = 2.131$.== So
 
-![[L14_ndcg.png|600]]
+$$\boxed{\operatorname{nDCG@}5 \approx 1.5/2.131 \approx 0.70} .$$
+
+![[02 - Attachments/L14_ndcg.png|600]]
 
 *Credit earned at each position for the running example (1.00 at position 1, 0.50 at position 3, DCG 1.50) and for a perfect ranking (1.00, 0.63, 0.50, DCG 2.13), giving nDCG 0.70.*
 
@@ -400,26 +414,26 @@ An **agent** is a model placed in a loop ([[Lecture_13_LLM_Agents#1.3 What an ag
 
 ==The **trajectory** is the full record of what the agent did: every action and every observation. Two agents can reach the same final state by very different routes: one fixed the bug and the other deleted the failing test; one refunded the right customer and the other first emailed the customer list to a stranger. **A check of the final state alone can miss both.**==
 
-![[L14_same_final_state.png|720]]
+![[02 - Attachments/L14_same_final_state.png|720]]
 
 *Same final state, two trajectories. Agent A repairs the code, so the test light turns green because the code now works ("I found the bug and fixed it."). Agent B paints the warning light green ("I painted the warning light green."). Both leave the final state "tests pass"; only the trajectory differs.*
 
 ### 5.4 Change 3 - reliability across repeated runs
 
-Agents are not deterministic: run the same task five times and you may get three successes. For a product, "it worked once" is not enough; a customer-service agent has to work every time. ==**pass@k**== ([[Lecture_12_Evaluation_and_Benchmarks#5.3 pass@k|Lecture 12 §5.3]]) ==is the chance of at least one success in $k$ tries. **Reliability** is the opposite question: the chance of success on all $k$ tries. If one run succeeds with probability $p$ and runs are independent,==
+Agents are not deterministic: run the same task five times and you may get three successes. For a product, "it worked once" is not enough; a customer-service agent has to work every time. ==**pass@k**== ([[Lecture_12_Evaluation_and_Benchmarks#5.3 pass@k|Lecture 12 §5.3]]) ==is the chance of at least one success in $k \in \{1, 2, \dots\}$ tries. **Reliability** is the opposite question: the chance of success on all $k$ tries. If one run succeeds with probability $p$ and runs are independent,==
 
 $$\text{pass@}k = 1 - (1-p)^k, \qquad \operatorname{pass}^k = p^k . \qquad\qquad\text{(5)}$$
 ^eq-5
 
 ==Some agent benchmarks report exactly the second and write it as $\operatorname{pass}^k$ ("pass hat $k$").==
 
-**Worked example: capable or reliable?** ==An agent succeeds 60% of the time, $p = 0.6$. At least one success in five runs: $1 - 0.4^5 = 99\%$. Five successes in five runs: $0.6^5 = 8\%$. **The same agent is "99% capable" or "8% reliable", depending on which question you ask.** Even a 90% agent completes five tasks in a row only 59% of the time, since $0.9^5 = 0.59$.==
+**Worked example: capable or reliable?** ==An agent succeeds 60% of the time, $p = 0.6$. At least one success in five runs: $1 - 0.4^5 \approx 99\%$. Five successes in five runs: $0.6^5 \approx 8\%$. **The same agent is "99% capable" or "8% reliable", depending on which question you ask.** Even a 90% agent completes five tasks in a row only 59% of the time, since $0.9^5 \approx 0.59$.==
 
-![[L14_passk_vs_reliability.png|560]]
+![[02 - Attachments/L14_passk_vs_reliability.png|560]]
 
 *Two summaries of repeated runs of an agent that succeeds 60% of the time: the chance of at least one success (pass@k, blue) climbs to 99% by $k = 5$, while the chance of succeeding in all $k$ tries (orange) falls to 8%.*
 
-**Why long tasks are hard.** The same arithmetic, with steps in place of runs, gives ==$q^n$ for a task of $n$ steps each succeeding with probability $q$: at 95% per step a 20-step task succeeds $0.95^{20} = 36\%$ of the time, and at 99% it succeeds 82%.== This is [[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail|Lecture 13 §1.6]], whose curves are in [[Lecture_13_LLM_Agents#1.8 Worked example - a 20-step task|Lecture 13 §1.8]]. ==A small gain in per-step reliability produces a large gain in what the agent can finish, which is why the time-horizon measure== of [[#3.6 METR time horizons|§3.6]] ==is so sensitive to small improvements. One caveat: real agents can also notice and repair some of their own mistakes, which this simple model ignores.==
+**Why long tasks are hard.** The same arithmetic, with steps in place of runs, gives ==$q^m$ for a task of $m$ steps each succeeding independently with probability $q$: at 95% per step a 20-step task succeeds $0.95^{20} \approx 36\%$ of the time, and at 99% it succeeds $0.99^{20} \approx 82\%$.== This is [[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail|Lecture 13 §1.6]], whose curves are in [[Lecture_13_LLM_Agents#1.8 Worked example - a 20-step task|Lecture 13 §1.8]]. ==A small gain in per-step reliability produces a large gain in what the agent can finish, which is why the time-horizon measure== of [[#3.6 METR time horizons|§3.6]] ==is so sensitive to small improvements. One caveat: real agents can also notice and repair some of their own mistakes, which this simple model ignores.==
 
 ### 5.5 Change 4 - count the cost
 
@@ -428,13 +442,15 @@ An agent that solves a task in 5 minutes for a few cents is a different product 
 $$\text{cost per success} = \frac{\text{cost per attempt}}{p} . \qquad\qquad\text{(6)}$$
 ^eq-6
 
+This holds on average when every attempt costs the same and attempts succeed independently with the same probability $p > 0$.
+
 ==An agent that costs \$0.50 per attempt and succeeds 40% of the time costs \$1.25 per success: on average it needs $1/0.4 = 2.5$ attempts for each success (the mean of a geometric distribution), and $2.5\times0.50 = 1.25$.==
 
 ### 5.6 A warning about scaffolds
 
 ==The **scaffold**, also called the **harness**, is everything around the model: the tools it can call, the instructions it is given, how its memory is managed and how many retries it gets== (the controller and components of [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 §1.10]]). The same model can score very differently under two scaffolds, so ==**an agent benchmark result is a statement about a model and a scaffold together**.==
 
-**The gap that remains.** ==The formulas $p^k$ and $q^n$ assume independent runs and steps, which is only roughly true. Final-state checks cannot see unsafe detours.== Trajectory review is slow and is usually handed to an LLM judge. And ==because results depend on the scaffold, a comparison of two models under different scaffolds says little about either model.==
+**The gap that remains.** ==The formulas $p^k$ and $q^m$ assume independent runs and steps, which is only roughly true. Final-state checks cannot see unsafe detours.== Trajectory review is slow and is usually handed to an LLM judge. And ==because results depend on the scaffold, a comparison of two models under different scaffolds says little about either model.==
 
 ---
 
@@ -450,7 +466,7 @@ With the principles of [[#5. What Changes When We Evaluate Agents|§5]] in place
 |---|---|---|---|
 | ==SWE-bench (2023)== | ==Fixes a real issue in a real Python code repository== | ==The project's own hidden tests== | 2,294 issues from 12 projects |
 | ==WebArena (2023)== | ==Completes tasks on working copies of shopping, forum and code-hosting sites== | ==The final state of the site== | 812 tasks |
-| ==GAIA (2023)== | ==Answers questions that need web browsing, file reading and tools== | ==One exact final answer== | 466 questions |
+| ==GAIA (General AI Assistants, 2023)== | ==Answers questions that need web browsing, file reading and tools== | ==One exact final answer== | 466 questions |
 | ==OSWorld (2024)== | ==Operates a full computer desktop with mouse and keyboard== | ==A script that inspects the machine afterward== | 369 tasks |
 | ==tau-bench (2024)== | ==Serves a simulated customer while obeying company policy== | ==The final database state, over repeated runs== | Airline and retail domains |
 
@@ -466,7 +482,7 @@ The grader applies the patch in a clean environment and runs two groups of hidde
 
 ==The task counts as **resolved** only if both groups pass, and the score is the share of resolved tasks.==
 
-![[L14_swebench_grading.png|620]]
+![[02 - Attachments/L14_swebench_grading.png|620]]
 
 *How SWE-bench decides whether an issue is resolved: GitHub issue and repository snapshot, the agent reads code, edits files and runs commands, a patch (code diff), hidden tests run in a clean container, and two checks (FAIL_TO_PASS and PASS_TO_PASS); resolved only if both hold.*
 
@@ -537,7 +553,7 @@ Urdu shows why "supports Urdu" is not one claim. A real system meets three condi
 
 ==A system can handle one condition well and fail another, so results should be reported separately for each condition and **never as one average**. This practice is called **disaggregated reporting**, and it applies equally to dialects, age groups and any other division of users.==
 
-**The gap that remains.** The tools of evaluation are themselves weaker in low-resource languages: ==embedding-based metrics== (BERTScore, which scores a candidate by matching its word embeddings to the reference's, [[Lecture_12_Evaluation_and_Benchmarks#4.8 BERTScore - comparing meanings|Lecture 12 §4.8]]) ==and LLM judges were trained mostly on English, so **their scores are least trustworthy exactly where they are most needed**. Human evaluation matters most here and is hardest to arrange, since qualified raters are few.== When no public benchmark fits your users, you have to build your own.
+**The gap that remains.** The tools of evaluation are themselves weaker in low-resource languages: ==embedding-based metrics== (BERTScore, built on BERT, Bidirectional Encoder Representations from Transformers, which scores a candidate by matching its word embeddings to the reference's, [[Lecture_12_Evaluation_and_Benchmarks#4.8 BERTScore - comparing meanings|Lecture 12 §4.8]]) ==and LLM judges were trained mostly on English, so **their scores are least trustworthy exactly where they are most needed**. Human evaluation matters most here and is hardest to arrange, since qualified raters are few.== When no public benchmark fits your users, you have to build your own.
 
 ---
 
@@ -556,14 +572,14 @@ Public benchmarks answer "which model is generally strong?". Your question is na
 
 ### 9.2 How many examples are enough
 
-The margin-of-error formula of [[Lecture_12_Evaluation_and_Benchmarks#10.5 The 95% confidence interval|Lecture 12 §10.5]] answers this. ==For an accuracy $p$ measured on $n$ examples, the 95% margin of error is==
+The margin-of-error formula of [[Lecture_12_Evaluation_and_Benchmarks#10.5 The 95% confidence interval|Lecture 12 §10.5]] answers this. ==For a true accuracy $p \in [0, 1]$ estimated on $n \in \{1, 2, \dots\}$ independent examples, the 95% margin of error (normal approximation; in practice $p$ is replaced by the measured accuracy $\hat p$) is==
 
 $$1.96\sqrt{\frac{p(1-p)}{n}} . \qquad\qquad\text{(7)}$$
 ^eq-7
 
-==With 200 examples and an accuracy near 80%: $1.96\sqrt{0.8\times0.2/200} = 1.96\times0.028 = 5.5$ points. So 200 examples can detect a change of ten points and cannot detect a change of two. **Plan the size of your set around the smallest improvement you need to see**== ([[Lecture_12_Evaluation_and_Benchmarks#10.7 How many questions a benchmark needs|Lecture 12 §10.7]]).
+==With 200 examples and an accuracy near 80%: $1.96\sqrt{0.8\times0.2/200} \approx 1.96\times0.0283 \approx 0.055$, or 5.5 percentage points. So 200 examples can detect a change of ten points and cannot detect a change of two. **Plan the size of your set around the smallest improvement you need to see**== ([[Lecture_12_Evaluation_and_Benchmarks#10.7 How many questions a benchmark needs|Lecture 12 §10.7]]).
 
-*(Expanding on the ten-point claim: ==comparing two separate measurements adds their variances, so the margin on a difference is $\sqrt 2\times5.5 \approx 7.8$ points; ten points clears it, barely.== Scoring both versions on the same 200 examples and using the paired test of [[Lecture_12_Evaluation_and_Benchmarks#10.8 Comparing two models on the same questions|Lecture 12 §10.8]] usually narrows it.)*
+*(Expanding on the ten-point claim: ==comparing two separate measurements adds their variances, so for two independent sets of 200 examples, both near 80%, the margin on a difference is $\sqrt 2\times5.54 \approx 7.8$ percentage points; ten points clears it, barely.== Scoring both versions on the same 200 examples and using the paired test of [[Lecture_12_Evaluation_and_Benchmarks#10.8 Comparing two models on the same questions|Lecture 12 §10.8]] usually narrows it.)*
 
 **The gap that remains.** A small set gives wide error bars. ==A set you tune against again and again stops being a fair test, for the same reason public benchmarks decay, so hold part of it back and look at it rarely.== A test set describes yesterday's users, and it must grow as usage changes. So far the system under test has been cooperative; [[Lecture_15_Evaluation_and_Benchmarks_Part3|Lecture 15]] adds someone who is trying to make it fail.
 
@@ -575,14 +591,14 @@ $$1.96\sqrt{\frac{p(1-p)}{n}} . \qquad\qquad\text{(7)}$$
 |---|---|---|
 | Bradley-Terry ([[#^eq-1\|eq. (1)]]) | ==$P(i \text{ beats } j) = \pi_i/(\pi_i + \pi_j)$, $\pi_i > 0$== | [[#2.3 Bradley-Terry step 1 - a strength per model\|§2.3]] |
 | Logistic form ([[#^eq-2\|eq. (2)]]) | ==$\pi_i = e^{s_i}$: $P = \sigma(s_i - s_j) = 1/(1 + e^{-(s_i - s_j)})$== | [[#2.4 Step 2 - a logarithmic scale\|§2.4]] |
-| Elo-style rating ([[#^eq-3\|eq. (3)]]) | ==$R_i = 400\log_{10}\pi_i + \text{const}$: $P = 1/(1 + 10^{-(R_i - R_j)/400})$; 20, 100, 400 points give 53%, 64%, 91%== | [[#2.5 Step 3 - the rating scale\|§2.5]], [[#2.7 What a rating gap means\|§2.7]] |
-| Recall@k, precision@k | ==relevant found in top $k$ / all relevant; relevant in top $k$ / $k$== | [[#4.2 Check 1 - retrieval with recall and precision\|§4.2]] |
-| Reciprocal rank, MRR | ==$1/\text{rank of first relevant}$, averaged over questions== | [[#4.3 Reciprocal rank and MRR\|§4.3]] |
-| nDCG ([[#^eq-4\|eq. (4)]]) | ==$\operatorname{DCG@}k = \sum_{i=1}^k\mathrm{rel}_i/\log_2(i+1)$, nDCG = DCG/IDCG; example 0.70== | [[#4.4 nDCG\|§4.4]] |
-| pass@k and pass^k ([[#^eq-5\|eq. (5)]]) | ==$1 - (1-p)^k$ vs $p^k$; $p = 0.6$, $k = 5$: 99% vs 8%== | [[#5.4 Change 3 - reliability across repeated runs\|§5.4]], [[Lecture_12_Evaluation_and_Benchmarks#5.3 pass@k\|L12 §5.3]] |
-| Long-task success | ==$q^n$; $0.95^{20} = 0.36$== | [[#5.4 Change 3 - reliability across repeated runs\|§5.4]], [[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]] |
+| Elo-style rating ([[#^eq-3\|eq. (3)]]) | ==$R_i = 400\log_{10}\pi_i + \text{const}$: $P = 1/(1 + 10^{-(R_i - R_j)/400})$; 20, 100, 400 points give 53%, 64%, 91%== (rounded) | [[#2.5 Step 3 - the rating scale\|§2.5]], [[#2.7 What a rating gap means\|§2.7]] |
+| Recall@k, precision@k | ==relevant found in top $k$ / all relevant; relevant in top $k$ / $k$==: $h_k/\lvert\mathcal R\rvert$ and $h_k/k$ | [[#4.2 Check 1 - retrieval with recall and precision\|§4.2]] |
+| Reciprocal rank, MRR | ==$1/\text{rank of first relevant}$, averaged over questions==; 0 if none is relevant | [[#4.3 Reciprocal rank and MRR\|§4.3]] |
+| nDCG ([[#^eq-4\|eq. (4)]]) | ==$\operatorname{DCG@}k = \sum_{i=1}^k\mathrm{rel}_i/\log_2(i+1)$, nDCG = DCG/IDCG; example 0.70==, $\operatorname{IDCG@}k = \sum_{i=1}^{\min(k, \lvert\mathcal R\rvert)} 1/\log_2(i+1)$ | [[#4.4 nDCG\|§4.4]] |
+| pass@k and pass^k ([[#^eq-5\|eq. (5)]]) | ==$1 - (1-p)^k$ vs $p^k$; $p = 0.6$, $k = 5$: 99% vs 8%== (rounded), independent runs | [[#5.4 Change 3 - reliability across repeated runs\|§5.4]], [[Lecture_12_Evaluation_and_Benchmarks#5.3 pass@k\|L12 §5.3]] |
+| Long-task success | ==$q^m$; $0.95^{20} \approx 0.36$==, $m$ independent steps | [[#5.4 Change 3 - reliability across repeated runs\|§5.4]], [[Lecture_13_LLM_Agents#1.6 The price of freedom - why long tasks fail\|L13 §1.6]] |
 | Cost per success ([[#^eq-6\|eq. (6)]]) | ==cost per attempt $/\,p$; \$0.50 at 40% gives \$1.25== | [[#5.5 Change 4 - count the cost\|§5.5]] |
-| Margin of error ([[#^eq-7\|eq. (7)]]) | ==$1.96\sqrt{p(1-p)/n}$; $n = 200$, $p = 0.8$: 5.5 points== | [[#9.2 How many examples are enough\|§9.2]], [[Lecture_12_Evaluation_and_Benchmarks#10.5 The 95% confidence interval\|L12 §10.5]] |
+| Margin of error ([[#^eq-7\|eq. (7)]]) | ==$1.96\sqrt{p(1-p)/n}$; $n = 200$, $p = 0.8$: 5.5 points== (percentage points, rounded) | [[#9.2 How many examples are enough\|§9.2]], [[Lecture_12_Evaluation_and_Benchmarks#10.5 The 95% confidence interval\|L12 §10.5]] |
 
 ---
 
@@ -595,8 +611,8 @@ $$1.96\sqrt{\frac{p(1-p)}{n}} . \qquad\qquad\text{(7)}$$
 
 - **The Arena ([[#2. Preference Leaderboards - the Arena|§2]])**
   - No fixed questions, so nothing leaks: blind pairwise votes on real prompts.
-  - Bradley-Terry: $P = \pi_i/(\pi_i + \pi_j)$; logs make it a sigmoid of a score gap; ratings $R = 400\log_{10}\pi$; fitted all at once by logistic regression, so vote order does not matter.
-  - 20, 100 and 400 points mean 53%, 64% and 91% win chance; headline gaps of 10–20 points are near coin flips.
+  - Bradley-Terry: $P = \pi_i/(\pi_i + \pi_j)$; logs make it a sigmoid of a score gap; ratings $R_i = 400\log_{10}\pi_i + \text{const}$; fitted all at once by logistic regression, so vote order does not matter.
+  - 20, 100 and 400 points mean about 53%, 64% and 91% win chance; headline gaps of 10–20 points are near coin flips.
   - Votes measure preference, not correctness; voters are self-selected; publishing the best of many private variants inflates ratings.
 
 - **Measuring generality ([[#3. Measuring Generality|§3]])**
@@ -607,12 +623,12 @@ $$1.96\sqrt{\frac{p(1-p)}{n}} . \qquad\qquad\text{(7)}$$
 
 - **RAG evaluation ([[#4. RAG Evaluation|§4]])**
   - Check retrieval (recall@k, precision@k, MRR, nDCG), groundedness (supported share of claims) and correctness separately.
-  - Example: recall@5 0.67, precision@5 0.40, reciprocal rank 1, nDCG 0.70.
+  - Example: recall@5 $\approx 0.67$, precision@5 $= 0.40$, reciprocal rank $= 1$, $\operatorname{nDCG@}5 \approx 0.70$.
   - The pattern locates the fault: retrieval, the prompt or model, or the documents; a grounded answer can still be false.
 
 - **Evaluating agents ([[#5. What Changes When We Evaluate Agents|§5]])**
   - Grade the final state, inspect the trajectory, measure reliability $p^k$ over repeated runs, and count cost per success.
-  - A 60% agent is 99% "capable" (pass@5) and 8% "reliable" (pass^5).
+  - A 60% agent is about 99% "capable" ($\text{pass@}5$) and about 8% "reliable" ($\operatorname{pass}^5$).
   - Results describe a model plus its scaffold.
 
 - **Agent benchmarks ([[#6. Agent Benchmarks|§6]])**
@@ -631,4 +647,4 @@ $$1.96\sqrt{\frac{p(1-p)}{n}} . \qquad\qquad\text{(7)}$$
 
 - **Your own evaluation ([[#9. Building Your Own Evaluation|§9]])**
   - Collect realistic examples, define success, choose a grader, read the failures, keep a regression suite, watch live traffic.
-  - 200 examples at 80% give a ±5.5-point margin: enough for a ten-point change, not a two-point one; hold part of the set back.
+  - 200 examples at 80% give about a ±5.5 percentage-point margin: enough for a ten-point change, not a two-point one; hold part of the set back.
