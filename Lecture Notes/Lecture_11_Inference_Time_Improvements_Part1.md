@@ -106,7 +106,7 @@ The deck now covers parts 1–3 of the topic: it runs through best-of-N and its 
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L11_concept_map.svg|850]]
+![[CS5326_L11_concept_map.svg|850]]
 
 *The lecture is a ladder in which each method closes the gap left by the one before it (the roadmap of [[#1.5 Roadmap|§1.5]]). The frame on the left is the frozen model with its four levers ([[#1. Why Inference Time|§1]]), the system around it ([[#4. The System Around the Model|§4]]) and the compute budget it spends ([[#5. Test-Time Compute|§5]]). The ladder runs from decoding ([[#2. Decoding|§2]]) to prompting ([[#3. In-Context Learning and Prompting|§3]]), sample and aggregate ([[#6. Sample and Aggregate|§6]]) and search over reasoning ([[#7. Search over Reasoning|§7]]); the gap labelled on each arrow is the one the lecture names.*
 
@@ -145,7 +145,7 @@ The gap is not small. The same frozen model can score very differently on the sa
 
 If the weights cannot change, only four things can, and every method in this topic pulls one or more of them:
 
-![[02 - Attachments/L11_four_levers.png|650]]
+![[L11_four_levers.png|650]]
 
 *The four levers around a frozen model. The input (lever 2) and the readout (lever 1) sit on either side of the model; the computation (lever 3) is the loop that feeds outputs back in; the system (lever 4) is everything around the model: tools, retrievers, tests and judges.*
 
@@ -169,7 +169,7 @@ There are only two ways to give a hard problem more computation without touching
 
 *(These are the "sequential" and "parallel" families of [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#1.4 Four families of test-time scaling|ATML L12 §1.4]].)*
 
-![[02 - Attachments/ATML_L12_tts_taxonomy.svg|640]]
+![[ATML_L12_tts_taxonomy.svg|640]]
 
 *Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#1.2 Four design questions|ATML L12 §1.2]]. (a) The four design questions of test-time scaling. (b) The four families: "more tokens" here is the sequential family, "more calls" is the parallel family, and adding a verifier to choose among calls is the hybrid family. Latent scaling (thinking in hidden states) is not covered in this lecture.*
 
@@ -192,7 +192,7 @@ Each method closes a gap left by the one before it. The whole topic spans both p
 | ==Efficiency== | make each token cheaper | ==the frozen-weights definition has fuzzy edges== |
 | Boundary cases and agents | test the definition, then run the levers in a loop | leads into the next unit on agents |
 
-![[02 - Attachments/CS5326_L11_method_map.svg|760]]
+![[CS5326_L11_method_map.svg|760]]
 
 *How the methods of this note relate. The four levers sit around the frozen model: the input ([[#3. In-Context Learning and Prompting|§3]]) and readout ([[#2. Decoding|§2]]) on either side, the system ([[#4. The System Around the Model|§4]]) that runs the loop above it, and the computation ([[#5. Test-Time Compute|§5]]) below it. Computation splits into more tokens inside the model (chain of thought) and more calls outside it (sampling). One chain is one unchecked sample, so the dashed arrow leads to the three ways of selecting among many samples ([[#6. Sample and Aggregate|§6]]): agreement, a scorer, or a judge. Independent samples waste compute on chains that failed early, which leads to search over partial solutions ([[#7. Search over Reasoning|§7]]).*
 
@@ -277,7 +277,7 @@ $$\frac{p_i(T)}{p_j(T)} = e^{(z_i - z_j)/T}.$$
 - ==**Top-$p$, $p_{\text{nuc}} = 0.9$:** cumulative sums are $0.50, 0.75, 0.87, 0.95$. The total first reaches 0.9 at the fourth token, so **four** tokens are kept.==
 - ==**Min-$p$, $r = 0.2$:** threshold $0.2 \times 0.50 = 0.10$. Tokens with probability at least 0.10 survive: the first three.==
 
-![[02 - Attachments/L11_temperature_truncation.png|650]]
+![[L11_temperature_truncation.png|650]]
 
 *Left: the same logits A–D at $T = 0.5, 1, 2$; lower temperature makes A taller and the rest shorter. Right: the six-token example, with the top-$k$ ($k=3$) and min-$p$ (0.2) cutoffs after $t_3$ and the top-$p$ ($p=0.9$) cutoff after $t_4$. Tokens right of a cutoff are removed before sampling.*
 
@@ -309,7 +309,7 @@ using the natural logarithm $\ln$ (any logarithm base $b_{\log} > 1$ divides eve
 
 ==Greedy decoding on the strong model alone would pick "Hawaii", a repetition. The weak model likes "Hawaii" even more, so it is penalized; only the strong model knows the year, so "1961" is rewarded. All three pass the plausibility check (threshold $0.1 \times 0.40 = 0.04$), and **the winner is 1961**.==
 
-![[02 - Attachments/L11_contrastive_decoding.png|650]]
+![[L11_contrastive_decoding.png|650]]
 
 *Left: the weak model shares the strong model's pull toward repeating "Hawaii" but knows almost nothing about "1961". Right: subtracting log-probabilities gives Hawaii $-0.41$, 1961 $+1.79$, the $+0.69$, rewarding the token only the strong model supports.*
 
@@ -354,7 +354,7 @@ The second extension addresses a different failure. Agents work by emitting **st
 
 **Worked example: a two-option schema.** The schema allows exactly `{"sentiment": "pos"}` or `{"sentiment": "neg"}`. ==At the first step only the opening `{"` is legal, so it is forced whatever the model would have preferred.== The same holds for `sentiment` and the punctuation after it. Then the parser reaches the one place where the schema offers a choice: two tokens are legal, and the model's own probabilities decide between `pos` and `neg`. The closing characters are forced again. ==**Out of the whole output, the model made one real decision.**==
 
-![[02 - Attachments/L11_constrained_decoding.png|650]]
+![[L11_constrained_decoding.png|650]]
 
 *Grey boxes are forced because only one token is legal; the model's probabilities matter only at the green pos/neg choice. The red dashed tokens ("The", "I think", "maybe", "positive!", …) are what an unconstrained model might emit; the mask sets their probability to zero.*
 
@@ -447,7 +447,7 @@ $$P(\text{Istanbul} \mid D) = 0.02 \times \frac{45}{46} + 0.9 \times \frac{1}{46
 
 One well-chosen example moved the model from undecided to confident.
 
-![[02 - Attachments/CS5326_L11_bayes_icl.svg|640]]
+![[CS5326_L11_bayes_icl.svg|640]]
 
 *The capital-or-largest-city example as bar charts. Left: the task posterior stays at 0.5/0.5 after Paris, which both tasks explain, and jumps to 0.978/0.022 after Canberra, which only the capital task explains. Right: averaging the two tasks' answers with those weights gives Ankara 0.881 and Istanbul 0.039.* The practical lesson: ==**examples consistent with several tasks teach nothing. Choose examples that tell tasks apart.**==
 
@@ -496,7 +496,7 @@ $$\hat y_q = \vec w_1^\top \vec x_q = \frac{\eta}{m}\sum_{i=1}^{m} y_i\,(\vec x_
 
 No parameter was updated; the "learning" happened in the arithmetic of one pass over the examples.
 
-![[02 - Attachments/CS5326_L11_icl_gd_attention.svg|720]]
+![[CS5326_L11_icl_gd_attention.svg|720]]
 
 *The $y = 2x$ example read as attention (the figure uses the slides' $n = 3$ for $m = 3$, and scalar $w_1, x_i, x_q$ since $d = 1$). The query $x_q = 4$ is compared with each key (example input) by a dot product, giving scores 4, 8, 12. These weight the values (labels 2, 4, 6), the weighted sum is 112, and scaling by $\eta/m = 1/14$ gives the answer 8. This is exactly one gradient-descent step from $w_0 = 0$ followed by a prediction.* *(Expanding on this: $\eta$ was chosen to make the answer exact. ==One gradient step from zero only lands on the true $w = 2$ when $\eta/m = 1/\sum_{i=1}^{m} x_i^2 = 1/(1^2 + 2^2 + 3^2) = 1/14$; with another $\eta$ the prediction would have the right direction but the wrong scale, and more layers, like more steps, would correct it.==)*
 
@@ -527,7 +527,7 @@ Each line is easy. The difficulty was in holding them all at once.
 
 ==Every token the model writes is appended to the context, and the next forward pass can read it through attention. Writing "4 groups" stores an intermediate result **outside the network**, where later passes can pick it up. The context becomes a **scratchpad**, and the amount of sequential computation grows with the number of tokens written instead of being fixed by the number of layers.==
 
-![[02 - Attachments/L11_cot_scratchpad.png|650]]
+![[L11_cot_scratchpad.png|650]]
 
 *Top: a direct answer must be computed in one bounded pass, with no place to store intermediate results. Middle: with chain of thought, each written step (12/3 = 4, 4 × 20 = 80, 100 − 80 = 20) is read back by later passes. Bottom: zooming into step 1, one forward pass per token; the pass that emits "4" reads "12", "/" and "3" back through attention, so depth grows with the number of tokens.*
 
@@ -550,7 +550,7 @@ $$P(\text{chain correct}) = q^{k}. \qquad\qquad\text{(9)}$$
 
 ==With $q = 0.95$ and $k = 10$ this is $0.95^{10} \approx 0.60$: **a model that is right 95% of the time per step fails four problems in ten at ten steps.**== This formula motivates every method that follows.
 
-![[02 - Attachments/CS5326_L11_chain_reliability.svg|560]]
+![[CS5326_L11_chain_reliability.svg|560]]
 
 *Chain reliability $q^k$ against the number of steps. Even at 95% per step the chance of a fully correct chain falls to 0.60 at 10 steps and about 0.21 at 30; at 90% per step it is below 0.35 by step 10. Long chains need per-step accuracy very close to 1, or a way to check and recover, which is what [[#6. Sample and Aggregate|§6]] provides.*
 
@@ -576,7 +576,7 @@ which defines a probability distribution $\pi_{\theta_{\text{model}}}(\cdot \mid
 
 *Notation made precise:* the slides (and the method-map diagram in [[#1.5 Roadmap|§1.5]]) write $\theta$ for both the hidden task in [[#3.2 View one - the model infers which task it is in|§3.2]] and the model parameters here; we write $\theta_{\text{model}}$ here so $\theta$ carries only one meaning. A decoding procedure selects a token from it, and that token becomes available when generating later tokens.
 
-![[02 - Attachments/L11_generation_loop.png|420]]
+![[L11_generation_loop.png|420]]
 
 *One application-level generation contains an internal loop: the model with fixed parameters reads the prompt and generated prefix, the decoder selects the next token, and unless a stop condition is reached the token is appended to the prefix and the loop repeats.*
 
@@ -598,13 +598,13 @@ Consequently, ==**the length of the displayed answer does not, by itself, reveal
 
 ==Here **decoder** means the token-selection procedure of== [[#2. Decoding|§2]], ==**not** the transformer's decoder blocks.== The **controller** turns a language model into a larger problem-solving system. It can be a short script, an application backend, provider-operated software, or a person coordinating the steps by hand. ==The field also calls it a **scaffold**, a **harness** or an **orchestrator**.==
 
-![[02 - Attachments/L11_controller_system.png|600]]
+![[L11_controller_system.png|600]]
 
 *The controller sits in the middle: it sends a prompt to the language model (fixed weights), gets generated text back through the decoder, sends candidates to the evaluator (votes, tests, scores) and requests to tools (code, search, calculator), and finally returns an answer.*
 
 ==The controller is ordinary software around the model, and **every method in this lecture is a different controller design**. The model only proposes text; the controller decides what happens next: another generation, an evaluation, a tool call, or returning the answer.==
 
-![[02 - Attachments/L11_controller_sequence.png|650]]
+![[L11_controller_sequence.png|650]]
 
 *A possible sequence. The user submits a question; the controller sends the prompt and settings to the model + decoder and gets back a candidate or a proposed tool call. Optionally it executes the tool and continues with the result. Optionally it asks the evaluator to assess the candidate, and loops "revise and reassess if needed, within budget" before returning the selected answer to the user.*
 
@@ -646,7 +646,7 @@ $$C_{\text{total}} \approx C_{\text{prompt}} + N L c_g + N c_v + C_{\text{tools}
 
 ==Here $N \in \mathbb{Z}_{\ge 1}$ is the number of attempts, $L > 0$ their average generated length (tokens per attempt), $c_g \ge 0$ the average cost per generated token (in FLOPs, seconds, or dollars per token), and $c_v \ge 0$ the evaluation cost per attempt (same cost unit per attempt). $C_{\text{prompt}} \ge 0$ and $C_{\text{tools}} \ge 0$ account for processing inputs and running tools in the same cost unit.== This is only an approximation: context length, caching, hardware, batching and model size affect actual cost.
 
-![[02 - Attachments/CS5326_L11_budget_split.svg|680]]
+![[CS5326_L11_budget_split.svg|680]]
 
 *Three ways to spend a 6,000-token budget. Width is the length of one attempt (depth); the number of stacked strips is the number of attempts (breadth). Generation cost $NL$ is the same in all three rows, but the rows differ in latency (attempts run in parallel, so latency follows the length of one attempt), in verification cost $Nc_v$, and in whether a selection step is needed.* *(==In the 6,000-token example, $NL = 6000$ in all three options, so generation cost is the same; they differ in $N c_v$, the cost of checking more attempts, and in latency==, [[#5.6 Computation and latency are different|§5.6]].)*
 
@@ -709,7 +709,7 @@ Every method in this section makes two decisions:
 
 For each, the question is the same: **when do more samples help, and when do they stop helping?**
 
-![[02 - Attachments/ATML_L12_parallel.svg|600]]
+![[ATML_L12_parallel.svg|600]]
 
 *Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#3.1 Sampling K trajectories|ATML L12 §3.1]]. One model, $K$ samples made diverse by seeds, decoding settings and temperature $\tau$, then three ways to merge them: majority vote (self-consistency, [[#6.2 Self-consistency|§6.2]]), a verifier $V_\phi$ with arg max (best-of-N, [[#6.11 Best-of-N - replace the vote with a scorer|§6.11]]), or feeding them back to the LLM (close to USC, [[#6.10 Universal self-consistency|§6.10]]).*
 
@@ -769,7 +769,7 @@ $$P(\text{majority of 5 correct}) = 0.3456 + 0.2592 + 0.07776 = 0.68256 \approx 
 
 ==Voting over five chains raises accuracy from 0.60 to about 0.68. Three chains gave 0.648 and five give 0.683: **each extra pair of chains helps, but by a little less.**==
 
-![[02 - Attachments/CS5326_L11_binomial_vote.svg|640]]
+![[CS5326_L11_binomial_vote.svg|640]]
 
 *The five-chain vote as a binomial distribution. Left, $p = 0.6$: the green bars ($k \ge 3$ correct) are the cases where the majority is right, summing to 0.346 + 0.259 + 0.078 = 0.683. Right, $p = 0.4$: the same bars are the mirror image and sum to only 0.317, so with two possible answers voting makes a below-half model worse ([[#6.7 With two answers, voting cuts both ways|§6.7]]).*
 
@@ -806,7 +806,7 @@ The table assumed only two possible answers; real questions have many ways to be
 
 The realistic case is kinder. ==Under i.i.d. multinomial draws with answer probabilities $(0.4, 0.2, 0.2, 0.2)$ (correct answer $p_0 = 0.4$, three wrong answers $p_1 = p_2 = p_3 = 0.2$), no single chain is likely to be right, yet plurality voting (ties broken uniformly at random) gives $\approx 0.51$ at $N = 5$, $\approx 0.69$ at $N = 15$ and $\approx 0.89$ at $N = 41$. If instead all the wrong chains agree on one answer at $0.6$, the same single-chain accuracy of $0.4$ is driven down.== In general, for i.i.d. multinomial chains with correct probability $p_0$ and wrong-answer probabilities $p_1, \dots, p_{M-1}$, the law of large numbers guarantees that plurality accuracy converges to $1$ as $N \to \infty$ whenever $p_0 > \max_{1 \le j \le M-1} p_j$.
 
-![[02 - Attachments/L11_voting_curves.png|650]]
+![[L11_voting_curves.png|650]]
 
 *Left: two possible answers; voting helps when a single chain is right more often than wrong ($p = 0.7, 0.6, 0.55$ rise toward 1) and hurts otherwise ($p = 0.4$ falls toward 0). Right: two cases with the same single-chain accuracy of 0.4. When the errors scatter over three wrong answers at 0.2 each (green), voting recovers the truth; when they agree on one wrong answer at 0.6 (red), voting amplifies the error.*
 
@@ -837,7 +837,7 @@ Whether best-of-N works depends on **two separate events**:
 1. ==**Coverage:** at least one of the $N$ candidates is correct.==
 2. ==**Selection:** the verifier returns a correct candidate.==
 
-![[02 - Attachments/ATML_L12_hybrid.svg|560]]
+![[ATML_L12_hybrid.svg|560]]
 
 *Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.1 Solution coverage vs selection accuracy|ATML L12 §4.1]]. (a) Coverage is a property of the $K$ samples (is a correct one among them?); selection is a property of the verifier $V_\phi$ (does it pick it?). (b) A process verifier scores growing prefixes of one trajectory, which [[#7.1 Process reward models and PRM beam search|§7.1]] takes up.*
 
@@ -877,7 +877,7 @@ $$P(\text{selected answer correct}) \;\to\; \frac{p\,a_{\text{TP}}}{p\,a_{\text{
 
 *Proof of [[#^eq-13|eq. (13)]]:* at least one candidate is accepted with probability $1 - (1 - p_{\text{acc}})^N \to 1$ as $N \to \infty$; conditional on acceptance, by symmetry of the i.i.d. candidates and Bayes' rule, any uniformly chosen accepted candidate is correct with exact probability $P(\text{correct} \mid \text{accepted}) = \frac{p\,a_{\text{TP}}}{p_{\text{acc}}}$. ==This is **Bayes' rule** (the posterior probability of "correct" given "accepted"), and the quantity is the verifier's **precision**: the share of its acceptances that are right. With $p = 0.2$, $a_{\text{TP}} = 0.9$, $b_{\text{FP}} = 0.1$ it equals $0.18/(0.18 + 0.08) = 9/13 \approx 0.69$.==
 
-![[02 - Attachments/CS5326_L11_verifier_pool.svg|700]]
+![[CS5326_L11_verifier_pool.svg|700]]
 
 *The candidate pool for Case 2, with area = probability (the figure writes $a, b$ for $a_{\text{TP}}, b_{\text{FP}}$). Correct candidates (left, 0.2) are accepted 90% of the time; wrong ones (right, 0.8) slip through 10% of the time. The accepted pool is $0.18 + 0.08 = 0.26$, of which only $0.18$ is correct: precision $\approx 0.69$. Because wrong candidates outnumber correct ones four to one, a small $b_{\text{FP}}$ still lets in almost half as much wrong mass as correct mass.*
 
@@ -898,7 +898,7 @@ Now the verifier gives each candidate a score, and we return the highest-scoring
 $$P(\text{returned answer correct}) = 0.96^N - 0.76^N . \qquad\qquad\text{(14)}$$
 ^eq-14
 
-![[02 - Attachments/L11_bon_venn.png|520]]
+![[L11_bon_venn.png|520]]
 
 *All outcomes of $N$ candidates. Green circle: at least one correct candidate. Red circle: at least one misleading candidate. Everything outside the red circle has probability $0.96^N$; the grey area outside both circles (all ordinary wrong) has $0.76^N$; subtracting leaves the green-only region, $0.96^N - 0.76^N$, where the correct answer is returned. The overlap is "lost in selection": a correct one exists, but a misleading one wins.*
 
@@ -918,7 +918,7 @@ In words, the two terms pull in opposite directions. ==**The second term vanishe
 
 ### 6.16 Best-of-N under three verifiers
 
-![[02 - Attachments/L11_bon_three_verifiers.png|680]]
+![[L11_bon_three_verifiers.png|680]]
 
 *Best-of-N under the three verifiers, with each candidate correct with probability 0.2 (x-axis on a log scale). Green: a perfect verifier, where delivered accuracy equals coverage ([[#^eq-12|eq. (12)]]). Blue: an accept-or-reject verifier with $a_{\text{TP}} = 0.9$, $b_{\text{FP}} = 0.1$, which plateaus at its precision $\approx 0.69$ ([[#^eq-13|eq. (13)]]). Red: a scorer that 5% of wrong answers can fool, which peaks at $N = 8$ and then falls ([[#^eq-14|eq. (14)]]). Computed from the formulas with assumed parameters, not measured data; the red curve shows a possible failure, not an inevitable property of every verifier.*
 
@@ -960,7 +960,7 @@ A PRM makes a simple and effective search possible, a **beam search over reasoni
 
 *Notation made precise:* the slides write $k$ for the branching factor (candidate next steps per node) in this section; here it is $k_{\text{br}}$ so that $k$ stays reserved for chain length ([[#3.11 The cost of a chain|§3.11]]).
 
-![[02 - Attachments/ATML_L12_beam_search.svg|640]]
+![[ATML_L12_beam_search.svg|640]]
 
 *Reused from [[ATML_Lecture_12 - Test-Time Scaling and Multimodal Reasoning#4.4 From verification to search|ATML L12 §4.4]]. One partial solution $S_t = (x, r_1, \dots, r_t)$ is extended by $J$ candidate next steps (here $k_{\text{br}}$); the verifier $V_\phi$ (here the PRM) scores each extension and the top $K$ (here $b$) form the next beam $B_{t+1}$.*
 
@@ -985,7 +985,7 @@ PRM beam search already treats reasoning as a branching structure. Made explicit
 - ==Each **edge** is one candidate next thought.==
 - ==A complete solution is a path from the root to a leaf.==
 
-![[02 - Attachments/L11_chains_vs_tree.png|680]]
+![[L11_chains_vs_tree.png|680]]
 
 *Left: four independent chains, as in sample-and-aggregate. Two fail early (red) and are still run to the end. Right: search evaluates each partial solution, prunes the ones judged hopeless (dashed red), and expands the rest, so compute goes only to the promising branches and one of them reaches the solution.*
 
@@ -1038,7 +1038,7 @@ Keep the best two, A and B; C and D are pruned at once.
 
 **Level 3.** $4 \times 6 = 24$. The solution is $(10 - 4) \times (13 - 9) = 24$.
 
-![[02 - Attachments/L11_game24_tree.png|720]]
+![[L11_game24_tree.png|720]]
 
 *Breadth-first Tree of Thoughts with beam width 2 on 4, 9, 10, 13. Green: kept. Amber: kept on an optimistic rating (B, "likely"). Red, dashed: rated impossible and pruned. The ratings are illustrative, chosen to show the mechanics.*
 
@@ -1078,7 +1078,7 @@ Stand in front of $K \in \mathbb{Z}_{\ge 2}$ slot machines (arms). A slot machin
 
 *(Expanding on where the numbers come from: ==a uniform prior on $(0, 1)$ is $\operatorname{Beta}(1, 1)$; after $n_i \in \mathbb{Z}_{\ge 1}$ plays with cumulative payout $R \in [0, n_i]$, the updated belief is $\operatorname{Beta}(1 + R, 1 + n_i - R)$, with mean $\frac{1+R}{2+n_i}$.== For binary $\operatorname{Bernoulli}(\mu_i)$ rewards with integer $R \in \{0, \dots, n_i\}$ this is the exact conjugate Bayesian posterior; for continuous rewards in $[0, 1]$ it is the standard fractional pseudo-count Beta update. A has $R = 0.7 \times 15 = 10.5$, giving $\operatorname{Beta}(11.5, 5.5)$ with mean $11.5/17 \approx 0.68$; C has $R = 0.4$, giving $\operatorname{Beta}(1.4, 1.6)$ with mean $1.4/3 \approx 0.47$. For any $\alpha, \beta > 0$, the standard deviation of $\operatorname{Beta}(\alpha, \beta)$ is $\sqrt{\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}}$, which gives $\approx 0.11$ for A and $\approx 0.25$ for C, scaling as $\Theta(1/\sqrt{n_i})$ as $n_i \to \infty$ for fixed empirical mean $R/n_i \in (0, 1)$.)*
 
-![[02 - Attachments/CS5326_L11_bandit_beliefs.svg|640]]
+![[CS5326_L11_bandit_beliefs.svg|640]]
 
 *Thompson-sampling beliefs for the three machines, computed as Beta posteriors. A (15 plays) is a narrow peak near 0.68; C (1 play) is almost flat, so a single draw from it lands above most of A's draws a fair share of the time (the region on the right where C's curve is above A's). B sits in between. Thompson sampling draws one number from each curve and plays the highest.*
 
@@ -1114,7 +1114,7 @@ The three slot machines are now the three children of one node. ==The parent has
 | 2 | 21 | 1.15 | 1.37 | **1.43** | C | 0 | C: average 0.13 over 3 tries |
 | 3 | 22 | 1.15 | **1.38** | 1.15 | B | 0.9 | B: average 0.58 over 5 tries |
 
-![[02 - Attachments/CS5326_L11_uct_trace.svg|760]]
+![[CS5326_L11_uct_trace.svg|760]]
 
 *Each UCT score split into its average (blue) and exploration bonus (orange), for the three iterations of the table and the fourth that follows. C's huge bonus at iteration 1 comes from a single try; each zero lowers both its average and its bonus, until at iteration 3 B's total is highest. B's 0.9 raises its average to 0.58, so at iteration 4 it leads with 1.37 against 1.16 for both A and C.*
 
@@ -1143,7 +1143,7 @@ $$Q_{\text{new}} = \frac{Q_{\text{old}}\, (N_{\text{new}} - 1) + v}{N_{\text{new
 
 which also holds on a node's very first visit ($N_{\text{new}} = 1$, giving $Q_{\text{new}} = v$). In the example, C goes from $N(\text{C}) = 1$, $Q(\text{C}) = 0.4$ to $N(\text{C}) = 2$, $Q(\text{C}) = 0.4 + (0 - 0.4)/2 = 0.20$, and the parent goes from 20 visits to 21. *(=="Backpropagate" here means passing a value up the tree; it has nothing to do with gradients.==)*
 
-![[02 - Attachments/L11_mcts_iteration.png|720]]
+![[L11_mcts_iteration.png|720]]
 
 *One iteration of Monte Carlo tree search. (1) The highlighted path is selected by following the highest UCT score. (2) A new thought is added below the selected node. (3) It is evaluated, here with value 0.8. (4) The value updates $Q$ and the visit counts of every node on the path up to the root.*
 
@@ -1185,7 +1185,7 @@ MCTS was designed for board games (it is the search inside AlphaGo). To use it f
 
 MCTS then runs its four phases ([[#7.9 The four phases of MCTS|§7.9]]) on this tree. The second action is the right one: red cannot be moved until yellow is off it.
 
-![[02 - Attachments/L11_rap_blocksworld.png|560]]
+![[L11_rap_blocksworld.png|560]]
 
 *RAP on Blocksworld. Top: from the current state (yellow on red, blue on the table; goal red on blue), the agent proposes two actions and the world model predicts each resulting state: picking up blue leaves red still under yellow, while unstacking yellow leaves red clear. Bottom: the full plan, unstack yellow from red, put down yellow, pick up red, stack red on blue.*
 
@@ -1200,7 +1200,7 @@ MCTS then runs its four phases ([[#7.9 The four phases of MCTS|§7.9]]) on this 
 
 ==**One requirement: the search must be able to return to an earlier state.** This is easy when an action only reads, or when the environment can be reset, as when code is run again. It is not possible when an action cannot be undone, such as sending an email.== *(MCTS keeps returning to old nodes, [[#7.8 Worked example - UCT over three iterations|§7.8]], so an irreversible action breaks it.)*
 
-![[02 - Attachments/L11_rap_vs_lats.png|560]]
+![[L11_rap_vs_lats.png|560]]
 
 *RAP vs LATS. RAP imagines the action: the world model predicts "if I poke it, it will wake up angry", and nothing actually happens. LATS executes it: it pokes the tiger and reads the observation, with real feedback, real consequences and no undo. LATS then reflects on the failure ("Note to self: never wake a sleeping tiger") so that the next attempt sees the note.*
 

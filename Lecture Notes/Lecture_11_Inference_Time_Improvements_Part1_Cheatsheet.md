@@ -28,7 +28,7 @@ tags:
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L11_concept_map.svg|850]]
+![[CS5326_L11_concept_map.svg|850]]
 
 *A ladder of inference-time methods around a frozen model—framed by the four levers, system components, and compute budget—stepping from decoding to prompting, sample-and-aggregate, and search over reasoning as each layer closes the gap left by the last.*
 

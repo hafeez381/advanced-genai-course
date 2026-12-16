@@ -79,7 +79,7 @@ Concepts: [[Activation Function]], [[ReLU]], [[GELU]], [[SwiGLU]], [[Gated Linea
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L08_concept_map.svg|850]]
+![[CS5326_L08_concept_map.svg|850]]
 
 *The map follows the lecture's progression of activation functions. [[#1. The Case for Non-Linearity|§1]] shows that some nonlinearity is mandatory and [[#2. What a Useful Activation Needs|§2]] sets what a useful one must provide; the lecture then moves from the bounded sigmoid and tanh ([[#3. Bounded Activations Sigmoid and Tanh|§3]]) to ReLU ([[#4. ReLU|§4]]), to the fixes for its negative side ([[#5. Fixing the Negative Side Leaky ReLU, PReLU, ELU, SELU, Softplus|§5]]), to smooth self-gated units ([[#6. Self-Regulating Activations GELU, SiLU, Swish|§6]]) and finally to separately gated FFNs ([[#7. Separately Regulated Activations GLU and Gated FFNs|§7]]), before [[#8. Choosing an Activation|§8]] says how to choose.*
 
@@ -169,7 +169,7 @@ XOR outputs 1 when its two binary inputs differ:
 | 1 | 0 | 1 |
 | 1 | 1 | 0 |
 
-![[02 - Attachments/L08_xor_input_space.png|380]]
+![[L08_xor_input_space.png|380]]
 
 *XOR in input space. The positive examples (01, 10, blue squares) sit on opposite corners of the square, the negatives (00, 11, orange circles) on the other two. The dashed line shows one attempt; any single line leaves at least one point on the wrong side.*
 
@@ -190,7 +190,7 @@ $$
 | (1, 0) | 1 | 0 | 1 |
 | (1, 1) | 2 | 1 | 0 |
 
-![[02 - Attachments/L08_xor_hidden_space.png|380]]
+![[L08_xor_hidden_space.png|380]]
 
 *The same four points after the hidden layer. 01 and 10 both map to $(h_1, h_2) = (1, 0)$; 00 maps to $(0,0)$ and 11 to $(2,1)$. Now one straight line separates the classes.*
 
@@ -282,7 +282,7 @@ With the two criteria from [[#2. What a Useful Activation Needs|§2]] in hand (n
 
 ### 3.1 Sigmoid and its derivative
 
-![[02 - Attachments/L08_sigmoid.png|380]]
+![[L08_sigmoid.png|380]]
 
 *The sigmoid: an S-shaped curve rising from 0 to 1, equal to 0.5 at $z = 0$, with flat tails on both sides.*
 
@@ -379,7 +379,7 @@ $$
 
 ### 3.5 Tanh: bounded but signed
 
-![[02 - Attachments/L08_tanh.png|380]]
+![[L08_tanh.png|380]]
 
 *Tanh: an S-shaped curve from $-1$ to $1$, equal to 0 at $z = 0$, with flat tails on both sides.*
 
@@ -410,7 +410,7 @@ Both bounded activations die in their tails. The fix that made deep networks pra
 
 ### 4.1 Definition and derivative
 
-![[02 - Attachments/L08_relu.png|380]]
+![[L08_relu.png|380]]
 
 *ReLU: zero for $z < 0$ and the identity line for $z > 0$, with a corner at $z = 0$.*
 
@@ -509,7 +509,7 @@ Every variant in this section keeps ReLU's identity-like positive branch and cha
 
 ### 5.1 Leaky ReLU
 
-![[02 - Attachments/L08_leaky_relu.png|380]]
+![[L08_leaky_relu.png|380]]
 
 *Leaky ReLU: the identity for $z \ge 0$ and a small positive slope $\alpha$ for $z < 0$, so the negative side is no longer flat.*
 
@@ -532,7 +532,7 @@ $$
 
 ### 5.2 PReLU and the $\alpha = 1$ problem
 
-![[02 - Attachments/L08_prelu.svg|380]]
+![[L08_prelu.svg|380]]
 
 *PReLU: the same shape as Leaky ReLU, but the negative-side slope $\alpha$ is learned.*
 
@@ -556,7 +556,7 @@ $$
 
 **Motivation:** keep ReLU's positive branch but replace the negative side with a curve that gradually flattens. ==As $z \to -\infty$, $e^z \to 0$, so the output approaches $-\alpha$: $\alpha$ sets the **negative saturation level**. Unlike PReLU, ELU does not become linear at $\alpha = 1$, because the negative branch still contains $e^z$. That is the sense in which "ELU fixes the $\alpha = 1$ linearity".==
 
-![[02 - Attachments/L08_elu.png|450]]
+![[L08_elu.png|450]]
 
 *ELU for $\alpha = 0.1, 0.2, 0.3, 1.0$. The positive branch is the identity for all of them; $\alpha$ only sets how far below zero the negative branch levels off ($-\alpha$).*
 
@@ -601,7 +601,7 @@ $$
 
 ==These constants target **mean 0 and variance 1** under the paper's assumptions.==
 
-![[02 - Attachments/L08_selu.png|400]]
+![[L08_selu.png|400]]
 
 *SELU: slope $\lambda \approx 1.05$ on the positive side, and a negative branch that saturates at $-\lambda\alpha \approx -1.758$.*
 
@@ -661,7 +661,7 @@ $$
 
 ==For strongly positive $z$, $\log(1 + e^z) \approx \log e^z = z$; for strongly negative $z$, it approaches $\log 1 = 0$. So softplus is a smooth version of ReLU, and its derivative is exactly the sigmoid.==
 
-![[02 - Attachments/L08_softplus.png|450]]
+![[L08_softplus.png|450]]
 
 *Softplus (purple) and its derivative (red). The derivative is the sigmoid: it rises smoothly from 0 to 1 instead of jumping, as ReLU's does.*
 
@@ -691,7 +691,7 @@ $$
 
 **Motivation:** soften ReLU's all-or-nothing decision while letting strong positive signals pass almost unchanged; probability provides a principled way to build the gradual weighting. Larger scores get weights closer to one, smaller scores weights closer to zero.
 
-![[02 - Attachments/L08_gelu.png|420]]
+![[L08_gelu.png|420]]
 
 *GELU on $[-3, 3]$: almost the identity for large positive $z$, near zero for large negative $z$, with a smooth shallow dip just below zero.*
 
@@ -762,7 +762,7 @@ $$
 
 It is applied like any scalar activation: compute $z = \sum_{i=1}^{d_{\text{in}}} w_i x_i + b$ and then $a = \operatorname{SiLU}(z) = z\sigma(z)$.
 
-![[02 - Attachments/L08_silu.png|420]]
+![[L08_silu.png|420]]
 
 *SiLU on $[-10, 10]$: zero far left, a small dip just below zero, then nearly the identity on the right.*
 
@@ -799,7 +799,7 @@ $\beta$ controls how abruptly the multiplier changes around zero:
 | Larger positive | Switches more rapidly from near 0 to near 1 | ==Sharper bend== |
 | $\beta \to \infty$ | ==$\to 0$ for $z < 0$, $\to 1$ for $z > 0$== | ==Approaches **ReLU** (at $z = 0$ the output is already 0)== |
 
-![[02 - Attachments/L08_swish.png|420]]
+![[L08_swish.png|420]]
 
 *Swish for $\beta = 0.1$ (nearly the line $z/2$), $\beta = 1$ (SiLU, with its dip) and $\beta = 10$ (nearly ReLU).*
 
@@ -969,7 +969,7 @@ $$
 
 Its strength is the combination of a smooth activation with interactions between two learned projections (==each coordinate product $u_j g_j$ is quadratic in $\vec x$==). Its limitations: added computation, small gradients for strongly negative gate scores, and potentially large products. GEGLU and SwiGLU did best in Shazeer's controlled Transformer experiments; that is evidence of usefulness, not a universal ranking. ==SwiGLU is the FFN in LLaMA (Meta's open language model family), PaLM (Google's Pathways Language Model), and most current open LLMs.==
 
-![[02 - Attachments/L08_gated_ffns.png|650]]
+![[L08_gated_ffns.png|650]]
 
 *Three gated FFNs with the same two-branch structure. The input row $\vec x^\top$ ($1 \times d_{\text{model}}$) feeds a content projection $\vec u^\top = \vec x^\top W_u$ and a gate projection $\vec g^\top = \vec x^\top W_g$ (both $d_{\text{model}} \times d_{\text{ff}}$); only the gate activation differs (ReLU, GELU, SiLU). The $d_{\text{ff}}$ hidden outputs are multiplied elementwise and projected back by $W_{\text{out}}$ ($d_{\text{ff}} \times d_{\text{model}}$).*
 
@@ -1070,7 +1070,7 @@ The deck closes with two reference tables (a large comparison table from a Mediu
 > [!warning] Possible source inconsistency
 > The closing summary slide gives sigmoid's range as $[0, 1]$ (the open interval $(0,1)$ is correct, [[#3.1 Sigmoid and its derivative|§3.1]]) and says tanh's zero-centering "can help mitigate the vanishing gradient problem to some extent", while [[#3.5 Tanh bounded but signed|§3.5]]'s slide says centering "does not remove vanishing-gradient risks". The two are compatible (helps a little, does not fix), but tanh still saturates. The ELU line's "slowing down the learning but producing a more robust model" is the summary author's claim; [[#5.3 ELU|§5.3]]'s slides say only validation can show whether ELU helps.
 
-![[02 - Attachments/L08_activation_summary.png|420]]
+![[L08_activation_summary.png|420]]
 
 *Shapes of the twelve activations above. The family resemblance is clear: almost all modern choices are near-identity for large positive inputs and differ only in how they treat the negative side and the region around zero.*
 

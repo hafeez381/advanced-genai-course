@@ -57,7 +57,7 @@ Merged into: [[Lectures_05-07_The_Transformer_Block]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L06_concept_map.svg|850]]
+![[CS5326_L06_concept_map.svg|850]]
 
 *The map reads as a chain of bottlenecks, first row left to right and second row right to left. The decoder block ([[#1. The Decoder Block, Formally|§1]]) is run one token at a time ([[#2. Autoregressive Generation|§2]]); counting its cost ([[#3. Time Complexity of Attention|§3]]) shows the naive loop is cubic, which the KV cache fixes ([[#4. KV Cache|§4]]); reading the cache then becomes the cost, which MQA and GQA shrink ([[#5. MQA and GQA|§5]]); the $n\times n$ matrix of training and prefill that remains is attacked by FlashAttention ([[#6. FlashAttention|§6]]).*
 
@@ -104,7 +104,7 @@ $$
 \frac{1}{\sqrt{d_k}}\begin{bmatrix} \vec q_1^\top \vec k_1 & -\infty & \cdots & -\infty \\ \vec q_2^\top \vec k_1 & \vec q_2^\top \vec k_2 & \cdots & -\infty \\ \vdots & \vdots & \ddots & \vdots \\ \vec q_T^\top \vec k_1 & \vec q_T^\top \vec k_2 & \cdots & \vec q_T^\top \vec k_T \end{bmatrix} \in (\mathbb{R} \cup \{-\infty\})^{T \times T}
 $$
 
-![[02 - Attachments/L06_masked_self_attention.png|420]]
+![[L06_masked_self_attention.png|420]]
 
 *Each token "looks" only at itself and earlier tokens; future tokens (red ✗) are masked before the softmax, then the gathered context updates the token's representation.*
 
@@ -299,7 +299,7 @@ $$
 
 The naive loop recomputes things that never change. The KV cache stores them.
 
-![[02 - Attachments/L06_kv_cache.png|700]]
+![[L06_kv_cache.png|700]]
 
 *Left: without a cache, queries, keys, and values for all 5 tokens are recomputed to produce $\vec o_5$. Middle: prefill computes and stores $K, V$ once; each decode step computes only $\vec q_5, \vec k_5, \vec v_5$, attends over cached plus new keys and values, and appends $\vec k_5^\top, \vec v_5^\top$ to the cache. Right: caching trades memory for speed; the cache grows linearly with context length and must still be read at every step.*
 
@@ -422,7 +422,7 @@ Related heads (syntax-oriented, semantic-oriented, lexical-oriented) can keep so
 
 Toy GQA: $h_{\text{kv}} = 2$ (so $h / h_{\text{kv}} = 2$ query heads per group); query heads 1 and 2 use group 1, and query heads 3 and 4 use group 2. Each group $g \in \{1, 2\}$ computes its own $\vec k_4^{(g)\top} = \vec x_4^\top W_K^{(g)}$ and $\vec v_4^{(g)\top} = \vec x_4^\top W_V^{(g)}$ using $W_K^{(g)}, W_V^{(g)} \in \mathbb{R}^{8\times 2}$, giving caches $K^{(1)}, K^{(2)}, V^{(1)}, V^{(2)} \in \mathbb{R}^{4\times 2}$. Heads 1 and 2 score against $K^{(1)}$ and mix $V^{(1)}$; heads 3 and 4 use $K^{(2)}$ and $V^{(2)}$. We still get four 2-dimensional head outputs $\vec o_4^{(a)} \in \mathbb{R}^2$, concatenated into $\mathbb{R}^8$ and projected by $W_O \in \mathbb{R}^{8 \times 8}$ as before.
 
-![[02 - Attachments/L06_mha_mqa_gqa.png|700]]
+![[L06_mha_mqa_gqa.png|700]]
 
 *MHA: each query head $\vec q^{(a)}$ has its own $\vec k^{(a)}, \vec v^{(a)}$. MQA: all 8 query heads share one $\vec k$ and $\vec v$. GQA ($h = 8$, $h_{\text{kv}} = 2$): heads 1–4 share $\vec k^{(1)}, \vec v^{(1)}$, and heads 5–8 share $\vec k^{(2)}, \vec v^{(2)}$. Per-head width $d = D/h$ is the same in all three.*
 
@@ -492,7 +492,7 @@ KV cache and MQA/GQA shrink what decoding stores and recomputes. The remaining c
 
 ==**Standard attention** computes $QK^\top$, writes the huge $n \times n$ score matrix $S$ to HBM, reads $S$ back to compute the softmax, writes the huge $n \times n$ weight matrix $A$ to HBM, and reads $A$ again to multiply by $V$.== Huge intermediates keep moving between warehouse and workers.
 
-![[02 - Attachments/L06_flashattention.png|700]]
+![[L06_flashattention.png|700]]
 
 *Left: standard attention writes and reads the $n\times n$ score and softmax matrices in HBM. Right: FlashAttention streams $Q$, $K$, and $V$ tiles into SRAM, computes partial scores, updates a running maximum and sum (online softmax), accumulates the output, and never materializes the $n\times n$ matrix. It produces the same exact result with far less HBM traffic, while still performing $O(n^2 d)$ arithmetic per head.*
 

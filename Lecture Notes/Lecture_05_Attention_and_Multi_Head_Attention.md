@@ -51,7 +51,7 @@ Merged into: [[Lectures_05-07_The_Transformer_Block]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L05_concept_map.svg|850]]
+![[CS5326_L05_concept_map.svg|850]]
 
 *The lecture makes two passes over the same machine. The left column is the picture-by-picture tour ([[#1. Revision Why Self-Attention Exists|§1]], [[#2. Building the Encoder Picture Query, Key, Value|§2]], [[#3. Multi-Head Attention The First Pass|§3]], [[#4. Residual Connections and Layer Normalization|§4]], [[#5. The Decoder|§5]]); the right column re-derives it from the intuition ([[#6. Attention Intuition|§6]]) through scaled dot-product attention ([[#7. Scaled Dot-Product Attention, Derived|§7]]), multiple heads ([[#8. From One Head to Many, Formally|§8]]) and the $d_k$, $d_v$ restatement ([[#9. Vectorizing Self-Attention ($d_k$, $d_v$ notation)|§9]], [[#10. Multi-Head Attention in $d_k$, $d_v$ Notation|§10]]), with residuals revisited ([[#11. Residual Connections, Revisited|§11]]). Arrows between the columns link each picture to its derivation.*
 
@@ -81,7 +81,7 @@ Merged into: [[Lectures_05-07_The_Transformer_Block]]
 3. ==Scale each word's vector by its weight.==
 4. ==Sum, giving the new identity of "the".==
 
-![[02 - Attachments/L05_slide5.png|600]]
+![[L05_slide5.png|600]]
 
 *Arcs from every word converge on the target "the" (with a self-loop). The slides repeat this for every word; the message is **"for all of the words, in parallel"**.*
 
@@ -123,13 +123,13 @@ For position 0 (with $n = 3$ tokens, omitting the $1/\sqrt{d_k}$ scale for illus
 
 ==One set of Q/K/V matrices is an **attention head**.== Text has multiple layers of relationships, so replicate the head: **multi-head attention**. ==The original paper used **8 heads**.==
 
-![[02 - Attachments/L05_slide22.png|600]]
+![[L05_slide22.png|600]]
 
 *==$d_{\text{model}} = 512$, $h = 8$ heads, $d_k = d_v = 512/8 = 64$ each. **A trade-off:** fewer heads (e.g. 2 heads of 256 dimensions each) give richer per-head representations but fewer patterns; more heads (e.g. 16 heads of 32 dimensions each) capture more patterns with less capacity per head. $8 \times 64$ was found **empirically**== (Vaswani et al.).*
 
 **Multiple parses.** Why several heads? One sentence can need several incompatible readings at once.
 
-![[02 - Attachments/L05_slide23.png|600]]
+![[L05_slide23.png|600]]
 
 *"Do we have to turn left from here or have we left the street behind?" Head 1 and head 2 focus on different occurrences of "left" (a direction vs a past-tense verb).*
 
@@ -142,17 +142,17 @@ Ambiguous sentences ("Ready to go crazy?"):
 
 ==A single softmax distribution must compromise between the readings; several heads can hold them simultaneously.==
 
-![[02 - Attachments/L05_slide24.png|600]]
+![[L05_slide24.png|600]]
 
 *==Each head has its **own learned $W_Q, W_K, W_V$**, which is why heads attend to different things.== Example: head A syntactic (subject-verb: "The cats … are"), head B positional/local ("New York"), head C semantic ("doctor … hospital"). ==These specializations **may emerge in training; they are not designed**.==*
 
 **Concatenate and project:** the input $X \in \mathbb{R}^{n \times 512}$ enters 8 parallel heads, producing matrices $Z_0, \dots, Z_7 \in \mathbb{R}^{n \times 64}$, which are concatenated horizontally into $\mathbb{R}^{n \times 512}$ and multiplied on the right by $W_O \in \mathbb{R}^{512 \times 512}$ to produce the output $Z \in \mathbb{R}^{n \times 512}$.
 
-![[02 - Attachments/L05_slide25.png|650]]
+![[L05_slide25.png|650]]
 
 *Illustrated Transformer: (1) input sentence, (2) embed, (3) split into 8 heads by multiplying $X$ with each head's weight matrices, (4) attention per head, (5) concatenate the head outputs $Z_0, \dots, Z_7$ and multiply by $W_O$. ==**Encoders other than #0 skip the embedding and start from the output of the encoder below.**==*
 
-![[02 - Attachments/L05_slide26.png|600]]
+![[L05_slide26.png|600]]
 
 *==Why $W_O$: (1) a **learned combination** instead of naive concatenation; (2) **dimension preservation**, since output width 512 equals input width 512, enabling residuals and stacking; (3) **cross-head interaction**, since the dense projection mixes information across heads.==*
 
@@ -166,7 +166,7 @@ Ambiguous sentences ("Ready to go crazy?"):
 
 ## 4. Residual Connections and Layer Normalization
 
-![[02 - Attachments/L05_slide28.png|650]]
+![[L05_slide28.png|650]]
 
 *The margin complaints are three separate problems. "We are big, fat numbers now… Normalize us!" means magnitudes drift. "Hey! Remind me what my position was!" means ==attention output is a weighted average that dilutes the token's own positional signal, and the skip connection adds the positionally encoded vector $\vec h_{\text{pos}}$ back.== "Also, deal with the vanishing gradients" means the identity path carries gradients.*
 
@@ -176,7 +176,7 @@ $$\boxed{\text{Output} = \operatorname{LayerNorm}\big(X + \operatorname{MultiHea
 
 where $\operatorname{LayerNorm}$ is applied independently to each row of $X + \operatorname{MultiHeadAttention}(X)$.
 
-![[02 - Attachments/L05_slide29.png|600]]
+![[L05_slide29.png|600]]
 
 *==The **residual ($+X$)** prevents vanishing gradients in deep (6+ layer) nets and lets each layer learn a **delta** (what to add), not a full transform. **LayerNorm** normalizes each token to zero mean and unit variance, stabilizes training, allows higher learning rates, and is applied **per token, not per batch** (so its statistics don't depend on the batch or on other sequences' lengths).== Without both, you can't stack 12, 24, or 96 layers.*
 
@@ -186,7 +186,7 @@ $$\operatorname{LayerNorm}(\vec x) = \vec\gamma\odot\frac{\vec x - \mu\vec 1}{\s
 
 ==$\mu, \sigma^2 \in \mathbb{R}$ are computed **across the $d_{\text{model}}$ features for each token** ($\vec 1 \in \mathbb{R}^{d_{\text{model}}}$ is the all-ones vector). $\vec\gamma, \vec\beta \in \mathbb{R}^{d_{\text{model}}}$ are a learned elementwise scale and shift (with $\odot$ the elementwise product) that let the layer undo the normalization if useful. $\epsilon > 0$ prevents division by zero.==
 
-![[02 - Attachments/L05_slide31.png|550]]
+![[L05_slide31.png|550]]
 
 *Summary, "Who am I?": the encoded input carries **word information** (embeddings: words to numbers), **positional information** ([[Lecture_02_Sinusoidal_Positional_Encoding#3.3 The encoding in the embedding pipeline|positional encodings]]: order), and **contextual information** (self-attention: relationships). **And we can train in parallel.***
 
@@ -206,7 +206,7 @@ The encoder now produces contextual representations of the input. Generating an 
 
 **Encoder-decoder attention** sits above the masked self-attention: for decoder position 0 attending to 3 encoder positions, $\operatorname{softmax}(\vec q_{D,0}^\top \vec k_{E,0},\, \vec q_{D,0}^\top \vec k_{E,1},\, \vec q_{D,0}^\top \vec k_{E,2})$ (scaled by $1/\sqrt{d_k}$) yields weights $\operatorname{Sim}(\vec q_{D,0}, \vec k_{E,j})$ and output vector $\vec o_{D,0} = \sum_{j=0}^{2} \operatorname{Sim}(\vec q_{D,0}, \vec k_{E,j})\vec v_{E,j} \in \mathbb{R}^{d_v}$ (the slide loosely labels this $EDA_{0j}$ with an unbound index $j$), followed by residual addition and normalization. ==**$Q$ comes from the decoder; $K$ and $V$ come from the encoder.** The encoder's $K$ and $V$ are computed once and reused at every step. There is no causal mask here: every target position may see the whole source.== At the very first step, decoder self-attention has a single term, $\operatorname{Sim}(\vec q_{D,0},\vec k_{D,0})\vec v_{D,0} = \vec v_{D,0}$ (since the lone weight is $1$).
 
-![[02 - Attachments/L05_slide44.png|700]]
+![[L05_slide44.png|700]]
 
 *Full picture (targets in Urdu: تم, کھاؤ, مت, `<\s>`). The encoder stays fixed; each decoder column runs masked self-attention, then encoder-decoder attention, then layer normalization, and finally a softmax over the target vocabulary to emit one word ("Ready for the first/second/third output word?").*
 
@@ -430,7 +430,7 @@ $$W_Q^{(a)}, W_K^{(a)} \in \mathbb{R}^{d_{\text{model}}\times d_k},\qquad W_V^{(
 
 Each head has its own learned transformations.
 
-![[02 - Attachments/L05_slide81.png|500]]
+![[L05_slide81.png|500]]
 
 *Lena Voita: "I saw cat on mat" enters multi-head attention, where **heads work independently**.*
 

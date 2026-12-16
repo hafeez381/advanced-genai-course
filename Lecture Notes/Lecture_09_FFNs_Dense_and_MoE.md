@@ -92,7 +92,7 @@ The deck's reading list: Jacobs et al. (1991), *Adaptive Mixtures of Local Exper
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L09_concept_map.svg|850]]
+![[CS5326_L09_concept_map.svg|850]]
 
 *The map follows one spine through the lecture. The position-wise FFN ([[#1. The Position-Wise Feed-Forward Network|§1]]) is the dense baseline whose coupling of parameters and compute raises the MoE question ([[#2. From Dense Models to the MoE Question|§2]]), illustrated by a worked example and experts in LLMs ([[#3. A Worked Example The Absolute Value with Two Experts|§3]], [[#4. Mixture of Experts in LLMs|§4]]). The routing recipe ([[#5. Routing|§5]]) is then counted in stored versus active parameters ([[#6. Total vs Active Parameters|§6]]) and varied by the MoE family ([[#10. Types of MoE|§10]]), while training it ([[#7. Training an MoE|§7]]) exposes expert collapse, which the balancing loss ([[#8. Expert Collapse and Load Balancing|§8]]) and the other balancing methods and capacity limit ([[#9. Other Load-Balancing Methods and Expert Capacity|§9]]) address.*
 
@@ -116,7 +116,7 @@ The deck's reading list: Jacobs et al. (1991), *Adaptive Mixtures of Local Exper
 
 Each Transformer block has two sublayers with different jobs. ==**Attention** lets a token look at other tokens and gather information from them== ([[Lecture_05_Attention_and_Multi_Head_Attention#6. Attention Intuition|Lecture 5 §6]]). ==The **feed-forward network (FFN)** then lets each token "take a moment to think" about what it gathered: it applies a learned nonlinear transformation to each token's updated representation.==
 
-![[02 - Attachments/L09_ffn_block.png|180]]
+![[L09_ffn_block.png|180]]
 
 *The FFN block: a linear layer expands the token vector, ReLU (rectified linear unit) acts on each hidden unit, and a second linear layer projects back to width $d_{\text{model}}$.*
 
@@ -282,7 +282,7 @@ An MoE layer has two parts:
 - ==**Experts:** each FFN layer now has a set of experts, of which a subset is chosen per token. Experts are typically FFNs themselves.==
 - ==**Router** (or **gate network**): decides which tokens go to which experts.==
 
-![[02 - Attachments/L09_router_mechanism.png|260]]
+![[L09_router_mechanism.png|260]]
 
 *The router is a small FFNN (feed-forward neural network, the same thing as an FFN) followed by a softmax. Its probabilities here are 0.45, 0.19, 0.05 and 0.31; FFNN 1 is activated and its output is multiplied by its probability $p_1 = 0.45$.*
 
@@ -292,7 +292,7 @@ An MoE layer has two parts:
 
 ==In a standard decoder-only Transformer the FFN sits after a LayerNorm in each decoder block== (pre-norm, [[Lecture_07_Residuals_and_Normalization#3.8 Pre-norm|Lecture 7 §3.8]]). It lets the model use the contextual information attention created and transform it further to capture more complex relationships. To do this ==it expands its input, e.g. 512 → 2048 (×4) → 512:==
 
-![[02 - Attachments/L09_dense_ffnn_expansion.png|520]]
+![[L09_dense_ffnn_expansion.png|520]]
 
 *Inside a pre-norm decoder block, the dense FFNN expands 512 values to 2048 (×4) and projects back to 512.*
 
@@ -302,7 +302,7 @@ An MoE layer has two parts:
 
 | Dense                         | Sparse                         |
 | ----------------------------- | ------------------------------ |
-| ![[02 - Attachments/L09_dense_model.png\|260]] | ![[02 - Attachments/L09_sparse_model.png\|260]] |
+| ![[L09_dense_model.png\|260]] | ![[L09_sparse_model.png\|260]] |
 
 *Left: in the dense model every hidden unit is used for every input. Right: the hidden layer is split into four experts and only Expert 4 is activated for this input; Experts 1–3 are not.*
 
@@ -312,7 +312,7 @@ The idea is that each expert learns different information during training, and a
 
 ==Experts learn much more fine-grained things than whole domains, which is why the name "expert" is sometimes called misleading. An expert is not a "Psychology" or "Biology" expert; at most it picks up word-level, syntactic patterns:==
 
-![[02 - Attachments/L09_experts_syntax.png|520]]
+![[L09_experts_syntax.png|520]]
 
 *Layer-1 experts in an encoder pick up word-level categories: punctuation, verbs, conjunctions and visual descriptions.*
 
@@ -320,13 +320,13 @@ More precisely, ==an expert specialises in handling **specific tokens in specifi
 
 **Encoder models (Switch Transformer).** ==The Switch Transformer paper (Fedus et al., 2022, an MoE that routes each token to one expert)== found <mark style="background: #FFF3A3A6;">encoder experts specialising in punctuation, conjunctions and articles, verbs, visual descriptions (colour, spatial position), and counting and numbers</mark>:
 
-![[02 - Attachments/L09_expert_specialization_switch.png|520]]
+![[L09_expert_specialization_switch.png|520]]
 
 *Switch Transformer encoder experts and the tokens routed to them: punctuation (layers 2 and 6), conjunctions and articles (layers 3 and 6), verbs (layer 1), visual descriptions (layer 0), and counting and numbers (layer 1).*
 
 **Decoder models (Mixtral 8x7B).** ==Decoder experts do not show this kind of specialisation, but they are not interchangeable either. In the Mixtral paper (Jiang et al., 2024; 8 experts per layer, 2 used per token)==, colouring each token by its first-choice expert shows<mark style="background: #FFF3A3A6;"> experts used consistently for certain kinds of tokens, tracking syntax</mark> (e.g. indentation, `self`, keywords in code) ==more than domain==:
 
-![[02 - Attachments/L09_mixtral_expert_colouring.png|360]]
+![[L09_mixtral_expert_colouring.png|360]]
 
 *Mixtral code with each token coloured by its first-choice expert: the same expert keeps handling syntax such as indentation, `self` and keywords.*
 
@@ -334,13 +334,13 @@ More precisely, ==an expert specialises in handling **specific tokens in specifi
 
 It is convenient to picture experts as slices of one dense hidden layer, but ==in practice each expert is usually a whole FFN. Since an LLM has many decoder blocks, a token passes through several experts, one set per layer, before the output is produced:==
 
-![[02 - Attachments/L09_expert_architecture.png|560]]
+![[L09_expert_architecture.png|560]]
 
 *Left: a sparse layer with four experts, each a small FFNN; for "What is 1 + 1?" only the "Numbers" expert is activated. Right: across 12 decoder blocks the token is routed to a different expert in each layer.*
 
 ==Different tokens choose different experts, so they take different **paths** through the network. The decoder block itself changes only in that the single FFN is replaced by several FFNs, one per expert:==
 
-![[02 - Attachments/L09_moe_routes.png|600]]
+![[L09_moe_routes.png|600]]
 
 *Left: across three passes, different tokens take different paths through the experts of each layer. Right: the dense decoder block and its sparse version, where the single FFNN is replaced by FFNN 1–4.*
 
@@ -389,13 +389,13 @@ which in the slides' row form is $\vec p(\vec x)^\top = \operatorname{softmax}(\
 
 ==The router together with the experts (of which only a few are selected) makes up the **MoE layer**, which takes the FFN's place inside the decoder block:==
 
-![[02 - Attachments/L09_moe_layer_in_decoder.png|560]]
+![[L09_moe_layer_in_decoder.png|560]]
 
 *The decoder block keeps its LayerNorm, masked self-attention and residual adds; only the FFN slot becomes an MoE layer. Inside it the router's bar chart picks FFNN 1, whose output is multiplied (⊗) by its gate value.*
 
 An MoE layer comes in two sizes. ==Both use a router, but a **sparse MoE** selects only a few experts, whereas a **dense MoE** selects them all, potentially with different weights== (different "distributions" over the experts). Given a set of tokens, a dense MoE distributes every token across all experts; a sparse MoE sends each token to only a few.
 
-![[02 - Attachments/L09_dense_vs_sparse_moe.png|480]]
+![[L09_dense_vs_sparse_moe.png|480]]
 
 *Dense MoE: all three FFNNs run and every output is weighted and summed. Sparse MoE: FFNN 2 is greyed out, so only FFNN 1 and FFNN 3 run for this token.*
 
@@ -512,7 +512,7 @@ $$
 
 ### 6.4 Dense FFN layer vs MoE FFN layer, side by side
 
-![[02 - Attachments/L09_dense_ffn_vs_moe_ffn_layer.jpg|720]]
+![[L09_dense_ffn_vs_moe_ffn_layer.jpg|720]]
 
 *Left: one shared FFN (up-projection $\vec z^\top = \vec x^\top W_1 + \vec b_1^\top$, activation $\varphi$, the $\phi$ of [[#1.2 The FFN equations and shapes|§1.2]], down-projection $\vec y^\top = \vec h^\top W_2 + \vec b_2^\top$ with $\vec h = \varphi(\vec z)$; the figure writes $h$ for both) processes every token, so all computation sits in one FFN and every token uses the same parameters. Right: the router computes $\vec p^\top = \operatorname{softmax}(\vec x^\top W_r + \vec b_r^\top)$ over four experts (the figure's router has a bias $\vec b_r \in \mathbb{R}^N$, which the rest of the note omits); only Experts 2 and 3 (top-$k$) run, and their outputs are combined as $\vec y = \sum_{i\in\operatorname{TopK}(\vec x)} w_i E_i(\vec x)$. Computation is spread across experts, each token uses a subset of expert parameters, and the layer has sparse activation with larger total capacity.*
 
@@ -781,7 +781,7 @@ down from 1.24.
 
 The gradient flows along this path; ==all of these operations are differentiable, and the discrete $f_i$ are held fixed during the backward pass:==
 
-![[02 - Attachments/L09_balance_gradient_flow.png|420]]
+![[L09_balance_gradient_flow.png|420]]
 
 *Balancing loss to average probabilities $\bar p_i$, to softmax probabilities $p_i(\vec x)$, to router logits $r_i$, to router parameters $W_r$, where $\vec r = W_r^\top \vec x$ (the figure writes $r = W_r x$), $p_i(\vec x) = e^{r_i}/\sum_{j=1}^{N} e^{r_j}$ and ==$\bar p_i = \frac{1}{T}\sum_{\vec x\in B} p_i(\vec x)$ over the $T$ tokens of batch $B$==.*
 
@@ -854,7 +854,7 @@ $$
 
 ==where $s_i$ is Expert $i$'s original routing score and $\epsilon_i$ is (trainable) random noise. The example is **KeepTopK** from the original sparsely-gated MoE (Shazeer et al., 2017):== *(expanding on the slide)* there the noise is standard normal with a learned, per-expert positive scale, $H(\vec x)_i = (\vec x^\top W_g)_i + \operatorname{StandardNormal}()\cdot\operatorname{Softplus}((\vec x^\top W_{\text{noise}})_i)$ for $i \in \{1, \dots, N\}$, where $H : \mathbb{R}^{d_{\text{model}}} \to \mathbb{R}^N$, $W_g, W_{\text{noise}} \in \mathbb{R}^{d_{\text{model}} \times N}$, and $\operatorname{Softplus}(z) = \ln(1 + e^z) > 0$, so "trainable" refers to the noise magnitude; ==KeepTopK then keeps the top $k$ noisy scores and sets the rest to $-\infty$ before the softmax, so unselected experts get weight 0.==
 
-![[02 - Attachments/L09_routing_noise.png|460]]
+![[L09_routing_noise.png|460]]
 
 *The noisy router output $H(\vec x)$ is the input $\vec x^\top$ times the router weights $W$ plus a small amount of Gaussian noise $\vec n$ (the figure writes $x$, $W$, $n$ without arrows).*
 
@@ -904,7 +904,7 @@ $$
 
 ==so each expert can process at most 32 tokens.==
 
-![[02 - Attachments/L09_capacity_overflow_chart.png|620]]
+![[L09_capacity_overflow_chart.png|620]]
 
 *100 tokens routed to 4 experts with a 32-token buffer each. Expert 1 receives 85 tokens: 32 are processed and 53 overflow. Experts 2–4 receive 8, 4 and 3, leaving $24 + 28 + 29 = 81$ unused slots.*
 
@@ -918,7 +918,7 @@ $$
 
 | Most tokens go to FFNN 1 | FFNN 1 full → reroute to FFNN 4 | FFNN 1 and 4 full → skip to next layer |
 |---|---|---|
-| ![[02 - Attachments/L09_capacity_reroute_1.png\|300]] | ![[02 - Attachments/L09_capacity_reroute_2.png\|300]] | ![[02 - Attachments/L09_capacity_reroute_3.png\|300]] |
+| ![[L09_capacity_reroute_1.png\|300]] | ![[L09_capacity_reroute_2.png\|300]] | ![[L09_capacity_reroute_3.png\|300]] |
 
 *Grootendorst's illustration with expert capacity 3: FFNN 1 receives the majority of tokens; once it reaches capacity, "of" is sent to FFNN 4 instead; once FFNN 1 and FFNN 4 are both full, the next token ("Summarize") skips the experts and goes to the next layer through the residual path.*
 

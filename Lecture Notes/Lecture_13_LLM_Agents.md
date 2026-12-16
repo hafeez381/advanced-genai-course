@@ -51,7 +51,7 @@ Concepts: [[LLM Agent]], [[Agent Loop]], [[ReAct]], [[Reflexion]], [[Context Win
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L13_concept_map.svg|850]]
+![[CS5326_L13_concept_map.svg|850]]
 
 *The lecture is one sequence that snakes along the map. Part 1 ([[#1. The Agent Loop|§1]]) defines an agent ([[#1.3 What an agent is|§1.3]]), tests whether a system is one ([[#1.5 Four questions and six verdicts|§1.5]]), prices its freedom in reliability ([[#1.6 The price of freedom - why long tasks fail|§1.6]]) and names its four components ([[#1.10 The four components|§1.10]]); the gap left there, how to write one step, opens Part 2 ([[#2. ReAct and Reflexion|§2]]), where ReAct ([[#2.2 ReAct - Thought, Action, Observation|§2.2]]) is run by a controller ([[#2.3 How ReAct is implemented|§2.3]]), costs quadratically in tokens ([[#2.7 What a long run costs|§2.7]]), has limits ([[#2.8 Strengths and limits of ReAct|§2.8]]), and its last limit is fixed by Reflexion ([[#2.9 Reflexion - learning from a failed attempt|§2.9]]).*
 
@@ -85,7 +85,7 @@ The pure-LLM methods of [[Lecture_11_Inference_Time_Improvements_Part1|Lecture 1
 
 The question that drives both lectures of the unit: **what must we build around a frozen model so it can finish a long task in the world without small errors compounding?** A ==**frozen model** is one whose weights are fixed: nothing in these two lectures retrains it==. Each part adds one thing the model lacks, and each addition is motivated by a failure of what came before.
 
-![[02 - Attachments/L13_agent_map.png|720]]
+![[L13_agent_map.png|720]]
 
 *The map of the two lectures. First lecture: 1A the loop (act, observe, decide again) closes the gap "answers only once"; 1B tools (function calling, MCP) closes "cannot act". Second lecture: 2A memory (RAG, MemGPT) closes "forgets"; 2B planning (decompose, reflect, simulate) closes "acts greedily"; 2C teams (manager, debate, negotiation) closes "one context". This deck covers 1A and the format of one step.*
 
@@ -136,7 +136,7 @@ The four questions turn into a verdict:
 | ==A fixed process with one agentic step inside== | ==Hybrid: name the agentic step== |
 | ==We cannot see what it did== | ==Insufficient evidence== |
 
-![[02 - Attachments/CS5326_L13_verdicts.svg|560]]
+![[CS5326_L13_verdicts.svg|560]]
 
 *The table as a decision path. Without a record of actions the verdict is "insufficient evidence"; otherwise the first "no" among Hands, Driver and Feedback names the non-agentic kind, and only a system that passes all three is agentic. A workflow with one model-driven step inside is a hybrid.*
 
@@ -226,7 +226,7 @@ $$\boxed{P \approx 0.358 \;\longrightarrow\; P_2 \approx 0.951}$$
 
 ==One retry per step lifts the task from 36 percent to 95 percent. **Detecting and repairing a failed step is worth far more than a slightly better model.**==
 
-![[02 - Attachments/L13_reliability_curves.png|640]]
+![[L13_reliability_curves.png|640]]
 
 *Task success against task length for per-step success 99 percent (grey), 95 percent (blue) and 90 percent (orange), and (dashed green) the 95 percent agent with one retry per step. At 20 steps the 95 percent agent succeeds 36 percent of the time; with one retry, 95 percent. Computed from [[#^eq-1|eqs. (1)]] and [[#^eq-4|(4)]]; the rates are illustrative.*
 
@@ -259,7 +259,7 @@ The same formulas for three values of $p$:
 
 ==The **controller** is the ordinary program around all four: it calls the model, runs the chosen action and returns the result.== ==A model with tools, retrieval and memory attached is called an **augmented LLM**== (Anthropic, 2024).
 
-![[02 - Attachments/L13_four_components.png|720]]
+![[L13_four_components.png|720]]
 
 *The agent loop and its four components. The goal from the user enters the LLM, which sits in the middle of three exchanges: steps and progress with planning, action and observation with tools, and store and recall with memory.*
 
@@ -336,7 +336,7 @@ In plain words, the controller does the same things on every trip around the loo
 
 Which is taller, K2 or Nanga Parbat, and by how much? The only tool is a search function. ==Within one run, each step appends to the context, and nothing is removed.==
 
-![[02 - Attachments/L13_react_k2.png|780]]
+![[L13_react_k2.png|780]]
 
 *One ReAct run in five frames. Frame 1: the model thinks ("I need both heights") and acts (search K2 height). Frame 2: the environment replies 8,611 m. Frame 3: the model acts again (search Nanga Parbat height). Frame 4: the environment replies 8,126 m. Frame 5: the model computes $8{,}611 - 8{,}126 = 485$ and answers "K2, by 485 m". Blue rows (Thought, Action) are written by the model, orange rows (Observation) by the environment; heavy outlines mark what is new in each frame, and the context only grows.*
 
@@ -401,7 +401,7 @@ An everyday version: a diary that gains one page a day is 20 pages long on day 2
 > [!note] Two numbers for the "final context"
 > One slide gives the final context as $1{,}000 + 20\times300 = 7{,}000$ and the next as $1{,}000 + 19\times300 = 6{,}700$. ==Both are right: 6,700 is what call 20 reads, and 7,000 is the transcript after call 20's own step is appended.==
 
-![[02 - Attachments/CS5326_L13_context_cost.svg|620]]
+![[CS5326_L13_context_cost.svg|620]]
 
 *[[#^eq-5|Eq. (5)]] for $c = 1{,}000$ and $t = 300$. The context sent at call $n$ (blue) grows linearly and is 6,700 tokens at call 20; the total read across all calls (orange) grows quadratically: 77,000 at $n = 20$ and 274,000 at $n = 40$.*
 
@@ -428,7 +428,7 @@ A ReAct agent that fails and tries again starts from the same prompt, so it will
 
 The paper calls this ==**verbal reinforcement learning**: classical reinforcement learning sends back a number (a reward) and changes weights, while Reflexion sends back a sentence and changes the next prompt.==
 
-![[02 - Attachments/L13_react_vs_reflexion.png|680]]
+![[L13_react_vs_reflexion.png|680]]
 
 *ReAct versus Reflexion on a second attempt. Left: ReAct keeps nothing from the last attempt, so the robot walks into the glass door again ("The exit is straight ahead. I am sure of it."); attempt 1 ended the same way. Right: Reflexion's episodic memory holds a note ("the door is glass. Use the handle."), so the stored lesson changes the next attempt while the model weights do not change.*
 

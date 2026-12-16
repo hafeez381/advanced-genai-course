@@ -31,7 +31,7 @@ tags:
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L15_concept_map.svg|850]]
+![[CS5326_L15_concept_map.svg|850]]
 
 *Under a threat model ([[#1. Threat Models and Terms|§1]]), the lecture runs in three columns—attacks ([[#2. Jailbreaking|§2]]–[[#4. Agent-Specific Risks|§4]]), measurement and evaluation awareness ([[#5. Measuring Attacks and Defences|§5]]–[[#6. Evaluation Awareness|§6]]), and defences ([[#7. Guardrails|§7]]–[[#8. Defence-in-Depth|§8]])—followed by watermarking ([[#9. Watermarking|§9]]) and open problems ([[#10. Open Problems and Five Ideas to Keep|§10]]).*
 

@@ -78,7 +78,7 @@ This produces impressive conversational and coding models. However, the pipeline
 - it samples from the LM policy *inside* the training loop, which is computationally expensive;
 - RL training is often unstable.
 
-![[02 - Attachments/RA2_DPO_fig1_rlhf_vs_dpo.png|700]]
+![[RA2_DPO_fig1_rlhf_vs_dpo.png|700]]
 *Figure 1 — Left: RLHF first fits a reward model to preference pairs by maximum likelihood, then runs an RL loop in which the LM policy samples completions and the reward model labels them. Right: DPO goes straight from the preference data to the final LM with a single maximum-likelihood (classification) objective. DPO fits an **implicit** reward model whose optimal policy can be extracted in closed form.*
 
 ### 1.3 The DPO Idea and Contribution
@@ -537,7 +537,7 @@ The KL-constrained objective balances exploiting reward against staying close to
   - the average reward under the **true** reward function;
   - the average **sequence-level KL** to the reference, $\text{KL}(\pi\|\pi_{\text{ref}})$, i.e. the sum of the per-timestep (per-token) KL divergences.
 
-![[02 - Attachments/RA2_DPO_fig2_frontier_tldr.png|700]]
+![[RA2_DPO_fig2_frontier_tldr.png|700]]
 *Figure 2 — Left: reward vs $\text{KL}(\pi_\theta\|\pi_{\text{ref}})$ on IMDb sentiment. DPO's points (yellow) reach reward ≈ 1.0 at KL of only ≈ 3–5 and sit above every other method at every KL, so DPO gives the highest expected reward at all KL values. Right: TL;DR summarization win rate against human-written reference summaries (GPT-4 judge) vs sampling temperature. DPO is about 0.62 at temperatures 0–0.25 and degrades gently; PPO peaks at about 0.57 at temperature 0 and collapses to about 0.07 at temperature 1.0. The dashed line marks 50%.*
 
 **Result.** DPO produces **by far the most efficient frontier**: the highest reward while keeping KL low. This is notable for two reasons:
@@ -576,7 +576,7 @@ DPO's $\beta$ was **not meaningfully tuned**, so these results may *underestimat
   - A 2-shot prompted Pythia-2.8B.
   - An RLHF model trained with PPO on HH from a well-known source. No prompt or temperature was found that beat the base Pythia-2.8B, so TL;DR evidence is used instead: there DPO beats PPO, and both methods optimize the same reward. Best of 128 is therefore treated as a rough proxy for PPO-level performance.
 
-![[02 - Attachments/RA2_DPO_fig3_dialogue.png|700]]
+![[RA2_DPO_fig3_dialogue.png|700]]
 *Figure 3 — Left: GPT-4-judged win rate against the chosen (preferred) responses in Anthropic-HH one-step dialogue, vs sampling temperature. DPO rises from about 0.37 at temperature 0.25 to about 0.6–0.63 at 0.75–1.0 and is the only method above 50% alongside Best of 128. Preferred-FT stays below 0.45 and 2-shot Pythia-2.8B stays below 0.25. Right: DPO's win rate over fine-tuning steps at temperatures 1.0 and 0.7. It climbs above 50% within about 300 steps and stays roughly flat at 0.55–0.64 afterwards, so improvement over the dataset labels is fast and stable.*
 
 **Result.** DPO performs as well as or better than the best-performing temperature of each method. It is the **only computationally efficient method that improves over the preferred completions** in HH, and it is similar to or better than the computationally demanding Best of 128. Figure 3 (right) shows DPO converges to its best performance relatively quickly.

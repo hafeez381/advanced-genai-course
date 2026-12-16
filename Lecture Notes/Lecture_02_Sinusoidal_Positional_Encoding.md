@@ -42,7 +42,7 @@ Concepts: [[Sinusoidal Positional Encoding]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L02_concept_map.svg|850]]
+![[CS5326_L02_concept_map.svg|850]]
 
 *The map is a question tree. The lecture swaps binary's square waves for sine waves ([[#1. From Square Waves to Sine Waves|§1]]), stacks them at many frequencies and poses three questions ([[#2. Building a Multi-Frequency Sinusoidal Encoding|§2]]). Each question has its own answer: how the scheme works ([[#3. The Sinusoidal Positional Encoding Formula|§3]]), how the frequencies are chosen ([[#4. Choosing the Frequencies|§4]], [[#5. Why Is the Base 10,000?|§5]]), and why both sine and cosine are needed ([[#8. Why Both Sine and Cosine?|§8]]). The tools for reading the encoding ([[#6. Visualizing the Encoding|§6]], [[#7. The Wave Vocabulary|§7]]) serve the first two answers, and the last answer motivates the [[Lecture_03_From_Sinusoidal_Limitations_to_RoPE#1. How Sinusoidal Encoding Enters the Model|next lecture]].*
 
@@ -63,7 +63,7 @@ Concepts: [[Sinusoidal Positional Encoding]]
 
 ==The smoothest periodic function is the **sine wave**== (cosine is the same wave at a different phase). It rises and falls continuously, so <mark style="background: #FFF3A3A6;font-weight: bold;">two positions that are near each other will always produce sine values that are near each other.</mark>
 
-![[02 - Attachments/Pasted image 20260908154529.png]]
+![[Pasted image 20260908154529.png]]
 *Square vs. sine at the same frequency: same period, same rate. The only difference is how they get from low to high: the square wave jumps, the sine moves smoothly. ==The sine also spans $[-1, 1]$, matching embedding scale.==*
 
 ---
@@ -84,7 +84,7 @@ $$e^{jx} = \cos x + j\sin x$$
 
 *Notation made precise:* the Euler slide writes $i$ for the imaginary unit and the initial formula writes $i$ for a single dimension; here $r$ indexes single dimensions and $j$ is the imaginary unit ($j^2 = -1$) so that $i$ stays reserved for dimension pairs from [[#3.1 The formula and the sin/cos pair|§3.1]] onward.
 
-![[02 - Attachments/L02_slide3.png|600]]
+![[L02_slide3.png|600]]
 
 *"The two shadows": $e^{jx}$ is where you are on the unit circle; $je^{jx}$ is your velocity, a quarter turn ahead with length 1, so elapsed time $x$ equals the angle. Growth perpendicular to your position is circular. ==Cosine and sine are the **horizontal and vertical shadows of one rotating point**, not two independent features.== [[#8. Why Both Sine and Cosine?|§8]] builds on this.*
 
@@ -112,7 +112,7 @@ $$(\vec p_{\text{pos}})_{2i+1} + j\,(\vec p_{\text{pos}})_{2i} = e^{j\theta_i(\t
 
 ### 3.3 The encoding in the embedding pipeline
 
-![[02 - Attachments/Pasted image 20260914152754.png]]
+![[Pasted image 20260914152754.png]]
 *StatQuest (a statistics YouTube channel): a one-hot token passes through an embeddings lookup to give $\vec x_{\text{pos}} \in \mathbb{R}^{d_{\text{model}}}$, and we add, per dimension, the value of a stack of alternating sine and cosine waves of decreasing frequency sampled at the token's position ($\vec x_{\text{pos}} + \vec p_{\text{pos}}$). As the position advances, the sample point slides right along every wave: fast waves change a lot, slow ones barely move. A token's positional encoding is a vertical slice through the stack.*
 
 ---
@@ -138,11 +138,11 @@ $$\omega_i = \frac{1}{10000^{2i/d_{\text{model}}}},\qquad i \in \{0, 1, \dots, d
 | $\sin(x/50)$ | ≈ 0.32 | Gentle curve |
 | $\sin(x/100)$ | ==≈ 0.16== | ==Under one cycle; neighbours look identical== |
 
-![[02 - Attachments/Pasted image 20260914153440.png|448]]
-![[02 - Attachments/Pasted image 20260914153507.png|446]]
-![[02 - Attachments/Pasted image 20260914153522.png|444]]
-![[02 - Attachments/Pasted image 20260914153534.png|440]]
-![[02 - Attachments/Pasted image 20260914153840.png|474]]
+![[Pasted image 20260914153440.png|448]]
+![[Pasted image 20260914153507.png|446]]
+![[Pasted image 20260914153522.png|444]]
+![[Pasted image 20260914153534.png|440]]
+![[Pasted image 20260914153840.png|474]]
 *The four waves individually and overlaid on [0, 100]: binary's stack of square waves, made smooth. Each wave tells the model something different about position, and the base 10000 controls the whole spectrum.*
 
 ---
@@ -159,7 +159,7 @@ $$\boxed{\text{pos} \approx 2\pi B}$$
 | ==10,000== | ==62,832 positions== |
 | ==100 million== | ==628 million positions== |
 
-![[02 - Attachments/Pasted image 20260914154005.png]]
+![[Pasted image 20260914154005.png]]
 *$\sin(\text{pos}/B^{2i/256})$ ($d_{\text{model}} = 256$, 128 pairs) for bases 100, 10,000, and $10^8$ (rows) at pair indices $i = 0, 64, 96, 127$ (labelled "dim" on the slide; even dimensions $0, 128, 192, 254$), over positions 0 to 1,000 (the slide plots 0 to 1,000, giving about $1.59$ cycles at $i=64$ and $\sin(1000/9306) \approx 0.11$ at $i=127$ for $B=10{,}000$).*
 
 | | pair $i = 0$ | pair $i = 64$ | pair $i = 96$ | pair $i = 127$ |
@@ -179,7 +179,7 @@ $$\boxed{\text{pos} \approx 2\pi B}$$
 
 ### 6.1 The positional encoding heatmap
 
-![[02 - Attachments/Pasted image 20260914154126.png]]
+![[Pasted image 20260914154126.png]]
 *Lilian Weng: rows = position (0-31), columns = dimension (0-127). Left: rapid checkerboard (fast waves, separate neighbours). Moving right: stripes widen (slow waves, long-range structure). Far right: near-uniform bars. Every **row** has a unique fingerprint; no single dimension identifies a position, but the combination of fast, medium and slow does.*
 
 ### 6.2 Wavelengths across dimension pairs
@@ -202,7 +202,7 @@ $$\boxed{\text{pos} \approx 2\pi B}$$
 > [!warning] Possible source inconsistency
 > A later slide repeats this table with $i = 127$ as "halfway" ($\tau = 100$), $\tau_{200} = 1{,}445$, $\tau_{253} = 7{,}880$, and $\tau_{255}$ = "the full 10,000" ($\lambda \approx 62{,}832$). ==The formula gives $\tau_{128} = 100$ exactly and $\tau_{255} = 10000^{510/512} \approx 9{,}647$== (giving $\lambda_{255} = 2\pi\tau_{255} \approx 60{,}611$; the exact table above corrects minor rounding drift in the earlier slide's $\lambda_{200}, \lambda_{253}, \lambda_{255}$). The conclusion ($\approx 6$ to $\approx 60{,}000$ positions per cycle) is the same either way.
 
-![[02 - Attachments/Pasted image 20260914155820.png|525]]
+![[Pasted image 20260914155820.png|525]]
 *$\sin(\text{pos}/\tau_i)$ for $i = 0, 1, 3$ (three bunched fast waves) and $i = 127$ (nearly linear).*
 
 ==**$\tau_i$ is positions per radian, not the wavelength.** One step forward adds $1/\tau_i$ radians, and a cycle is $2\pi$ radians, so $\lambda_i = 2\pi\tau_i$ positions. Check: $\tau_0 = 1$ gives $\lambda_0 \approx 6.3$.==
@@ -257,7 +257,7 @@ $$\sin^2\phi + \cos^2\phi = 1 \Rightarrow \boxed{\cos\phi = \pm\sqrt{1-\sin^2\ph
 
 ==The $\pm$ is fatal: **one sine value maps to two phases**. $30^\circ$ ($\pi/6\text{ rad}$) and $150^\circ$ ($5\pi/6\text{ rad}$) both give $\sin\phi = 0.5$ (with $\cos\phi = \pm\sqrt{3}/2 \approx \pm 0.87$), and they move in **opposite** directions when shifted. The recovery is also **nonlinear**, so $W_Q, W_K$ couldn't absorb it anyway.==
 
-![[02 - Attachments/Pasted image 20260914160147.png|510]]
+![[Pasted image 20260914160147.png|510]]
 *Two points with the same height $\sin\phi = 0.5$ on opposite sides of the circle: one projection loses the phase, two coordinates recover it.*
 
 ==**Corollary:** the encoding is $d_{\text{model}}/2$ **pairs** sharing one $\omega_i$ each, not $d_{\text{model}}$ independent frequencies. A pair is one feature (a point on a circle) stored so that it supports linear shifts.==

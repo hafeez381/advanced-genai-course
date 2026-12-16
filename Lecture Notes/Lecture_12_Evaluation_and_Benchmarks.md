@@ -101,7 +101,7 @@ Concepts: [[Perplexity]], [[BLEU]], [[BERTScore]], [[pass@k]], [[Cohen's Kappa]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L12_concept_map.svg|850]]
+![[CS5326_L12_concept_map.svg|850]]
 
 *The lecture is a funnel. [[#1. The Evaluation Question|§1]] and [[#2. What Are We Evaluating|§2]] fix what a score means. [[#3. Perplexity|§3]]–[[#8. Factuality and Calibration|§8]] are a chain of scoring tools, each needed because the one before cannot do the job: perplexity needs no reference, the similarity ladder needs one, correctness checks need a checkable answer, humans judge where there is no key, an LLM judge replaces humans at scale, and factuality and calibration catch answers that are fluent but wrong (the dashed arrow marks human ratings validating the automatic metrics). The scores then become benchmarks ([[#9. The Life Cycle of a Benchmark|§9]]) and the last section teaches how to read a benchmark number with suspicion ([[#10. How Scores Mislead|§10]]).*
 
@@ -132,7 +132,7 @@ Each failure needs a different kind of evidence, collected in three stages.
 
 ### 1.2 Three lectures
 
-![[02 - Attachments/L12_three_lectures.png|650]]
+![[L12_three_lectures.png|650]]
 
 *The three lectures and the question connecting them. Lecture 1 (this note, [[Lecture_12_Evaluation_and_Benchmarks|Lecture 12]]): one output, one score; from scores to benchmarks; how the numbers mislead. Lecture 2 ([[Lecture_14_Evaluation_and_Benchmarks_Part2|Lecture 14]]): rankings and generality, RAG pipelines and agents, building your own evaluation. Lecture 3 ([[Lecture_15_Evaluation_and_Benchmarks_Part3|Lecture 15]]): jailbreaks and injection, measuring attack and defence, guardrails, layers and watermarks.*
 
@@ -142,7 +142,7 @@ Each failure needs a different kind of evidence, collected in three stages.
 
 Part 1 begins with the vocabulary of evaluation, climbs from the simplest automatic scores to human and model judges, and ends by reading a benchmark number with suspicion, including computing its margin of error.
 
-![[02 - Attachments/CS5326_L12_eval_map.svg|780]]
+![[CS5326_L12_eval_map.svg|780]]
 
 *Map of this note. Column 1 chooses a way to score one output, by what the task offers: no task (perplexity), a reference (the similarity ladder), a checkable answer (exact match, tests, pass@k), only human judgment (raters, then an LLM judge), or facts and confidence. Column 2 turns many scores into one number, which also depends on the protocol and on whether a model or a system was tested. Column 3 is how to read that number. The dashed arrow is meta-evaluation: human ratings are the standard used to validate the automatic metrics and judges.*
 
@@ -175,7 +175,7 @@ When a paper says "our model scores 92% on HumanEval (a benchmark of Python prog
 | Benchmark | the fixed tasks plus the metric | ==164 Python programming problems with hidden tests== |
 | Protocol | how the test was run | one attempt or ten? a plain prompt, or one with worked examples? |
 
-![[02 - Attachments/CS5326_L12_four_hidden.svg|720]]
+![[CS5326_L12_four_hidden.svg|720]]
 
 *The four things hidden inside "92% on HumanEval". Change any one of them and the number changes; the bottom line shows the protocol alone moving a $p = 0.3$ model from 30% to 97%.*
 
@@ -194,7 +194,7 @@ Suppose a student scores 95% on a multiple-choice anatomy exam. Does that make t
 
 ==A bathroom scale that always reads 2 kg too high is **reliable and not valid**. A scale that jumps around the true value is **neither**.==
 
-![[02 - Attachments/CS5326_L12_validity_reliability.svg|620]]
+![[CS5326_L12_validity_reliability.svg|620]]
 
 *Validity and reliability as targets. The centre is what we care about and each dot is one run of the test. Left: tight and centred. Middle: tight but off-centre, like the scale that always reads 2 kg high (reliable, not valid). Right: scattered (neither). Repeating a test reveals reliability; no amount of repetition reveals validity.* *(Expanding on this: ==reliability is about random error and validity about systematic error; reliability is necessary for validity but not sufficient.==)*
 
@@ -281,7 +281,7 @@ Perplexity always belongs to **a model on a dataset**, so a report states four t
 - ==Perplexity: $1/0.005^{1/4} \approx 1/0.266 \approx 3.76$.== The model behaved as if choosing among about four equally likely tokens.
 - ==Check with natural logs: $\ln p_i \approx -0.693, -1.386, -2.303, -0.916$, average $\approx -1.325$ nats per token, and $e^{1.325} \approx 3.76$. Both routes agree.==
 
-![[02 - Attachments/CS5326_L12_perplexity.svg|560]]
+![[CS5326_L12_perplexity.svg|560]]
 
 *The four-token example. The geometric mean of the per-token probabilities ($\approx 0.266$, green) sits below the arithmetic mean ($0.3125$, orange), as guaranteed by the AM–GM inequality (with equality iff all $p_i$ are equal), because the one bad prediction ($0.1$) drags a product down more than a sum. Perplexity is the reciprocal of the green line, $\approx 3.76$.*
 
@@ -305,7 +305,7 @@ Perplexity tells us how a model handles text in general. It cannot tell us wheth
 
 The natural idea is to ask a human to write a good answer, the **reference**, and measure how close the model's answer, the **candidate**, comes to it. "How close" turns out to be a hard question, answered by four generations of metric:
 
-![[02 - Attachments/L12_similarity_ladder.png|650]]
+![[L12_similarity_ladder.png|650]]
 
 *The ladder: each rung repairs the weak spot of the one before. BLEU (bilingual evaluation understudy) and ROUGE (recall-oriented understudy for gisting evaluation) count shared words (weak spot: a correct paraphrase scores badly); BERTScore compares meanings with embeddings from BERT, a pretrained encoder (similar is not the same as good); COMET (Crosslingual Optimized Metric for Evaluation of Translation) learns human ratings (still needs a reference); an LLM (large language model) judge reads a rubric (has biases of its own). The first three compare with a reference.*
 
@@ -387,7 +387,7 @@ $$\operatorname{ROUGE-}g = \frac{\sum_{w} \min(\operatorname{count}_{\text{cand}
 
 ==**ROUGE-L** drops the requirement that matching words be adjacent. It finds the **longest common subsequence (LCS)**: the longest list of words appearing in both texts in the same order, with gaps allowed. For our pair it is "the cat on the mat", five words of six, so ROUGE-L (recall $\operatorname{LCS}/\ell_r$, which here equals precision $\operatorname{LCS}/\ell_c$ and their harmonic mean since $\ell_r = \ell_c = 6$) is $5/6$.==
 
-![[02 - Attachments/CS5326_L12_bleu_rouge.svg|740]]
+![[CS5326_L12_bleu_rouge.svg|740]]
 
 *BLEU and ROUGE on the same pair. Lines join the five matched words; "is" and "sat" (pink) are unmatched. BLEU divides the matches by the candidate's $n$-gram count (precision); ROUGE divides the same matches by the reference's count (recall). With equal lengths, unigram BLEU and ROUGE-1 coincide at 5/6, but BLEU-4 is 0 because no 4-gram matches.*
 
@@ -416,7 +416,7 @@ $$F_{\text{BERT}} = \frac{2P_{\text{BERT}}R_{\text{BERT}}}{P_{\text{BERT}} + R_{
 
 **Worked example (illustrative values).** Reference "the cat sleeps" ($\ell_r = 3$), candidate "a feline naps quietly" ($\ell_c = 4$). Not one word is shared, so BLEU would give zero.
 
-![[02 - Attachments/L12_bertscore_table.png|520]]
+![[L12_bertscore_table.png|520]]
 
 *Similarity between each reference word (rows) and candidate word (columns). Solid boxes: best match for each reference word (0.82, 0.91, 0.88), used for recall. Dashed box: the best match for the extra candidate word "quietly" (0.35), which lowers precision.*
 
@@ -454,7 +454,7 @@ $$\tau = \frac{\text{concordant pairs} - \text{discordant pairs}}{\binom{K_{\tex
 
 ==So $\tau = (5 - 1)/6 = 2/3 \approx 0.67$. An easier reading is two fractions: the share of pairs where they agree minus the share where they disagree, $5/6 - 1/6 \approx 0.67$.==
 
-![[02 - Attachments/CS5326_L12_kendall.svg|560]]
+![[CS5326_L12_kendall.svg|560]]
 
 *Kendall's tau as crossing lines. Each system is joined from its human rank to its metric rank. A pair of lines crosses exactly when the two rankings order that pair differently, so the number of crossings is the number of discordant pairs; here only B and C cross.*
 
@@ -504,7 +504,7 @@ the same formula as [[Lecture_10_Neural_Scaling_Laws#^eq-13|Lecture 10 eq. (13)]
 
 **Worked example.** ==A model solves a problem 30% of the time, $p = 0.3$. $\operatorname{pass@}1 = 0.30$; $\operatorname{pass@}5 = 1 - 0.7^5 = 1 - 0.16807 \approx 0.83$; $\operatorname{pass@}10 = 1 - 0.7^{10} \approx 1 - 0.028 \approx 0.97$. **The model did not improve between these three numbers; only the protocol changed.**==
 
-![[02 - Attachments/L12_passk_curves.png|560]]
+![[L12_passk_curves.png|560]]
 
 *pass@k against the number of attempts for single-attempt success rates $p = 0.5, 0.3, 0.1$. The curves rise quickly; the $p = 0.3$ model reaches $\approx 97\%$ at $k = 10$, and even $p = 0.1$ approaches $90\%$ by $k = 20$.*
 
@@ -588,7 +588,7 @@ Chance alone would already give 50%; after removing it, the raters are 60% of th
 
 ==Both examples have the same raw agreement (80%) but different kappas, because the label habits, and hence $p_e$, differ.==
 
-![[02 - Attachments/CS5326_L12_kappa.svg|620]]
+![[CS5326_L12_kappa.svg|620]]
 
 *Kappa on a 0–1 agreement line. Grey is the agreement expected by chance ($p_e$), green is what the raters achieved beyond chance ($p_o - p_e$), and pink is what is still missing to perfect agreement. Kappa is the green share of the span from $p_e$ to 1. Both examples reach $p_o = 0.80$, but the higher chance baseline in example 1 leaves a smaller green share (0.52 vs 0.60).*
 
@@ -718,7 +718,7 @@ $$\operatorname{ECE} = 0.20 \times 0.05 + 0.30 \times 0.15 + 0.50 \times 0.15 = 
 
 ==Every point lies below the diagonal of a reliability diagram, so this model is **overconfident**==: it claims more certainty than it has earned. ==Its average confidence is 81%== ($0.2 \times 0.55 + 0.3 \times 0.75 + 0.5 \times 0.95$) ==and its accuracy 68%== ($0.2 \times 0.5 + 0.3 \times 0.6 + 0.5 \times 0.8$). (Because every bin is overconfident here, $\operatorname{ECE} = 0.81 - 0.68 = 0.13$; in general, taking absolute values inside [[#^eq-12|eq. (12)]] prevents overconfident and underconfident bins from cancelling each other.)
 
-![[02 - Attachments/L12_reliability_diagram.png|480]]
+![[L12_reliability_diagram.png|480]]
 
 *A reliability diagram for the example: stated confidence on the x-axis, actual accuracy on the y-axis. A well-calibrated model would sit on the dashed diagonal. The three bins ($n = 20, 30, 50$) all sit below it, with orange gaps of 0.05, 0.15 and 0.15.*
 
@@ -754,7 +754,7 @@ With the scoring tools in hand, the lecture reads three classic benchmarks. They
 
 When each of these appeared, around 2021, it was **hard**: the best models scored far below human experts, and the gap gave researchers a target. Then three things happened: every paper reported them; labs tuned their models with these benchmarks in mind; and the test questions spread across the web and into training data. ==**Today frontier models score near the ceiling on all three, and the remaining differences between them are smaller than the noise.**==
 
-![[02 - Attachments/L12_benchmark_lifecycle.png|650]]
+![[L12_benchmark_lifecycle.png|650]]
 
 *The life cycle runs through five stages: introduced (hard, far from solved), adopted (reported in every paper), targeted (tuned on, then leaked), saturated (scores bunch at the ceiling), and replaced (a harder successor arrives), after which the cycle restarts with the successor.*
 
@@ -881,7 +881,7 @@ $$\hat p \pm 1.96 \times \widehat{\operatorname{SE}} \qquad\qquad\text{(14)}$$
 
 ==A 95% confidence interval is the range that would contain the true value in 95 of 100 repeated runs.== *(Conditions for the Wald approximation: i.i.d. questions and a sample large enough that both expected counts are not tiny—the standard rule of thumb is $m\hat p \ge 10$ and $m(1 - \hat p) \ge 10$. When $m$ is small or $\hat p$ is close to $0$ or $1$, as on a saturated benchmark, the Wald interval can undercover or extend outside $[0, 1]$, and a Wilson score or exact Clopper–Pearson interval should be used instead.)*
 
-![[02 - Attachments/L12_confidence_interval.png|560]]
+![[L12_confidence_interval.png|560]]
 
 *If the benchmark were repeated with fresh questions, the scores would form this bell curve around the true value: 68% within ±1 SE, 95% within ±1.96 SE, 2.5% in each tail. Below, three runs: the dot is the observed score and the bar is score ± 1.96 SE. Two bars cover the true value; the orange one misses it, which happens about 1 run in 20.*
 
@@ -907,7 +907,7 @@ $$1.96\sqrt{\frac{0.9 \times 0.1}{m}} = 0.01 \;\Rightarrow\; \frac{0.09}{m} = \B
 
 ==So a benchmark needs at least 3,458 (**about 3,500**) questions.==
 
-![[02 - Attachments/L12_margin_vs_size.png|560]]
+![[L12_margin_vs_size.png|560]]
 
 *The 95% margin of error for a score of 90% against benchmark size (log scale). HumanEval ($m = 164$ problems) gives ±4.6 points, the GSM8K test set ($m = 1{,}319$ problems) ±1.6, and the MMLU test set ($m = 14{,}042$ questions) ±0.5. The curve crosses 1 point at about 3,500 questions, between GSM8K and MMLU.*
 
@@ -955,7 +955,7 @@ $$z = \frac{12 - 1}{\sqrt{13}} \approx 3.05,$$
 
 **Worked example: a paired comparison.** ==On $m = 164$ problems, A solves 148 ($\approx 90.2\%$) and B solves 144 ($\approx 87.8\%$). They disagree on $m_d = 16$: A alone solves $b = 10$ and B alone $c = 6$. So $z = (10 - 6)/\sqrt{16} = 1.0$, well short of 1.96: the four-problem lead could easily be luck.==
 
-![[02 - Attachments/CS5326_L12_paired.svg|640]]
+![[CS5326_L12_paired.svg|640]]
 
 *The paired comparison as a 2 × 2 table of per-question outcomes (164 problems; the figure uses the slides' $m$ for $m_d = b + c$). The 138 problems both solve and the 10 both miss say nothing about which model is better. Only the 16 disagreements (orange) enter the test, and under "A = B" each is a fair coin flip, giving $z = 1.0$.*
 
@@ -980,7 +980,7 @@ $$\frac{\binom{13}{12} + \binom{13}{13}}{2^{13}} = \frac{13 + 1}{8192} = \frac{1
 
 **Example 2:** A alone solves $b = 10$, B alone $c = 6$ ($m_d = 16$ disagreements). Adding the chances of 10 through 16 wins, ==$\big(\binom{16}{10} + \dots + \binom{16}{16}\big)/2^{16} = 14{,}893/65{,}536 \approx 0.227$, doubled $p\text{-value} \approx 0.45$==. A split this uneven happens almost half the time by luck, so ==there is **no evidence of a difference**, agreeing with $z = 1.0$ above==.
 
-![[02 - Attachments/CS5326_L12_binomial_test.svg|680]]
+![[CS5326_L12_binomial_test.svg|680]]
 
 *The exact binomial test as tail areas of the fair-coin distribution $\binom{m_d}{k}/2^{m_d}$ (the figure uses the slides' $m$ for $m_d$ and $p$ for the $p$-value). Left, 16 disagreements with A winning 10: the coloured bars (10 or more wins, or 6 or fewer) hold $\approx 45\%$ of the probability, so the split is unremarkable. Right, 13 disagreements with A winning 12: only the far tails (12 or 13 wins, or 0 or 1) are as extreme, a total of $\approx 0.0034$, so luck is an unlikely explanation.*
 

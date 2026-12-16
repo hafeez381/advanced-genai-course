@@ -30,7 +30,7 @@ tags:
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L14_concept_map.svg|850]]
+![[CS5326_L14_concept_map.svg|850]]
 
 *The lecture scales evaluation from test-set hygiene ([[#1. Fresh and Private Test Sets|§1]]), preference leaderboards ([[#2. Preference Leaderboards - the Arena|§2]]) and generality tests ([[#3. Measuring Generality|§3]]), to RAG pipelines ([[#4. RAG Evaluation|§4]]) and agents ([[#5. What Changes When We Evaluate Agents|§5]]–[[#7. Agent-Specific Failure Modes|§7]]), ending with multilingual ([[#8. Multilingual and Low-Resource Evaluation|§8]]) and custom evaluations ([[#9. Building Your Own Evaluation|§9]]).*
 

@@ -59,7 +59,7 @@ Merged into: [[Lectures_05-07_The_Transformer_Block]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L07_concept_map.svg|850]]
+![[CS5326_L07_concept_map.svg|850]]
 
 *The lecture starts from the residual connection ([[#1. Residual Connections|§1]]), whose clean shortcut is what makes the placement of normalization matter. [[#2. Why and How to Normalize|§2]] splits normalization into two independent questions: where to put the norm ([[#3. Where to Put the Norm|§3]], the chain from post-norm to output norm, pre-norm and peri-norm) and how to compute it ([[#4. How to Compute the Norm, and Deeper Stacks|§4]]: RMSNorm, BatchNorm, and DeepNorm, which modifies post-norm for very deep stacks).*
 
@@ -80,7 +80,7 @@ Merged into: [[Lectures_05-07_The_Transformer_Block]]
 
 ### 1.1 Where they sit in the 2017 Transformer
 
-![[02 - Attachments/L07_transformer_2017.png|550]]
+![[L07_transformer_2017.png|550]]
 
 *The original encoder–decoder Transformer (Vaswani et al., 2017; annotated figure from Lena Voita's NLP (natural language processing) course). Every attention and feed-forward sublayer is followed by an "Add & Norm" box: "Add" is the residual connection, "Norm" is LayerNorm. These boxes are the subject of this lecture.*
 
@@ -102,7 +102,7 @@ $$
 
 **Notation used throughout this note.** Every token representation is a column vector in $\mathbb{R}^{d_{\text{model}}}$ (the slides abbreviate $d_{\text{model}}$ as $d$ in single-vector formulas, so $d = d_{\text{model}}$ here); when a sequence of $n$ tokens is stacked into a matrix $X \in \mathbb{R}^{n \times d_{\text{model}}}$, row $i$ is $\vec x_i^\top$ (matching [[Lecture_01_Position_and_Ordering#3.2 Self-attention and permutation equivariance|Lecture 1 §3.2]]). In [[#1.5 Gradients through a scalar residual block|§1.5]]–[[#1.6 A numerical example|§1.6]] we temporarily drop to the 1D scalar case $x, y \in \mathbb{R}$ before returning to $\vec x, \vec y \in \mathbb{R}^{d_{\text{model}}}$ in [[#1.7 Vectors the 1 becomes an identity matrix|§1.7]]–[[#4. How to Compute the Norm, and Deeper Stacks|§4]]. To prevent symbol collisions, the scalar training loss is written $\mathcal{L} \in \mathbb{R}$ while $L \in \mathbb{Z}_{>0}$ denotes layer depth (the slides write $L$ for both); DeepNorm's weight-initialization constant in [[#4.4 DeepNorm|§4.4]] is $\beta_{\text{init}}$ so $\vec\beta \in \mathbb{R}^{d_{\text{model}}}$ stays reserved for LayerNorm and BatchNorm's learned offset vector; and $\varepsilon > 0$ denotes the small numerical stability constant inside every normalization denominator.
 
-![[02 - Attachments/L07_residual_connection.png|380]]
+![[L07_residual_connection.png|380]]
 
 *A residual connection adds a block's input to its output; the red path is the shortcut (skip connection).*
 
@@ -266,7 +266,7 @@ $$
 
 With the computation defined, the placement question is about how normalization interacts with the residual shortcut from [[#1. Residual Connections|§1]].
 
-![[02 - Attachments/L07_norm_placements.png|600]]
+![[L07_norm_placements.png|600]]
 
 *The four placements covered below. Blue is the shortcut, yellow the learned branch $F$, pink the normalization $N$. Post-norm puts $N$ on the shortcut after the sum; the other three keep the shortcut clean and differ in whether $N$ sits before $F$, after it, or both.*
 

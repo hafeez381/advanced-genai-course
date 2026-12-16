@@ -54,7 +54,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_RA4_concept.svg|760]]
+![[CS5326_RA4_concept.svg|760]]
 
 *Policy reads memory retrieved from an external repository ([[#2.1 Agent with memory|§2.1]]). Three drivers ([[#3. Drivers (RQ1, Why)|§3]]) push memory Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)|§4]]); Experience adds exploration and abstraction, which feed each other ([[#5. Transformative Experience (RQ3, What)|§5]]).*
 
@@ -64,7 +64,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 *Each stage exists because the one before it fails somewhere. Retell this chain and the rest of the survey hangs off it.*
 
-![[02 - Attachments/CS5326_RA4_failure_chain.svg|820]]
+![[CS5326_RA4_failure_chain.svg|820]]
 
 *Top row: the driver behind each stage and its two sub-dimensions ([[#3. Drivers (RQ1, Why)|§3]]). Middle row: the stages with their modes ([[#4. Evolutionary Path (RQ2, How)|§4]]). Pink row: how each stage fails, which is what the next stage fixes. Bottom: inside Experience, exploration (mechanisms and dimensions, two separate lists) and abstraction (mechanisms and granularity) feed each other ([[#5. Transformative Experience (RQ3, What)|§5]]).*
 
@@ -114,7 +114,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 | RQ2 | **How** does it evolve?          | Storage → Reflection → Experience ([[#4. Evolutionary Path (RQ2, How)\|§4]])                          |
 | RQ3 | **What** does Experience change? | Active exploration + cross-trajectory abstraction ([[#5. Transformative Experience (RQ3, What)\|§5]]) |
 
-![[02 - Attachments/RA4_fig1_overview.png|780]]
+![[RA4_fig1_overview.png|780]]
 
 *Survey Fig. 1: Reason/Act loop produces a trajectory (state summaries, CoT, actions, feedback); Store → Reflect → Abstract; Storage modes (linear, vector, structured), Reflection modes (introspection, environment, coordination), Experience modes (explicit, implicit, hybrid) each updated by an evolver that learns from $N$ trajectories.*
 
@@ -169,7 +169,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 > [!note] Unclear in source
 > [[#^eq-5|Eq. (5)]] leaves $\tau_j$ unbound; read as a reference trajectory (cluster centre). "Topologically similar" is not defined.
 
-![[02 - Attachments/CS5326_RA4_operators.svg|760]]
+![[CS5326_RA4_operators.svg|760]]
 
 *Storage copies each $\tau_i$ ([[#^eq-3|eq. (3)]]); Reflection maps each $\tau_i$ to $m'_i$ ([[#^eq-4|eq. (4)]]); Experience maps a batch to a much smaller $\mathcal K$ ([[#^eq-6|eq. (6)]]).*
 
@@ -183,7 +183,7 @@ $$\boxed{\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \
 | **Dynamic environments**  | **More enduring impetus**              | **Temporal validity**: knowledge is conditional; **stale memory fails silently** and still looks semantically relevant, so similarity retrieval keeps returning it; memory needs active management: timestamps, decay of old entries, more flexible retrieval. **Causal structure**: actions have delayed, cascading effects, so memory must link causes to effects across time steps and support causally consistent world models. |
 | **Continual learning**    | **Ultimate requirement**               | Open world → out-of-distribution patterns; without turning memory into reusable knowledge the agent stays in trial and error. **Storage constraints**: memory grows linearly; early fix was vectorization for capacity, but **unrestricted growth hurts** (errors propagate and contaminate learning) → deliberate policies for adding and deleting memories. **Need for experience**: most memory is **episodic** (records of specific episodes) and tied to one task (e.g. Reflexion), so it must be abstracted into experience that guides future tasks.                                                                             |
 
-![[02 - Attachments/RA4_fig2_dynamic_env.png|680]]
+![[RA4_fig2_dynamic_env.png|680]]
 
 *Survey Fig. 2. Left: the same query later retrieves stale but semantically matching memories, and the solution fails. Right: an action at $T_0$ causes feedback only at $T_k$, which causes feedback at $T_{k+1}$.*
 
@@ -282,7 +282,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 | **Intermediate** | Execution skeletons (code, plan templates); NL redundancy removed completely | middle | middle |
 | **Deep** | Weights: experience becomes decision-making intuition | highest | lowest |
 
-![[02 - Attachments/RA4_fig3_abstraction.png|640]]
+![[RA4_fig3_abstraction.png|640]]
 
 *Survey Fig. 3: trajectory groups feed four mechanisms; three (blue) give shallow/intermediate experience, gradient internalization (pink) gives deep experience in the weights.*
 
@@ -332,7 +332,7 @@ Two independent classifications: **mechanisms** say *how* exploration is driven,
 
 ## 9. Appendix B - Representative Works
 
-![[02 - Attachments/RA4_fig4_taxonomy.png|820]]
+![[RA4_fig4_taxonomy.png|820]]
 
 *Survey Fig. 4: stage → mode → 18 sub-categories → example systems, along the evolution path (green Storage, blue Reflection, pink Experience).*
 

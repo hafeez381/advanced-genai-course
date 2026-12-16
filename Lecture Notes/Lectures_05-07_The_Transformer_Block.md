@@ -104,7 +104,7 @@ Concepts: [[Self-Attention]], [[Multi-Head Attention]], [[Scaled Dot-Product Att
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L05-07_concept_map.svg|850]]
+![[CS5326_L05-07_concept_map.svg|850]]
 
 *The block is built in four stages, top to bottom. Attention ([[#1. Why Self-Attention|§1]]–[[#4. Multi-Head Attention|§4]]) is wrapped in a residual connection and a norm ([[#5. Residual Connections|§5]]–[[#7. The Encoder Block|§7]]); the wrapper's placement and computation are then improved for deep stacks ([[#8. Where to Put the Norm|§8]]–[[#9. How to Compute the Norm, and Deeper Stacks|§9]]); the decoder turns the block into a generator ([[#10. The Decoder|§10]]–[[#11. Autoregressive Generation|§11]]); and the cost of generating is cut three ways ([[#12. The Cost of Attention|§12]]–[[#15. FlashAttention|§15]]).*
 
@@ -140,7 +140,7 @@ On "the pizza came out of the room and smelled good", re-encoding "the" takes fo
 3. ==Scale each word's vector by its weight.==
 4. ==Sum, giving the new identity of "the".==
 
-![[02 - Attachments/L05_slide5.png|600]]
+![[L05_slide5.png|600]]
 
 *Arcs from every word converge on the target "the", including a self-loop. The slides repeat this for every word: **"for all of the words, in parallel"**.*
 
@@ -292,7 +292,7 @@ $$\boxed{O = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt d} + M\right)V}$
 
 One sentence can also need several incompatible readings at once:
 
-![[02 - Attachments/L05_slide23.png|600]]
+![[L05_slide23.png|600]]
 
 *"Do we have to turn left from here or have we left the street behind?" Head 1 and head 2 focus on different occurrences of "left" (a direction vs a past-tense verb).*
 
@@ -323,11 +323,11 @@ $$Q^{(a)} = XW_Q^{(a)},\quad K^{(a)} = XW_K^{(a)},\quad V^{(a)} = XW_V^{(a)} \in
 
 ==**Each head has its own softmax.** The mask $M$ is shared across heads.== ==Every head sees the **full $d_{\text{model}}$-dimensional input** and learns its own projection to $d$ dimensions; it is **not a fixed slice** of the input (the reshape in code happens *after* a dense projection).==
 
-![[02 - Attachments/L05_slide24.png|600]]
+![[L05_slide24.png|600]]
 
 *Example roles: head A syntactic (subject-verb: "The cats … are"), head B positional/local ("New York"), head C semantic ("doctor … hospital"). ==These specializations **may emerge in training; they are not designed**==, so for a polysemous word a head may or may not learn the distinction.*
 
-![[02 - Attachments/L05_slide81.png|500]]
+![[L05_slide81.png|500]]
 
 *Lena Voita: "I saw cat on mat" enters multi-head attention, where **heads work independently**.*
 
@@ -343,11 +343,11 @@ $$\operatorname{MHA}(X) = \begin{bmatrix}O^{(1)} & \cdots & O^{(h)}\end{bmatrix}
 
 =="Concatenate, then project" equals "project each head into model space, then sum" (block matrix multiplication).== The second view shows heads only meet as a sum.
 
-![[02 - Attachments/L05_slide25.png|650]]
+![[L05_slide25.png|650]]
 
 *Illustrated Transformer: (1) input sentence, (2) embed, (3) split into 8 heads by multiplying $X$ with each head's weight matrices, (4) attention per head, (5) concatenate $Z_0, \dots, Z_7$ (the figure's name for $O^{(1)}, \dots, O^{(8)}$) and multiply by $W_O$. ==**Encoders other than #0 skip the embedding and start from the output of the encoder below.**==*
 
-![[02 - Attachments/L05_slide26.png|600]]
+![[L05_slide26.png|600]]
 
 *==Why $W_O$: (1) a **learned combination** instead of naive concatenation; (2) **dimension preservation**, since output width equals input width $d_{\text{model}}$, enabling residuals ([[#5. Residual Connections|§5]]) and stacking; (3) **cross-head interaction**, since the dense projection mixes information across heads.==*
 
@@ -362,7 +362,7 @@ $$\operatorname{MHA}(X) = \begin{bmatrix}O^{(1)} & \cdots & O^{(h)}\end{bmatrix}
 
 ### 4.4 Why eight narrow heads
 
-![[02 - Attachments/L05_slide22.png|600]]
+![[L05_slide22.png|600]]
 
 *==$d_{\text{model}} = 512$, $h = 8$ heads, $d = 512/8 = 64$ each; the original paper used **8 heads**. **A trade-off:** fewer heads (e.g. 2 of width 256) give richer per-head representations but fewer patterns; more heads (e.g. 16 of width 32) capture more patterns with less capacity per head. $8 \times 64$ was found **empirically**== (Vaswani et al.).*
 
@@ -393,11 +393,11 @@ Multi-head attention now produces an $n\times d_{\text{model}}$ output, the same
 
 ### 5.1 Add and Norm in the 2017 Transformer
 
-![[02 - Attachments/L07_transformer_2017.png|550]]
+![[L07_transformer_2017.png|550]]
 
 *The original encoder–decoder Transformer (Vaswani et al., 2017; annotated figure from Lena Voita's NLP (natural language processing) course). Every attention and feed-forward sub-layer is followed by an "Add & Norm" box: "Add" is the residual connection, "Norm" is LayerNorm.*
 
-![[02 - Attachments/L05_slide28.png|650]]
+![[L05_slide28.png|650]]
 
 *The margin complaints name three separate problems. "We are big, fat numbers now… Normalize us!" means magnitudes drift ([[#6. Layer Normalization|§6]]). "Hey! Remind me what my position was!" means ==attention output is a weighted average that dilutes the token's own positional signal, and the skip connection adds the positionally encoded vector back.== "Also, deal with the vanishing gradients" means the identity path carries gradients ([[#5.3 Gradients through a scalar residual block|§5.3]]).*
 
@@ -411,7 +411,7 @@ $$\boxed{\vec y = \vec x + F(\vec x)}$$
 
 ==the existing representation is supplied automatically and the layer can concentrate on producing an **update**.== Keep the current draft and add edits. Here $\vec x$ is the input to this sub-layer, not necessarily the model's original input. ==The running sum carried through the stack is called the **residual stream**.==
 
-![[02 - Attachments/L07_residual_connection.png|380]]
+![[L07_residual_connection.png|380]]
 
 *A residual connection adds a block's input to its output; the red path is the shortcut (skip connection).*
 
@@ -540,11 +540,11 @@ so $\xi_i = 0$ with probability $p_{\text{drop}}$ and $\mathbb{E}[\operatorname{
 
 The encoder stacks $L = 6$ such blocks (written $N = 6$ in the original paper); ==encoders other than the first skip the embedding and start from the output of the encoder below.==
 
-![[02 - Attachments/L05_slide29.png|600]]
+![[L05_slide29.png|600]]
 
 *==The **residual ($+X$)** prevents vanishing gradients in deep (6+ layer) nets and lets each layer learn a **delta** (what to add), not a full transform. **LayerNorm** normalizes each token to zero mean and unit variance, stabilizes training and allows higher learning rates.==*
 
-![[02 - Attachments/L05_slide31.png|550]]
+![[L05_slide31.png|550]]
 
 *"Who am I?": after the encoder, each token's vector carries **word information** (embeddings: words to numbers), **positional information** (positional encodings: order), and **contextual information** (self-attention: relationships). **And we can train in parallel.***
 
@@ -554,7 +554,7 @@ The encoder stacks $L = 6$ such blocks (written $N = 6$ in the original paper); 
 
 The 2017 block put LayerNorm *after* the residual addition. [[#5.4 Vectors and deep stacks|§5.4]] showed that the shortcut is the gradient's direct route, so a norm on the shortcut matters. This section follows the placements that grew out of that observation.
 
-![[02 - Attachments/L07_norm_placements.png|600]]
+![[L07_norm_placements.png|600]]
 
 *The four placements covered below. Blue is the shortcut, yellow the learned branch $F$, pink the normalization $N$. Post-norm puts $N$ on the shortcut after the sum; the other three keep the shortcut clean and differ in whether $N$ sits before $F$, after it, or both.*
 
@@ -693,7 +693,7 @@ $$Q = Y_0W_Q,\ K = Y_0W_K,\ V = Y_0W_V,\qquad \frac{QK^\top}{\sqrt{d}} + M = \fr
 
 $$Y_1 = \operatorname{LN}\big(Y_0 + \operatorname{MaskedMHA}(Y_0)\big) \in \mathbb{R}^{n_{\text{dec}} \times d_{\text{model}}}$$
 
-![[02 - Attachments/L06_masked_self_attention.png|420]]
+![[L06_masked_self_attention.png|420]]
 
 *Each token "looks" only at itself and earlier tokens; future tokens (red ✗) are masked before the softmax, then the gathered context updates the token's representation.*
 
@@ -729,7 +729,7 @@ where $W_{\text{vocab}} \in \mathbb{R}^{d_{\text{model}} \times |\mathcal{V}|}$ 
 - ==Training maximizes the probability of the correct next token with **cross-entropy**.==
 - ==$W_{\text{vocab}}$ is usually **tied** to the transposed token-embedding matrix $E_{\text{tok}} \in \mathbb{R}^{|\mathcal{V}| \times d_{\text{model}}}$ ($W_{\text{vocab}} = E_{\text{tok}}^\top$), so input and output share one representation.==
 
-![[02 - Attachments/L05_slide44.png|700]]
+![[L05_slide44.png|700]]
 
 *Full picture (targets in Urdu: تم, کھاؤ, مت, `<\s>`). The encoder stays fixed; each decoder column runs masked self-attention, then encoder-decoder attention, then layer normalization, and finally a softmax over the target vocabulary to emit one word ("Ready for the first/second/third output word?").*
 
@@ -841,7 +841,7 @@ $$C_{\text{no cache}} = \mathcal O\!\left(\sum_{t=P}^{P+T-1}(t d_{\text{model}}^
 
 The naive loop recomputes things that never change. The KV (key-value) cache stores them.
 
-![[02 - Attachments/L06_kv_cache.png|700]]
+![[L06_kv_cache.png|700]]
 
 *Left: without a cache, queries, keys and values for all 5 tokens are recomputed to produce $\vec o_5$. Middle: prefill computes and stores $K, V$ once; each decode step computes only $\vec q_5, \vec k_5, \vec v_5$, attends over cached plus new keys and values, and appends $\vec k_5^\top, \vec v_5^\top$ to the cache. Right: caching trades memory for speed; the cache grows linearly with context length and must still be read at every step.*
 
@@ -943,7 +943,7 @@ Related heads (syntax-oriented, semantic-oriented, lexical-oriented) can keep so
 
 Toy GQA with $h_{\text{kv}} = 2$: query heads 1 and 2 use group 1, heads 3 and 4 use group 2. Each group computes its own $\vec k_4^{(g)}, \vec v_4^{(g)}$ with $W_K^{(g)}, W_V^{(g)} \in \mathbb{R}^{8\times 2}$, giving caches $K^{(1)}, K^{(2)}, V^{(1)}, V^{(2)} \in \mathbb{R}^{4\times 2}$. We still get four 2-dimensional head outputs, concatenated into $\mathbb{R}^8$ and projected by $W_O$.
 
-![[02 - Attachments/L06_mha_mqa_gqa.png|700]]
+![[L06_mha_mqa_gqa.png|700]]
 
 *MHA: each query head $\vec q^{(a)}$ has its own $\vec k^{(a)}, \vec v^{(a)}$. MQA: all 8 query heads share one $\vec k$ and $\vec v$. GQA ($h = 8$, $h_{\text{kv}} = 2$): heads 1–4 share $\vec k^{(1)}, \vec v^{(1)}$, and heads 5–8 share $\vec k^{(2)}, \vec v^{(2)}$. Per-head width $d = d_{\text{model}}/h$ is the same in all three.*
 
@@ -1009,7 +1009,7 @@ The KV cache and MQA/GQA shrink what decoding stores and recomputes. The remaini
 
 ==**Standard attention** computes $QK^\top$, writes the $n \times n$ score matrix $S$ to HBM, reads it back for the softmax, writes the $n \times n$ weight matrix $A$ to HBM, and reads $A$ again to multiply by $V$.== Huge intermediates keep moving between warehouse and workers.
 
-![[02 - Attachments/L06_flashattention.png|700]]
+![[L06_flashattention.png|700]]
 
 *Left: standard attention writes and reads the $n\times n$ score and softmax matrices in HBM. Right: FlashAttention streams $Q$, $K$ and $V$ tiles into SRAM, computes partial scores, updates a running maximum and sum (online softmax), accumulates the output, and never materializes the $n\times n$ matrix. Same exact result, far less HBM traffic, still $\mathcal O(n^2 d)$ arithmetic per head.*
 

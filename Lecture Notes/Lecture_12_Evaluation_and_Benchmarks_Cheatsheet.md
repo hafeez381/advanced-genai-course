@@ -31,7 +31,7 @@ tags:
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L12_concept_map.svg|850]]
+![[CS5326_L12_concept_map.svg|850]]
 
 *A funnel from evaluation vocabulary to a chain of scoring tools (perplexity, similarity ladder, objective correctness, human evaluation, LLM-as-judge, factuality and calibration), then up to benchmark life cycles and statistical tests for reading scores with suspicion.*
 

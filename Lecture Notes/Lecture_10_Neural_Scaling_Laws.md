@@ -160,7 +160,7 @@ Concepts: [[Scaling Laws]], [[Chinchilla Scaling Laws]], [[Zipf's Law]], [[Power
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L10_concept_map.svg|850]]
+![[CS5326_L10_concept_map.svg|850]]
 
 *The lecture first builds a mathematical toolkit for forecasting loss ([[#1. Power-Law Loss|§1]]–[[#7. Breaking Beyond Power-Law Scaling|§7]]) and a general law with fixed vocabulary ([[#8. Terminology and the General Scaling Law|§8]]). Kaplan's measured law ([[#9. Kaplan et al. (2020)|§9]]) is corrected by Chinchilla ([[#10. Chinchilla (Hoffmann et al., 2022)|§10]]), and Porian et al. ([[#11. Why Kaplan Got a Different Answer (Porian et al., 2024)|§11]]) explain the gap between the two. The two assumptions Chinchilla's recipe flags ([[#10.9 What it means in practice|§10.9]]), fresh tokens and training-only cost, are then relaxed in turn: fresh tokens by repetition ([[#12. When the Data Runs Out (Muennighoff et al., 2023)|§12]]), pretrained head starts ([[#13. The Relative Worth of Pretraining (Hernandez et al., 2021)|§13]]) and many languages ([[#14. The Curse of Multilinguality|§14]]); training-only cost by lifetime cost ([[#15. Train-Time or Test-Time — Lifetime Cost|§15]]) and answer-time compute ([[#16. Answer-Time Compute|§16]]), which ends in the risks of scaling ([[#17. Risks of Scaling|§17]]).*
 
@@ -208,7 +208,7 @@ For example, take $L(x) = 4x^{-0.5} = 4/\sqrt{x}$:
 
 "Log plot" can mean taking the logarithm of either axis, so the figure shows all four combinations. ==On a **linear axis**, equal distances represent equal additions (100, 200, 300). On a **logarithmic axis**, equal distances represent equal multiplications (1, 10, 100).== For now follow the solid blue curve, $L = 4x^{-0.5}$; the dashed orange curve, which has a floor, returns in [[#5.3 Realistic curves have a floor|§5.3]].
 
-![[02 - Attachments/L10_powerlaw_axes.png|650]]
+![[L10_powerlaw_axes.png|650]]
 
 *The same two curves on four axis choices: blue is the pure power law $4x^{-0.5}$, dashed orange adds a floor, $1 + 4x^{-0.5}$, and the grey line marks that floor at 1. Only the log–log panel turns the blue curve into a straight line (slope −0.5). These are illustrative curves, not experimental data.*
 
@@ -260,7 +260,7 @@ $$\frac{f(kr)}{f(r)} = \frac{K/(kr)}{K/r} = \frac{1}{k}.$$
 
 ==A word ranked $k$ times farther down the list occurs $1/k$ as often.== With $k = 2$ this compares ranks 10 and 20, or 100 and 200; in either case the word with the larger rank number occurs about half as often. ==This is the **multiplication rule**: every doubling of rank halves frequency, and going from rank 1 to 2 follows the same proportional rule as going from rank 100 to 200.==
 
-![[02 - Attachments/L10_zipf.png|650]]
+![[L10_zipf.png|650]]
 
 *Top: doubling the rank halves the count (10,000 → 5,000 → 2,500 → 1,250). Left: on ordinary axes a few words are extremely common and many rare words form the long, low **long tail**. Right: on log–log axes, multiplying the rank by 10 divides the count by 10, so the curve is a straight line with slope −1.*
 
@@ -475,7 +475,7 @@ With $L(x) = 2^{-x} = e^{-(\ln 2)x}$, halving the loss requires adding 1 to $x$ 
 
 ==An exponential $L(x) = Ae^{-bx}$, with decay rate $b > 0$, becomes straight when only the loss axis is logarithmic; a power law needs both axes logarithmic.== The deck plots two curves that start together: the power law $L_p(x) = x^{-1}$ and the exponential $L_e(x) = e^{-(x-1)}$. Both equal 1 at $x = 1$ with the same initial slope of −1.
 
-![[02 - Attachments/L10_power_vs_exp.png|700]]
+![[L10_power_vs_exp.png|700]]
 
 *The same two curves on three axis scales over $1 \le x \le 10$. Left, linear axes: the exponential (dashed orange) drops toward zero much faster and the power law (blue) keeps a longer tail. Middle, log y-axis: the exponential is straight. Right, log–log: the power law is straight and the exponential bends sharply down.*
 
@@ -608,7 +608,7 @@ with $L : (0, \infty) \to (E, \infty)$.
 
 ==A power law describes a useful *region* of learning; it need not describe the whole journey from almost no data to saturation.== Hestness et al. (2017), *Deep Learning Scaling is Predictable, Empirically*, sketch the full curve.
 
-![[02 - Attachments/L10_learning_curve_regions.png|520]]
+![[L10_learning_curve_regions.png|520]]
 
 *Generalization error vs training-set size, both on log scales. Left, small-data region: the model sits near the green **best-guess error**. Middle, power-law region: error falls along a straight line. Right, irreducible-error region: the curve flattens onto the red floor. (Hestness et al., 2017, Figure 6.)*
 
@@ -616,7 +616,7 @@ with $L : (0, \infty) \to (E, \infty)$.
 
 The same paper gives early language-modelling evidence that this predictability predates modern decoder-only Transformers.
 
-![[02 - Attachments/L10_hestness_lstm.png|700]]
+![[L10_hestness_lstm.png|700]]
 
 *Hestness et al. (2017), Figure 2. Both x-axes are training-set size in millions of words (log scale). Left: the best validation loss of 2-layer LSTMs, 4-layer LSTMs and depth-5 RHNs falls along near-parallel power-law trends, $\varepsilon(m) \approx 12\,m^{-0.066}$. Right: the model size that reaches that best loss also grows as a power of the data, $s(m) \propto m^{0.7}$ roughly.*
 
@@ -723,7 +723,7 @@ $$10^{0.73} \approx 5.37 \approx 5.4, \qquad 10^{0.27} \approx 1.86 \approx 1.9,
 
 ### 9.8 Reading the compute envelope
 
-![[02 - Attachments/L10_kaplan_envelope.png|450]]
+![[L10_kaplan_envelope.png|450]]
 
 *Kaplan et al.: each light-blue curve is one model size during training, plotted as test loss against compute used so far (PF-days, non-embedding). The black envelope is the lowest loss reachable at each compute; the orange dashed line is its power-law fit, $L = (C_{\min}/2.3\cdot10^{8})^{-0.050}$.*
 
@@ -846,7 +846,7 @@ $$N_{\text{opt}} \propto C^{\beta/(\alpha+\beta)}, \qquad D_{\text{opt}} \propto
 
 The headline: ==**the largest model you can afford is not the best model you can afford.**==
 
-![[02 - Attachments/L10_isoflop_valleys.png|650]]
+![[L10_isoflop_valleys.png|650]]
 
 *IsoFLOP valleys computed from a Chinchilla-style fit. Each curve is one budget, from $10^{19}$ to $10^{23}$ FLOPs; x is model size $N$ (log), with tokens set by the budget, $D = C/(6N)$; y is predicted loss. Left of each valley: small $N$, many tokens. Right: large $N$, few tokens. The dots mark the minima, which move right as $N_{\text{opt}} \propto C^{0.51}$.*
 
@@ -872,7 +872,7 @@ The headline: ==**the largest model you can afford is not the best model you can
 
 ### 10.8 The disagreement grows under extrapolation
 
-![[02 - Attachments/L10_chinchilla_fig1.png|600]]
+![[L10_chinchilla_fig1.png|600]]
 
 *Hoffmann et al. (2022), Figure 1: optimal parameters vs training FLOPs, both log. Coloured lines are the three Chinchilla approaches; the dashed black line is Kaplan et al. (2020); stars are real models at their training budgets (Chinchilla 70B, Gopher 280B, GPT-3 175B, Megatron-Turing NLG (natural language generation) 530B).*
 
@@ -911,7 +911,7 @@ Porian, Wortsman, Jitsev, Schmidt and Carmon (NeurIPS 2024) first reproduced Kap
 
 ==**2. Warmup too long for short runs: 0.706 → 0.602.** Kaplan used a fixed 3,000-step **warmup** (ramping the learning rate up from near zero) for every run. In a short run, those steps are a large fraction of training, so the model barely trains at full learning rate. Within a small budget the largest models get the fewest steps, so they are hurt most. That made small models look best at small budgets, which steepened the line. Scaling warmup to the length of each run removes the distortion.==
 
-![[02 - Attachments/L10_warmup_share.png|480]]
+![[L10_warmup_share.png|480]]
 
 *An illustrative fixed warmup of 2,000 steps takes 50% of a 4,000-step run, 20% of 10,000 steps, 5% of 40,000 and 1% of 200,000: short runs spend much of their budget warming up.*
 
@@ -1156,11 +1156,11 @@ $$\frac{C_{\text{new}}}{C_{\text{old}}} \approx 1.18 \times 1.66 = 1.9588 \appro
 
 ==ATLAS also measures and estimates whether training on language A helps or interferes with learning language B. Shared scripts and language families often predict stronger transfer (for example, Indonesian helps Malay), but the benefit can differ by direction. That makes language selection an empirical decision.== The deck shows two language family trees for orientation.
 
-![[02 - Attachments/L10_language_tree.jpg|600]]
+![[L10_language_tree.jpg|600]]
 
 *The Indo-European and Uralic language families drawn as a tree (from The Guardian, 2015): branches such as Indo-Iranian, Germanic, Romance and Slavic, with Urdu, Hindi, Punjabi and Sindhi on the Indo-Aryan branch and English on the Germanic one.*
 
-![[02 - Attachments/L10_indo_european_tree.jpg|500]]
+![[L10_indo_european_tree.jpg|500]]
 
 *Part of a family tree of Indo-European languages, coloured by branch (Celtic and Germanic in red, Iranian in yellow, Indo-Aryan in green), listing speaker counts and scripts; Urdu, Hindi, Punjabi and Sindhi sit together near the bottom of the Indo-Aryan group.*
 

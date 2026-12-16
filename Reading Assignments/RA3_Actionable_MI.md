@@ -93,7 +93,7 @@ The paper proposes the **"Locate, Steer, and Improve"** pipeline, which turns MI
 2. **Comprehensive application paradigms.** Applications are surveyed under three themes: **Improve Alignment**, **Improve Capability** and **Improve Efficiency** ([[#5. Applications — Improve Alignment|§5]]–[[#7. Applications — Improve Efficiency|§7]]). Instead of a general overview, each scenario is summarized by its representative **MI paradigms**, the recurring locate-then-steer patterns.
 3. **Insights and resources.** A discussion of challenges and future directions (in the appendix, outside this note's scope), and a curated, method-tagged collection of over 200 papers.
 
-![[02 - Attachments/RA3_fig1_overview.png|760]]
+![[RA3_fig1_overview.png|760]]
 
 *The paper's structure as a pipeline. Left: the interpretable objects of a decoder-only Transformer (residual stream, MHA, FFN, and derived objects: neurons, SAE features, circuits). Middle: six localizing methods feed three steering methods. Right: the three application themes and their eight sub-areas.*
 
@@ -123,7 +123,7 @@ where $x^{l,\text{mid}}$ is the intermediate state after the MHA block. Normaliz
 
 **Why the additive structure matters for MI.** Unrolling [[#^eq-1|eq. (1)]] and [[#^eq-2|eq. (2)]] gives $x^L = x^0 + \sum_l h^l_{\text{attn}} + \sum_l h^l_{\text{ffn}}$: the final state is a *sum* of every component's output. *(Expanding on this:)* so the final prediction can be decomposed into individual component contributions, and each head or FFN can be studied by what it writes into the stream. Most methods in [[#3. Localizing Methods|§3]] rely on this; [[#9.4 Information flow in Transformer blocks (D.1)|§9.4]] gives the read/write picture.
 
-![[02 - Attachments/CS5326_RA3_residual_stream.svg|760]]
+![[CS5326_RA3_residual_stream.svg|760]]
 
 *The residual stream as a shared channel ([[#^eq-1|eq. 1]], [[#^eq-2|eq. 2]]). Each MHA and FFN block reads the current state and adds its output back with a $+$; nothing overwrites the stream. That is why $x^L$ is a plain sum of component outputs, and why one head or FFN can be studied, patched or ablated on its own.*
 
@@ -149,7 +149,7 @@ Following Geva et al. (2021, 2022), $W_{\text{up}}$ and $W_{\text{down}}$ are vi
 
 *(Expanding on the key–value reading:)* writing [[#^eq-4|eq. (4)]] neuron by neuron, $h^l_{\text{ffn}} = \sum_j s^l_j\, v_j^l$ with $s^l_j = \sigma(x^{l,\text{mid}}\cdot k_j^l)$. Each key is a pattern detector: its activation says how strongly the input matches. Each value is what that neuron writes into the residual stream when it fires. So the FFN looks up memories (values) by similarity to stored patterns (keys).
 
-![[02 - Attachments/CS5326_RA3_ffn_kv.svg|720]]
+![[CS5326_RA3_ffn_kv.svg|720]]
 
 *[[#^eq-4|Eq. (4)]] read neuron by neuron. Key $k_j$ scores how well the input matches a pattern, the activation $s_j$ is that score after $\sigma$, and value $v_j$ is added to the output in proportion to it. Editing $k_j$ changes what triggers a memory; editing $v_j$ changes what the memory says, which is what targeted optimization does in [[#4.2 Targeted optimization|§4.2]].*
 
@@ -171,7 +171,7 @@ $$\mathcal L = \lVert x^l - \hat x^l\rVert_2^2 + \lambda\lVert a\rVert_1.$$
 
 The **SAE feature** $f_j$ is the $j$-th row of $W_{\text{dec}}$, a semantic direction in the residual stream, and the **feature activation** $a_j$ (the $j$-th entry of $a$) measures how strongly it is present in the input. *(Expanding on why this works:)* the $\ell_1$ penalty forces only a few of the many features to be active for any input, so each feature is pushed to stand for one concept; the reconstruction term makes sure the features still explain $x^l$. Practical details (expansion factor, dead latents, feature absorption, pre-trained SAE suites) are in [[#9.5 SAEs in practice (D.2)|§9.5]].
 
-![[02 - Attachments/CS5326_RA3_sae.svg|720]]
+![[CS5326_RA3_sae.svg|720]]
 
 *(a) Superposition: three concept directions packed into a 2-d space, so each axis (neuron) responds to a mix of them. (b) The SAE of [[#^eq-5|eq. (5)]] maps $x^l$ to a much wider, mostly-zero code $a$; each active entry $a_j$ selects one dictionary row $f_j$, and their weighted sum rebuilds $x^l$.*
 
@@ -234,7 +234,7 @@ $$F(o_j + \Delta o_j) \approx F(o_j) + \nabla_{o_j}F(x)^\top\Delta o_j.$$
 
 It is **data-dependent and costs extra compute** for backpropagation, so it is often a lightweight ranking step before causal attribution. Pairing it with causal attribution also gives a contrastive signal through the counterfactual logit gap $\lvert\text{logit}(x) - \text{logit}(x_{\text{cf}})\rvert$.
 
-![[02 - Attachments/CS5326_RA3_causal_vs_gradient.svg|780]]
+![[CS5326_RA3_causal_vs_gradient.svg|780]]
 
 *Measuring versus estimating the effect of an object. (a) Causal attribution ([[#3.2 Causal attribution|§3.2]]) patches layer 2's state from the Eiffel run into the Colosseum run and checks whether the answer flips: exact, but one forward pass per object. (b) Gradient detection follows the tangent at the current value down to $o_j=0$: one backward pass scores every object, but the estimate misses whatever curvature $F$ has between $o_j$ and 0, so large estimates still need the check in (a).*
 
@@ -260,7 +260,7 @@ $$p = \operatorname{softmax}(zW_U).$$
 
 Its scope is **direct semantic mapping**: unlike probing, it gives a **zero-shot** view with no auxiliary training. Case studies for each object type are in [[#9.6 Vocabulary projection case studies (E.1)|§9.6]].
 
-![[02 - Attachments/CS5326_RA3_probe_vs_lens.svg|700]]
+![[CS5326_RA3_probe_vs_lens.svg|700]]
 
 *Two ways to read what a residual state contains. A probe ([[#3.4 Probing|§3.4]]) is a new classifier trained on labels, so it can decode any concept but costs data and training. The logit lens reuses the model's own frozen $W_U$, so it is free but can only answer in vocabulary tokens.*
 
@@ -277,7 +277,7 @@ The previous methods score objects one at a time. Circuit discovery looks for ho
 
 Its scope is **causal subgraph identification**: extracting a minimally sufficient subnetwork, across layers, that mediates a behaviour. It relies on causal attribution for validation and often uses gradient signals to propose candidate edges, so it combines [[#3.2 Causal attribution|§3.2]] and [[#3.3 Gradient detection|§3.3]] at the level of edges; [[#9.10 Edge Attribution Patching (E.5)|§9.10]] shows how.
 
-![[02 - Attachments/CS5326_RA3_circuit.svg|680]]
+![[CS5326_RA3_circuit.svg|680]]
 
 *A circuit is a subset of edges, not of nodes. The pink path from the embedding to the target logit is the candidate $\mathcal C$; every dashed edge is patched or ablated, and $\mathcal C$ counts as faithful only if $F(x)$ survives. The head and FFN labels are illustrative.*
 
@@ -294,7 +294,7 @@ Its scope is **causal subgraph identification**: extracting a minimally sufficie
 
 A pattern runs through the survey: a cheap method proposes candidates (magnitude, gradient, probing) and causal attribution confirms them.
 
-![[02 - Attachments/CS5326_RA3_screen_confirm.svg|780]]
+![[CS5326_RA3_screen_confirm.svg|780]]
 
 *The six localizing methods as one workflow, ordered by cost. The four grey methods propose candidates; causal attribution confirms that a candidate is necessary, and circuit discovery applies the same test to edges. Only confirmed objects go on to steering in [[#4. Steering Methods|§4]].*
 
@@ -354,7 +354,7 @@ How $v$ is computed in each case is in [[#9.7 Deriving steering vectors (E.2)|§
 | Persistence | per forward pass | permanent | additive, removable |
 | Scope (paper's label) | inference-time activation control | persistence and surgical precision | additive directionality |
 
-![[02 - Attachments/CS5326_RA3_steering.svg|760]]
+![[CS5326_RA3_steering.svg|760]]
 
 *The three steering operations. (a) Amplitude manipulation keeps an object's direction and changes its size, or replaces it with zero, its mean or a target value. (b) Vector arithmetic moves a state along the direction $v$ between the mean activations with and without the attribute, by an amount $\alpha$. (c) Targeted optimization changes the weights themselves, but only the localized subset $w$; everything else is frozen.*
 
@@ -364,7 +364,7 @@ How $v$ is computed in each case is in [[#9.7 Deriving steering vectors (E.2)|§
 
 The rest of the survey shows the pipeline in use. Each application area is summarized as a few **paradigms**, combinations of a localizing method from [[#3. Localizing Methods|§3]] and a steering method from [[#4. Steering Methods|§4]]. Alignment comes first: making the model safer, fairer and controllable in persona.
 
-![[02 - Attachments/CS5326_RA3_app_matrix.svg|640]]
+![[CS5326_RA3_app_matrix.svg|640]]
 
 *Which methods each application area in §5–§7 uses, as described in this note. Blue dots are localizing methods and orange dots steering methods. Safety (§5.1) names its target objects but no localizing method. In §7.2, the layer skipping and token pruning are counted as amplitude manipulation (ablation), and quantization is not one of the three steering methods. Read across a row to see an area's recipe, or down a column to see where a method is used.*
 
@@ -494,7 +494,7 @@ The Limitation section left MoE and vision models to future work; Appendix B ske
 
 To locate and steer objects, one must first understand how information moves through the model. The **residual stream** ([[#2.1 Token embedding and the residual stream|§2.1]]) is the central communication channel, a "highway", and each sub-layer performs a specific operation on it:
 
-![[02 - Attachments/RA3_fig4_info_flow.png|720]]
+![[RA3_fig4_info_flow.png|720]]
 
 *Left: the stream $x_i$ for each token flows upward, with Attn and FFN blocks reading from it and adding their output back. Right, zoomed: an attention layer, where heads score other positions through $W_{QK}^{l,h}$ and move information through $W_{OV}^{l,h}$; and an FFN, where keys $W_{\text{in}}^l$ match the input and values $W_{\text{out}}^l$ write to the stream. Top: the final state is decoded by $W_U$ and a softmax. (After Ferrando et al., 2024.)*
 
@@ -507,7 +507,7 @@ The additive structure, $x^{l+1} = x^l + \text{MHA}(x^l) + \text{FFN}(x^l)$, mea
 
 [[#2.4 Sparse autoencoder features|§2.4]] defined the SAE; this is the motivation and practice behind it.
 
-![[02 - Attachments/RA3_fig5_sae.png|680]]
+![[RA3_fig5_sae.png|680]]
 
 *An SAE attached to one layer of a frozen LLM: the dense activation $z$ is encoded by $W_{\text{enc}}$ into a wider, sparse code $h(z)$ and decoded by $W_{\text{dec}}$ into $\hat z$, trained with $\mathcal L(z) = \lVert z - \hat z\rVert_2^2 + \alpha\lVert h(z)\rVert_1$. (After Shu et al., 2025; this figure writes $z$, $h(z)$ and $\alpha$ for the main text's $x^l$, $a$ and $\lambda$.)*
 
@@ -523,7 +523,7 @@ The additive structure, $x^{l+1} = x^l + \text{MHA}(x^l) + \text{FFN}(x^l)$, mea
 
 Four case studies show the logit lens of [[#3.5 Vocabulary projection|§3.5]] applied to each kind of object.
 
-![[02 - Attachments/RA3_fig6_vocab_projection.png|720]]
+![[RA3_fig6_vocab_projection.png|720]]
 
 *(a) Logit lens on the residual stream of a multilingual model translating into Chinese: rows are layers (1 at the bottom, 31 at the top), cells show the top decoded token. Early layers decode input-surface tokens, middle layers decode English words ("flower"), and only the last layers decode the Chinese output. (b) Projecting one SAE feature through $W_U$: its top positive logits are all "food" tokens, its negative ones unrelated words. (After Wendler et al., 2024 and Shu et al., 2025.)*
 
@@ -545,7 +545,7 @@ $v$ is the "direction of sycophancy". Adding $\alpha v$ to the residual stream a
 
 **SAE features.** SAEs isolate steering directions more precisely because they have already disentangled the stream.
 
-![[02 - Attachments/RA3_fig7_sae_steering.png|720]]
+![[RA3_fig7_sae_steering.png|720]]
 
 *(a) Compare the SAE codes $h(z)$ of a neutral state $z$ and $h(z')$ of a concept-rich state $z'$; the features that differ most give the steering vector. (b) Add it to the residual stream during the forward pass. (c) Prompted for an angry review, the steered model writes a happy one ("Happiness" feature), a confused one ("Confusion"), or points out the phone does not exist ("Fact"). (After Shu et al., 2025.)*
 
@@ -559,7 +559,7 @@ where $\delta_j$ is feature $j$'s activation difference between the two states. 
 
 [[#3.2 Causal attribution|§3.2]] introduced patching; **causal tracing** (Meng et al., 2022) is its representative implementation, used to find where a fact such as "The Space Needle is in → Seattle" is stored.
 
-![[02 - Attachments/RA3_fig8_causal_tracing.png|740]]
+![[RA3_fig8_causal_tracing.png|740]]
 
 *Top: (a) the clean run predicts "Seattle"; (b) noise on the subject tokens ("Space Needle", marked \*) corrupts it; (c) one clean hidden state is patched into the corrupted run; (d) if the output is fixed, that state carried the fact. Bottom: the recovered probability of "Seattle" for every layer and token when restoring (e) the whole state, (f) only the MLP, (g) only attention, in GPT-2-XL. MLPs at the last subject token light up early ("early site"); attention at the last token lights up late ("late site").*
 

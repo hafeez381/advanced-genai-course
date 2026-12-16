@@ -31,7 +31,7 @@ tags:
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L13_concept_map.svg|850]]
+![[CS5326_L13_concept_map.svg|850]]
 
 *The lecture moves sequentially from defining an agent, testing agency, pricing reliability and listing the four components ([[#1. The Agent Loop|§1]]) to writing one step with ReAct, computing quadratic token cost and fixing cross-attempt forgetting with Reflexion ([[#2. ReAct and Reflexion|§2]]).*
 

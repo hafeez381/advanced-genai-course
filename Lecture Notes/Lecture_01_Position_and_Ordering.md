@@ -41,7 +41,7 @@ Concepts: [[Positional Encoding]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L01_concept_map.svg|850]]
+![[CS5326_L01_concept_map.svg|850]]
 
 *The map reads in a snake. The top row asks why position needs handling ([[#1. Why Sequence Position Matters|§1]]), answers with recurrence, where order comes free ([[#2. Positional Information in Recurrent Architectures|§2]]), and contrasts it with the Transformer, where order disappears ([[#3. The Transformer's Positional Blind Spot|§3]]). The Transformer's problem is then stated precisely as equivariance, and the lower rows are a fix chain: raw integers ([[#4.1 Attempt 1 — raw position integers|§4.1]]), normalized positions ([[#4. Designing a Positional Encoding|§4]]), binary vectors ([[#4.3 Attempt 3 — binary encoding vectors|§4.3]]), whose frequency structure and jumps ([[#4.4 The frequency structure hidden inside binary encoding|§4.4]], [[#4.5 The discontinuity problem and the bridge to smooth encodings|§4.5]]) lead to the sinusoidal encoding of the [[Lecture_02_Sinusoidal_Positional_Encoding#1. From Square Waves to Sine Waves|next lecture]].*
 
@@ -80,7 +80,7 @@ $$\vec h_t = f(\vec x_t, \vec h_{t-1})$$
 
 ==$\vec x_t$ cannot be processed until $\vec x_1,\dots,\vec x_{t-1}$ have been. The hidden state is a running summary of everything so far, **in that order**.==
 
-![[02 - Attachments/L01_slide4.png|600]]
+![[L01_slide4.png|600]]
 
 *==The same weights ($W_{xh}, W_{hh}, W_{hy}$) are reused at every step.== The slide's analogy: $\vec h_t$ is a smoothie blended one ingredient at a time ("You", "played", "the", ... "home"). The newest flavour is strongest and older ones fade, which is why vanilla RNNs **forget** distant context.*
 
@@ -109,7 +109,7 @@ $$
 
 *Notation made precise:* the slides call the input size $V$ and the hidden size $d$; here they are $d_x$ and $d_h$ so that $V$ is free for the attention value matrix, and the lowercase vector symbols replace the slides' capital $X_t, H_t, C_t$, which stood for column vectors, not matrices.
 
-![[02 - Attachments/Pasted image 20260914125559.png|470]]
+![[Pasted image 20260914125559.png|470]]
 *LSTM cell (Olah, "Understanding LSTM Networks"). ==The horizontal cell state $\vec c_t$ is a highway that information flows along, gated only where the network writes or erases.==*
 
 ==For position the LSTM is the same as the RNN: $\vec c_t$ depends on $\vec c_{t-1}$ and $\vec h_t$ on $\vec h_{t-1}$, so order comes for free. It just preserves long-range information better.==
@@ -189,7 +189,7 @@ $$X = \begin{bmatrix}\vec a^\top\\ \vec b^\top\\ \vec c^\top\end{bmatrix},\quad 
 
 Here $f : \mathbb{R}^{n \times d_{\text{model}}} \to \mathbb{R}^{n \times d'}$ maps one output row to each token.
 
-![[02 - Attachments/L01_slide18.png|520]]
+![[L01_slide18.png|520]]
 
 *Equivariance: reorder the input and the output is reordered the same way. Invariance: reorder the input and one pooled output stays unchanged.*
 
@@ -207,7 +207,7 @@ $$\vec x_i \to \vec x_i + \vec p_i$$
 
 ==**Aside: a causal mask is not a positional encoding.**==
 
-![[02 - Attachments/L01_slide24.png|520]]
+![[L01_slide24.png|520]]
 
 *Unmasked: every token sees every token. Causal: a token sees only its prefix. ==The mask adds an earlier/later **asymmetry**, but never encodes a distance like "7 tokens apart". The mask restricts **which** tokens are seen; the encoding tells the model **where** each token sits.==*
 
@@ -232,7 +232,7 @@ Here $\vec x_{\text{pos}} \in \mathbb{R}^{d_{\text{model}}}$ is the embedding of
 | fox (100) | 100 | 100.32, 99.29, 100.15, 100.58 |
 | dog (500) | 500 | 500.32, 499.29, 500.15, 500.58 |
 
-![[02 - Attachments/L01_slide29.png|600]]
+![[L01_slide29.png|600]]
 
 *Position 0 leaves the embedding intact. At position 500 every dimension becomes ≈ 500 (500.6, 499.6, ...), and the token's pattern of small ± values is buried.*
 
@@ -300,11 +300,11 @@ $$\text{period of bit } j = 2^{\,j+1}, \qquad j \in \{0, \dots, m-1\}$$
 | ⋮ | | | |
 | ==8 (most significant bit, MSB)== | ==256== | ==512== | ==Coarsest grain== |
 
-![[02 - Attachments/L01_slide42.png|550]]
+![[L01_slide42.png|550]]
 
 *==Cycles per 512 positions: bit 0 = 256, bit 1 = 128, ..., bit 8 = 1. Each bit halves the frequency of the one before.==*
 
-![[02 - Attachments/Pasted image 20260914125749.png]]
+![[Pasted image 20260914125749.png]]
 *The bits as stacked square waves. Low bits oscillate fast (odd/even, fine position); high bits oscillate slowly (which half of the sequence, coarse position).*
 
 This is the key observation: ==binary is a **multi-frequency encoding**.== ==The lowest bit gives fine position, the highest bit gives coarse position.== This directly motivates sinusoidal encoding.
@@ -322,7 +322,7 @@ This is the key observation: ==binary is a **multi-frequency encoding**.== ==The
 
 ==**Fix:** keep the periods, replace the square waves with smooth **sine/cosine** waves.==
 
-![[02 - Attachments/Pasted image 20260914125845.png]]
+![[Pasted image 20260914125845.png]]
 *"Keep the periods, remove the jumps": binary square waves at periods 8, 16, 32, the motivation for sinusoidal encoding.*
 
 The source deck is Part 1 of Naveen Reddy's *Positional Encoding Explained: From Position to Binary Encoding*. Sinusoidal encoding comes in the [[Lecture_02_Sinusoidal_Positional_Encoding#1. From Square Waves to Sine Waves|next lecture]].

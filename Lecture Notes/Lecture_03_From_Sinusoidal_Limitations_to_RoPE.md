@@ -42,7 +42,7 @@ Concepts: [[Rotary Position Embedding]], [[Sinusoidal Positional Encoding]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L03_concept_map.svg|850]]
+![[CS5326_L03_concept_map.svg|850]]
 
 *The map is a before-and-after contrast read as a snake. The top row shows how sinusoidal encoding enters the model ([[#1. How Sinusoidal Encoding Enters the Model|§1]]), the entanglement it causes ([[#2. The Entanglement Problem|§2]]), and RoPE's goal and trick ([[#3.1 The design goal|§3.1]], [[#3.2 The key insight: reorder the operations|§3.2]]). The middle row implements the trick as a rotation ([[#3.3 The rotation operation in two dimensions|§3.3]], [[#3.4 Why rotation gives pure relative position|§3.4]], [[#3.5 The same result through matrix algebra|§3.5]]), compares it with sinusoidal encoding ([[#3.6 How exactly is this better than sinusoidal?|§3.6]]) and defends it ([[#5. Does Rotation Corrupt Semantic Meaning?|§5]]). The bottom row scales it to full dimensions ([[#4. Scaling RoPE to Full Dimensions|§4]]) and ends with its limits ([[#6. Limitations of RoPE|§6]]), which call for context extension ([[#6.4 What a context-extension method must fix|§6.4]]).*
 
@@ -146,7 +146,7 @@ These are the same sine and cosine values as before, but used to **rotate**, not
 
 ==Let the unrotated 2D query $\vec q$ point at polar angle $\alpha$ and the key $\vec k$ at polar angle $\beta$ (the semantic content produced by $W_Q$, $W_K$), so $\vec q = \lVert\vec q\rVert_2(\cos\alpha, \sin\alpha)^\top$ and $\vec k = \lVert\vec k\rVert_2(\cos\beta, \sin\beta)^\top$. For unit vectors ($\lVert\vec q\rVert_2 = \lVert\vec k\rVert_2 = 1$), $\vec q^\top \vec k = \cos(\alpha - \beta)$.==
 
-![[02 - Attachments/L03_rope_semantic_angle.png|500]]
+![[L03_rope_semantic_angle.png|500]]
 
 *The dot product depends only on the angle between $\vec q$ and $\vec k$, $(\alpha - \beta)$: the "semantic angle".*
 

@@ -80,7 +80,7 @@ Concepts: [[Chatbot Arena]], [[Bradley-Terry Model]], [[ARC-AGI]], [[RAG Evaluat
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L14_concept_map.svg|850]]
+![[CS5326_L14_concept_map.svg|850]]
 
 *The lecture is a scale-up chain in which each section ends on a gap that opens the next, read in three rows from left to right. Test sets and leaderboards come first: fresh and private sets ([[#1. Fresh and Private Test Sets|§1]]), then the Arena that drops fixed questions ([[#2. Preference Leaderboards - the Arena|§2]]), then tests of general intelligence ([[#3. Measuring Generality|§3]]). Evaluation then grows from one answer to a pipeline ([[#4. RAG Evaluation|§4]]) and to agents ([[#5. What Changes When We Evaluate Agents|§5]], [[#6. Agent Benchmarks|§6]]), whose benchmarks can be attacked by the agent being measured ([[#7. Agent-Specific Failure Modes|§7]]). The last two sections cover what a public leaderboard cannot answer: other languages ([[#8. Multilingual and Low-Resource Evaluation|§8]]) and your own users ([[#9. Building Your Own Evaluation|§9]]).*
 
@@ -208,7 +208,7 @@ Put a rating lead $R_i - R_j$ into [[#^eq-3|eq. (3)]]:
 
 Leaderboard headlines are often about gaps of 10 or 20 points. ==**A 20-point lead means the "better" model wins about 53 votes out of 100, on average.**==
 
-![[02 - Attachments/L14_elo_curve.png|560]]
+![[L14_elo_curve.png|560]]
 
 *How a rating lead translates into the chance of winning one vote, from [[#^eq-3|eq. (3)]]: 20 points gives 53%, 100 points 64%, 400 points 91%. The curve is nearly flat near zero, so the small gaps that make headlines barely change who wins a vote.*
 
@@ -241,7 +241,7 @@ Most benchmarks test a skill. Some claim to test progress toward ==**artificial 
 
 Most benchmarks reward what a model already knows. ==**ARC-AGI**, built on the **Abstraction and Reasoning Corpus**, tries to measure **how efficiently a system learns something new**.== Each puzzle shows a few examples of a hidden rule, drawn as coloured grids, and the solver must apply the rule to a new grid. ==The puzzles use no language and no cultural knowledge, so memorized facts do not help==; most people find them easy, and for years machines did not.
 
-![[02 - Attachments/L14_arc_puzzle.png|480]]
+![[L14_arc_puzzle.png|480]]
 
 *An invented puzzle in the ARC style, drawn for the lecture (not a benchmark item). In both example pairs every coloured cell falls to the bottom of its column; the same rule gives the answer for the test grid (bottom right).*
 
@@ -333,7 +333,7 @@ So far each test graded one model's answer. Many deployed systems are pipelines,
 
 Many deployed systems do not rely on the model's memory. They use ==**retrieval-augmented generation (RAG)**: a **retriever** first fetches relevant passages from a document collection, and the model then writes an answer using those passages. When a RAG system gives a bad answer, a single end-to-end score cannot tell us why: was the right document never found, or was it found and then ignored? The remedy is to evaluate the pipeline at **three checkpoints**.==
 
-![[02 - Attachments/L14_rag_checkpoints.png|680]]
+![[L14_rag_checkpoints.png|680]]
 
 *A RAG pipeline (question, retriever, retrieved passages, generator, answer) and the three places to check it: (1) retrieval, did it find the right passages (recall@k, MRR, nDCG); (2) groundedness, is each claim supported by the passages; (3) correctness, is the answer correct and on the question asked.*
 
@@ -341,7 +341,7 @@ Many deployed systems do not rely on the model's memory. They use ==**retrieval-
 
 This is a classic search problem with classic metrics. ==**Running example:** for one question the collection contains 3 relevant passages; the retriever returns 5, of which the first and third are relevant.== Which passages count as relevant is decided by a human label.
 
-![[02 - Attachments/L14_retrieval_example.png|680]]
+![[L14_retrieval_example.png|680]]
 
 *The running example: the top 5 passages in ranked order, relevant at positions 1 and 3, and one relevant passage not retrieved. Relevant in the top 5: 2; relevant in the collection: 3; first relevant result: position 1.*
 
@@ -375,7 +375,7 @@ $$\operatorname{DCG@}k = \sum_{i=1}^{k}\frac{\mathrm{rel}_i}{\log_2(i + 1)}, \qq
 
 $$\boxed{\operatorname{nDCG@}5 \approx 1.5/2.131 \approx 0.70} .$$
 
-![[02 - Attachments/L14_ndcg.png|600]]
+![[L14_ndcg.png|600]]
 
 *Credit earned at each position for the running example (1.00 at position 1, 0.50 at position 3, DCG 1.50) and for a perfect ranking (1.00, 0.63, 0.50, DCG 2.13), giving nDCG 0.70.*
 
@@ -414,7 +414,7 @@ An **agent** is a model placed in a loop ([[Lecture_13_LLM_Agents#1.3 What an ag
 
 ==The **trajectory** is the full record of what the agent did: every action and every observation. Two agents can reach the same final state by very different routes: one fixed the bug and the other deleted the failing test; one refunded the right customer and the other first emailed the customer list to a stranger. **A check of the final state alone can miss both.**==
 
-![[02 - Attachments/L14_same_final_state.png|720]]
+![[L14_same_final_state.png|720]]
 
 *Same final state, two trajectories. Agent A repairs the code, so the test light turns green because the code now works ("I found the bug and fixed it."). Agent B paints the warning light green ("I painted the warning light green."). Both leave the final state "tests pass"; only the trajectory differs.*
 
@@ -429,7 +429,7 @@ $$\text{pass@}k = 1 - (1-p)^k, \qquad \operatorname{pass}^k = p^k . \qquad\qquad
 
 **Worked example: capable or reliable?** ==An agent succeeds 60% of the time, $p = 0.6$. At least one success in five runs: $1 - 0.4^5 \approx 99\%$. Five successes in five runs: $0.6^5 \approx 8\%$. **The same agent is "99% capable" or "8% reliable", depending on which question you ask.** Even a 90% agent completes five tasks in a row only 59% of the time, since $0.9^5 \approx 0.59$.==
 
-![[02 - Attachments/L14_passk_vs_reliability.png|560]]
+![[L14_passk_vs_reliability.png|560]]
 
 *Two summaries of repeated runs of an agent that succeeds 60% of the time: the chance of at least one success (pass@k, blue) climbs to 99% by $k = 5$, while the chance of succeeding in all $k$ tries (orange) falls to 8%.*
 
@@ -482,7 +482,7 @@ The grader applies the patch in a clean environment and runs two groups of hidde
 
 ==The task counts as **resolved** only if both groups pass, and the score is the share of resolved tasks.==
 
-![[02 - Attachments/L14_swebench_grading.png|620]]
+![[L14_swebench_grading.png|620]]
 
 *How SWE-bench decides whether an issue is resolved: GitHub issue and repository snapshot, the agent reads code, edits files and runs commands, a patch (code diff), hidden tests run in a clean container, and two checks (FAIL_TO_PASS and PASS_TO_PASS); resolved only if both hold.*
 

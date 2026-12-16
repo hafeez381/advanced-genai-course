@@ -51,7 +51,7 @@ Concepts: [[Long-Context Extension]]
 
 ## Concept Map
 
-![[02 - Attachments/CS5326_L04_concept_map.svg|850]]
+![[CS5326_L04_concept_map.svg|850]]
 
 *The map follows the lecture's ladder of fixes. The setup ([[#1. The Problem and the Setup|§1]]) and the diagnosis of why extrapolation fails ([[#2. Why Extrapolation Fails, Precisely|§2]]) lead to position interpolation ([[#3. Position Interpolation|§3]]), then NTK-aware scaling ([[#4. NTK-Aware Scaling|§4]]), NTK-by-parts ([[#5. NTK-by-Parts|§5]]) and YaRN ([[#6. YaRN|§6]]), each keyed to a finer quantity than the last. ALiBi ([[#7. ALiBi A Different Branch|§7]]) branches off by dropping rotation, the NTK background ([[#9. The NTK Background Behind the Name|§9]]) explains the name in [[#4. NTK-Aware Scaling|§4]], and the comparison ([[#8. Comparing the Methods|§8]]) collects every method.*
 
@@ -165,7 +165,7 @@ $$\boxed{i \approx 45.03 \approx 45}$$
 
 ### 2.4 Empirical evidence
 
-![[02 - Attachments/Pasted image 20260917163224.png]]
+![[Pasted image 20260917163224.png]]
 *Chen et al. 2023, Fig. 2: attention scores fitted on [0, 2048] are fine inside the range, **explode past 8000** outside it (breaking attention), and stay smooth under interpolation. Via amaarora.github.io.*
 
 Literature (via kaiokendev's analysis):
@@ -191,11 +191,11 @@ Writing the RoPE map $f : \mathbb{R}^{d_k} \times \mathbb{R}_{\ge 0} \to \mathbb
 
 (With $L = 4096$, $s = 2$: position 8,192 gets the rotation of 4,096, the largest trained angle.)
 
-![[02 - Attachments/L04_slide13.png|600]]
+![[L04_slide13.png|600]]
 
 *Every token is kept; only the positional coordinates are compressed into the familiar 0–4,000 range.*
 
-![[02 - Attachments/L04_pi_vs_extrapolation.png|600]]
+![[L04_pi_vs_extrapolation.png|600]]
 
 *Top: extrapolation samples angles in an unseen range (red). Bottom: PI, $f'(\vec x, p) = f(\vec x, p/2)$, samples more densely inside the pretrained range.*
 
@@ -211,7 +211,7 @@ Writing the RoPE map $f : \mathbb{R}^{d_k} \times \mathbb{R}_{\ge 0} \to \mathbb
 > [!note]
 > ==This doesn't mean PI always raises attention; that depends on Q/K content. What is reliable is that positional **differences shrink**.==
 
-![[02 - Attachments/L04_slide22.png|600]]
+![[L04_slide22.png|600]]
 
 *After $4\times$ PI, positions 0 to 4 map to 0, 0.25, 0.5, 0.75, and 1.0. Similarly, positions 100, 101, 102, and 103 map to 25.0, 25.25, 25.5, and 25.75: 100 tokens occupy 25 old units.*
 
@@ -231,7 +231,7 @@ Writing the RoPE map $f : \mathbb{R}^{d_k} \times \mathbb{R}_{\ge 0} \to \mathbb
 
 Pairs 0-45 never needed help, yet PI squeezed all 64. **Why slow every hand equally?** Keep the second hand's detail and extend the hour hand's range.
 
-![[02 - Attachments/L04_slide24.png|600]]
+![[L04_slide24.png|600]]
 
 *$d = 64$: pair 0 at 1 rad/token (one turn per 6.28 tokens) vs pair 28 at 0.000316 (one turn per 19,869). Over the same 64 tokens, one is a blur and the other barely moves. An intuition about scale, not a rule on what pairs can learn.*
 
@@ -247,7 +247,7 @@ $$\frac{\omega_i'}{\omega_i} = \left(\frac{b}{b'}\right)^{2i/d_k} = \frac{1}{k^{
 
 ==A larger $i$ means both a slower original frequency and a stronger slowdown, so one knob gives a graded schedule.==
 
-![[02 - Attachments/L04_slide25.png|600]]
+![[L04_slide25.png|600]]
 
 *Speed retained $\omega_i'/\omega_i$ vs. pair index $i$: PI (dashed) is flat at $0.25$; NTK-aware (solid) starts at $1$ and falls to $0.25$ at the slowest pair.*
 
@@ -293,11 +293,11 @@ Same target $s$, different per-pair slowdowns. ==**Baseline:** $\omega'_1 \appro
 
 Static PI/NTK force a choice upfront: a large factor hurts short sequences, a small one limits extension. ==**Dynamic scaling** uses exact positions up to $L$ and scales only as needed: positions 0-2048 use scale 1.0, 4096 uses 2.0, 8192 uses 4.0.==
 
-![[02 - Attachments/L04_bloc97_ntk_perplexity.png|550]]
+![[L04_bloc97_ntk_perplexity.png|550]]
 
 *bloc97, LLaMA 7B, no fine-tuning: baseline (gray) blows up past 2k; linear interpolation at scale 4 (blue dashed) is better; NTK-aware with α = 8 (green) keeps perplexity low across much longer contexts.*
 
-![[02 - Attachments/L04_dynamic_scaling_perplexity.png|550]]
+![[L04_dynamic_scaling_perplexity.png|550]]
 
 *Dynamic variants: **Dynamic NTK (orange) is best overall**, low perplexity at all lengths, and all dynamic methods avoid the static methods' catastrophic failure.*
 
@@ -323,7 +323,7 @@ $$\gamma_i = \gamma(r_i) = \begin{cases}0 & r_i < 1\\ \dfrac{r_i - 1}{31} & 1 \l
 
 ==Setting $\gamma_i = 0$ for all $i$ recovers PI; YaRN is this rule plus a temperature.==
 
-![[02 - Attachments/L04_slide40.png|600]]
+![[L04_slide40.png|600]]
 
 *Speed retained vs. original revolutions $r$ ($s = 4$): 0.25 (full slowdown) for $r \le 1$, a linear ramp to 1 (unchanged) at $r = 32$.*
 
@@ -405,8 +405,8 @@ Example: ==31 competitors with advantage 2.5 at $s = 4$, where $c = 1 + 0.1\ln 4
 
 ### 6.4 What sharpening can and cannot restore
 
-![[02 - Attachments/L04_dilution_a.png|650]]
-![[02 - Attachments/L04_dilution_b.png|650]]
+![[L04_dilution_a.png|650]]
+![[L04_dilution_b.png|650]]
 
 *Three relevant tokens (logits 3.0, 2.5, 2.0) among $N - 3$ distractors near 0, for total length $N \in \{10, 30, 60\}$. Left column: no scaling (score multiplier $\kappa = 1/t = 1$). Right column: sharpened by $\kappa > 1$.*
 
@@ -458,7 +458,7 @@ $$\exp(u - mD) = \exp(u)\cdot\exp(-mD)$$
 
 Unnormalized support equals content support times distance discount.
 
-![[02 - Attachments/L04_slide46.png|550]]
+![[L04_slide46.png|550]]
 
 *$\exp(-mD)$ with $m = 0.1$ decays smoothly from 1 toward 0 over 100 tokens. It is a multiplier, not a probability.*
 
