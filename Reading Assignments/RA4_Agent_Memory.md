@@ -8,7 +8,7 @@ tags:
 ---
 
 %% nav:start %%
-[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[RA3_Actionable_MI]]
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · ← [[03 - Learning/CS5326 Advanced GenAI/Reading Assignments/RA3_Actionable_MI]]
 Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent components)]], [[Lecture_13_LLM_Agents#2.9 Reflexion - learning from a failed attempt|Lecture 13 (Reflexion)]], [[ATML_Lecture_13 - Model Compression#9. Compressing the KV Cache|ATML L13 (KV-cache compression)]]
 %% nav:end %%
 
@@ -69,7 +69,7 @@ Related: [[Lecture_13_LLM_Agents#1.10 The four components|Lecture 13 (agent comp
 
 ## Concept Map
 
-![[CS5326_RA4_concept.svg|760]]
+![[02 - Attachments/CS5326_RA4_concept.svg|760]]
 
 *How the survey fits together. The agent's policy reads memory retrieved from an external repository ([[#2.1 The LLM agent framework|§2.1]]). Three needs ([[#3. Evolutionary Drivers|§3]], RQ1) drive memory from faithful Storage to quality-filtering Reflection to cross-trajectory Experience ([[#4. Evolutionary Path|§4]], RQ2). Experience brings two new mechanisms, active exploration and cross-trajectory abstraction, which feed each other ([[#5. Transformative Experience|§5]], RQ3); [[#6. Future Directions|§6]] lists what remains open.*
 
@@ -102,7 +102,7 @@ It then follows a **"Why–How–What"** logic:
 
 Finally it outlines future directions ([[#6. Future Directions|§6]]): more dynamic, task-dependent triggering of memory; working memory as a vital core; better datasets, especially for Experience; and distributed shared memory and multimodal memory.
 
-![[RA4_fig1_overview.png|780]]
+![[02 - Attachments/RA4_fig1_overview.png|780]]
 
 *Figure 1 of the survey. Left: the agent workflow, a loop of Reason and Act from Step 0 to Step N with the environment, whose historical trajectory (state summaries, chains of thought, action executions, environmental feedback) is the raw material of memory. Centre: the evolution path Store → Reflect → Abstract. Top: Storage modes (linear window, vector space, structured database or graph). Bottom: Reflection modes (introspection, environment, coordination between agents). Right: Experience modes (explicit library, implicit latent network, hybrid of both), each with an evolver that updates them over $N$ trajectories.*
 
@@ -161,7 +161,7 @@ $$\mathcal K = \mathcal F_{\text{exp}}(\mathcal T_{\text{batch}}) \quad \text{s.
 > [!note] Unclear in source
 > [[#^eq-5|Eq. (5)]] leaves $\tau_j$ unbound. Read here as similarity to a reference trajectory $\tau_j$ (a cluster centre), i.e. $\mathcal T_{\text{batch}}$ is one cluster of mutually similar trajectories; "topologically similar" is not defined further.
 
-![[CS5326_RA4_operators.svg|760]]
+![[02 - Attachments/CS5326_RA4_operators.svg|760]]
 
 *The three stages as operators on trajectories. Storage copies each $\tau_i$ into memory one-to-one ([[#^eq-3|eq. (3)]]). Reflection maps each trajectory to its own refined unit $m'_i$ under criteria $\phi$ ([[#^eq-4|eq. (4)]]). Experience maps a whole batch of similar trajectories to a small rule set $\mathcal K$, much shorter than the batch ([[#^eq-6|eq. (6)]]).*
 
@@ -190,7 +190,7 @@ Consistency across long horizons is a prerequisite for deploying agents in the r
 - **The temporal validity of knowledge.** ==Knowledge in a dynamic environment is usually **conditional rather than eternally valid**==: strategies that were once correct gradually lose utility. Crucially, ==**outdated knowledge often fails without overt indication**: though factually wrong now, it may still look highly relevant in its semantic representation, so similarity-based retrieval keeps returning it.== *(Inside one generation the same thing breaks key clustering, [[ATML_Lecture_13 - Model Compression#9.5 Selection by clustering keys|ATML L13 §9.5]]: nearness to the query is not the same as being needed.)* This pushes memory from static storage toward **active management**: awareness of time, decay policies and more flexible retrieval.
 - **The causal structure of the environment.** Real-world causes have delayed outcomes and cascading effects, so memory must go beyond documenting interactions to build **causal dependencies across time steps**. Robust planning then comes from internal world models that are causally consistent.
 
-![[RA4_fig2_dynamic_env.png|680]]
+![[02 - Attachments/RA4_fig2_dynamic_env.png|680]]
 
 *Figure 2 of the survey. Left, temporal validity: at first the top-2 retrieval returns current memories and yields a correct solution; as time passes the same query retrieves stale memories that still match semantically, and the solution fails. Right, causal structure: an action at $T_0$ causes environmental feedback only at $T_k$, after a long time gap, which in turn causes feedback at $T_{k+1}$; memory must link these across time.*
 
@@ -283,7 +283,7 @@ Cross-trajectory abstraction compresses isolated trajectories into **universal p
 
 ==Deeper levels generalize further but are less interpretable==; the hierarchy sets both the boundary of generalization and the degree of interpretability.
 
-![[RA4_fig3_abstraction.png|640]]
+![[02 - Attachments/RA4_fig3_abstraction.png|640]]
 
 *Figure 3 of the survey. Groups of trajectories (1 to $N$) feed four abstraction mechanisms: contrastive induction, action distillation and code encapsulation (blue arrow) produce shallow and intermediate-level experience, while gradient internalization (pink arrow) produces deep-level experience in the weights.*
 
@@ -352,7 +352,7 @@ The authors' stated aim is synthesis and analysis of existing research, giving r
 
 ### 9.1 The taxonomy
 
-![[RA4_fig4_taxonomy.png|820]]
+![[02 - Attachments/RA4_fig4_taxonomy.png|820]]
 
 *Figure 4 of the survey: the full taxonomy. Each stage (Storage §B.1, Reflection §B.2, Experience §B.3, coloured green, blue and pink down the "evolution path" arrow) splits into the modes of [[#4. Evolutionary Path|§4]] (linear, vector, structured; introspection, environment, coordination; explicit, implicit, hybrid), each mode into finer sub-categories, and each sub-category lists three or so example systems. The 18 sub-categories are the rows of the tables in [[#9.2 Storage in detail|§9.2]]–[[#9.4 Experience in detail|§9.4]].*
 

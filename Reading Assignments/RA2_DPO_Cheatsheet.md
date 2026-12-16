@@ -73,7 +73,7 @@ $$\text{preferences} \xrightarrow{\text{MLE / BCE}} \text{final LM}$$
 
 **Claim:** DPO is ≥ PPO-RLHF on sentiment, summarization and dialogue, for models up to **6B** parameters.
 
-![[RA2_DPO_fig1_rlhf_vs_dpo.png|650]]
+![[02 - Attachments/RA2_DPO_fig1_rlhf_vs_dpo.png|650]]
 *RLHF: reward model plus an RL loop. DPO: a single maximum-likelihood step to the final LM.*
 
 ---
@@ -245,10 +245,10 @@ Each policy is evaluated every 100 steps; KL is sequence-level (the sum of per-t
 
 ### 6.2 Results
 
-![[RA2_DPO_fig2_frontier_tldr.png|650]]
+![[02 - Attachments/RA2_DPO_fig2_frontier_tldr.png|650]]
 *Left: DPO's reward–KL frontier dominates every method, PPO-GT included. Right: TL;DR win rate; DPO stays high across temperatures while PPO collapses at temperature 1.0.*
 
-![[RA2_DPO_fig3_dialogue.png|650]]
+![[02 - Attachments/RA2_DPO_fig3_dialogue.png|650]]
 *Left: on HH dialogue, DPO is the only efficient method above the chosen responses (≈ Best of 128). Right: DPO passes 50% within about 300 steps and stays stable.*
 
 | Question | Result |

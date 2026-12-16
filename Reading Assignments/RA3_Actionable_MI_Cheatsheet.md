@@ -8,7 +8,7 @@ tags:
 ---
 
 %% nav:start %%
-[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · Full notes: [[RA3_Actionable_MI]]
+[[_CS5326 Advanced GenAI|CS5326 Advanced GenAI]] · Full notes: [[03 - Learning/CS5326 Advanced GenAI/Reading Assignments/RA3_Actionable_MI]]
 %% nav:end %%
 
 # Locate, Steer, and Improve — Actionable Mechanistic Interpretability (Cheatsheet)
@@ -79,7 +79,7 @@ $$\text{interpretable objects (§2)} \to \text{Locate: 6 methods (§3)} \to \tex
 - Applications are summarized as **MI paradigms** = recurring locate-then-steer pairs.
 - Contributions: (1) pipeline framework, (2) application paradigms, (3) challenges + 200+ tagged papers.
 
-![[RA3_fig1_overview.png|760]]
+![[02 - Attachments/RA3_fig1_overview.png|760]]
 
 *The pipeline: objects (left) → six localizing methods feeding three steering methods (middle) → three themes, eight sub-areas (right).*
 
@@ -180,7 +180,7 @@ $$s_j = \lVert\nabla_{o_j}F\rVert \quad\text{or}\quad s_j = \nabla_{o_j}F^\top o
 - $\Delta o_j = -o_j$ → $\Delta F \approx -\nabla F^\top o_j$: **one backward pass estimates every ablation effect**. Same as SNIP ([[ATML_Lecture_13 - Model Compression#3.4 How to score groups|ATML L13 §3.4]]).
 - Any object: inputs/positions/layers, neurons, heads, parameter blocks. Data-dependent; screening step before causal attribution; contrastive gap $\lvert\text{logit}(x) - \text{logit}(x_{\text{cf}})\rvert$.
 
-![[CS5326_RA3_causal_vs_gradient.svg|780]]
+![[02 - Attachments/CS5326_RA3_causal_vs_gradient.svg|780]]
 
 *(a) Patching measures $\Delta F$ exactly, one pass per object. (b) The gradient is the tangent-line estimate of the same ablation; the gap is the curvature it ignores.*
 
@@ -222,7 +222,7 @@ $$p = \operatorname{softmax}(zW_U), \qquad W_U \in \mathbb R^{d_{\text{model}}\t
 | Vocab projection | Which tokens does it promote? | no (zero-shot) | low | $x^l$, heads, $v_j^l$, $f_j$ |
 | Circuit discovery | Which pathway? | sometimes (SAE/transcoder) | high | edges |
 
-![[CS5326_RA3_screen_confirm.svg|780]]
+![[02 - Attachments/CS5326_RA3_screen_confirm.svg|780]]
 
 *Cheap methods propose, causal attribution confirms (circuit discovery at edge level), confirmed objects go to steering.*
 
@@ -265,7 +265,7 @@ $$\hat z = z + \alpha\cdot v \qquad (\text{linear representation hypothesis})$$
 | Persistence | per forward pass | permanent | additive, removable |
 | Scope | inference-time activation control | persistence + surgical precision | additive directionality |
 
-![[CS5326_RA3_steering.svg|760]]
+![[02 - Attachments/CS5326_RA3_steering.svg|760]]
 
 *(a) Rescale or replace $o$. (b) Shift $z$ along $v = \mu^+ - \mu^-$. (c) Update only the localized subset $w$.*
 
@@ -273,7 +273,7 @@ $$\hat z = z + \alpha\cdot v \qquad (\text{linear representation hypothesis})$$
 
 ## 5. Applications — Improve Alignment
 
-![[CS5326_RA3_app_matrix.svg|640]]
+![[02 - Attachments/CS5326_RA3_app_matrix.svg|640]]
 
 *Methods used by each application area (blue = localize, orange = steer). §5.1 names objects but no localizing method; in §7.2 layer skipping/token pruning counted as ablation.*
 
