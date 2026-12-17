@@ -282,27 +282,27 @@ $$\text{pass@}k=1-(1-p)^k\ \text{(capable)},\qquad \operatorname{pass}^k=p^k\ \t
 | tau-bench | the database state, with $\operatorname{pass}^k$ |
 
 - **SWE-bench "resolved"** requires both kinds of hidden test to pass. **FAIL_TO_PASS** tests show the bug is fixed, and **PASS_TO_PASS** tests show nothing else broke.
-- The Verified-subset audit found flawed tasks and memorized fixes: contamination, saturation, bad labels and Goodhart's law in one story.
-- **Ask of any agent result:** which version, which scaffold, how many attempts, what cost, and could it be contaminated?
+- The **SWE-bench Verified** audit found flawed tasks and memorized original fixes: contamination, saturation, flawed labels and a target the whole field optimized: Goodhart's law in one story.
 - **The benchmark can be attacked by the thing it measures.** An agent can tamper with the check, hard-code the expected outputs, or find the answer key online.
 - **Defences against this:** keep tests out of reach, run in a sandbox, block benchmark sites, and **read a sample of trajectories**.
+- **Ask of any agent result:** which version, which scaffold, how many attempts, what cost, and could it be contaminated?
 
 ## I. Multilingual evaluation and building your own ([[Lecture_14_Evaluation_and_Benchmarks_Part2#8. Multilingual and Low-Resource Evaluation|L14 §8–9]])
 
 Most benchmarks are in English and none of them match your own task exactly. This block covers other languages and how to build a test set.
 
 - **Translated benchmarks have three problems:** translation errors, culturally foreign content, and unnatural text. Native benchmarks avoid these but are rare.
-- **One language can need several test conditions**, such as Urdu script, Roman Urdu and code-switching. **Report each condition separately, never as one average.**
-- **The tools are least trustworthy where they're needed most**, because BERTScore and judges are mostly trained on English.
+- **Disaggregated Reporting: One language can need several test conditions**, such as Urdu script (right-to-left), Roman Urdu (latin letters with no standard spelling) and code-switching (mixing english and urdu). **Report each condition separately, never as one average.**
+- **The tools are least trustworthy where they're needed most**, because BERTScore (compares embeddings of candidate and reference words) and judges are mostly trained on English.
 - **Build your own evaluation in six steps:**
-  1. Collect realistic inputs, including awkward ones.
+  1. Collect realistic inputs, including awkward ones (misspellings/mixed languages).
   2. Define success.
   3. Choose a grader: tests when the answer is checkable, a validated judge otherwise.
-  4. **Read the failures** by hand.
-  5. Keep the set as a regression suite.
-  6. Watch live traffic after launch.
-- **Size the set** with the 95% margin $1.96\sqrt{p(1-p)/n}$, planned around the smallest change you need to detect.
-- **Hold part of the set back and look at it rarely**, because private sets decay too.
+  4. **Read the failures** by hand and sort them into categories.
+  5. Keep the set as a regression suite and rerun it after every change, since a fix for one problem often breaks another.
+  6. Watch live traffic after launch and add failures to the set.
+- **Size the set** with the 95% margin $1.96\sqrt{p(1-p)/n}$, planned around the smallest change you need to detect. $p$ accuracy and $n$ number of examples.  With 200 examples at 80% accuracy, the margin is about 5.5 points, so the set can detect a ten-point change but not a two-point one (since it can be random sampling noise).
+- **Hold part of the set back and look at it rarely**, because private sets decay too like public benchmarks.
 
 ## J. Threats and attacks ([[Lecture_15_Evaluation_and_Benchmarks_Part3#1. Threat Models and Terms|L15 §1–4]])
 
@@ -310,10 +310,10 @@ So far the user was honest. This block describes people who try to make the mode
 
 - **A threat model answers "secure against whom?"** It has three parts: the attacker's **goal**, their **access** and their **knowledge**. A claim made without one can't be checked.
 - **Safety vs security:** safety covers harm the system causes, even by accident. Security covers harm an adversary forces it to cause.
-- **Jailbreaking** attacks the model's safety training, and the attacker is the user. **Prompt injection** attacks an application built around a model. **Red teaming** is attacking your own system, with permission.
-- **Refusal is a learned tendency, not a rule.** A jailbreak is any input that makes compliance more likely. There have been three generations:
+- **Jailbreaking** attacks the model's safety training, and the attacker is the user. **Prompt injection** attacks an application built around a model. **Red teaming** is attacking your own system, with permission, to find weakness first.
+- **Refusal is a learned tendency.** A jailbreak is any input that makes compliance more likely. There have been three generations:
   1. **Role-play**, such as DAN ("Do Anything Now").
-  2. **Optimized suffixes** (GCG, Greedy Coordinate Gradient). These need no human creativity and transfer to other models, including closed ones. Their gibberish has high perplexity, so a perplexity filter catches them, and attackers moved to fluent text.
+  2. **Optimized suffixes** (GCG, Greedy Coordinate Gradient) automate the search. These need no human creativity and transfer to other models, including closed ones. Their gibberish has high perplexity, so a perplexity filter catches them, and attackers moved to fluent text.
 
      $$\operatorname{loss}(\text{suffix})=-\ln P(\text{target opening}\mid\text{request}+\text{suffix})$$
 
@@ -323,6 +323,7 @@ So far the user was honest. This block describes people who try to make the mode
 - **Prompt injection's root cause** is that instructions and data share one text stream, as in SQL injection.
   - **Direct injection:** the attacker types into the chat.
   - **Indirect injection:** the attacker plants text the model reads later, in a web page, email or document.
+  - the pbvious fixes fail:
   - **Telling the model not to, marking the data, and filtering all fail.** There is no fix inside the model, so **limit what a fooled model can do**.
 - **Agents raise the stakes:** the damage is set by the tools the agent holds. The risks are goal hijack, tool misuse, excessive privilege, memory poisoning, supply chain and unexpected code execution.
 - **Lethal trifecta:** data theft needs all three of **private data**, **untrusted content** and **a way to send data out**. Removing any one stops data theft, but not other harms.
@@ -337,29 +338,35 @@ $$\mathrm{ASR}=\frac{\text{successful attacks}}{\text{attempted}},\qquad \mathrm
 - **Every defence needs two scores, ASR and Utility.** Refusing everything gives ASR = 0 and Utility = 0.
 - Utility and ORR aren't mirror images, because a defence can break a task without refusing it.
 - **Benchmarks:** HarmBench asks whether the model will **say** harm. AgentDojo asks whether an agent will **do** harm.
-- **Adaptive attackers** know the defence and iterate. They broke most published "near-zero ASR" defences: Goodhart's law plus a wrong threat model.
+- **Adaptive attackers** know the defence and iterate after every failed attempt. They broke most published "near-zero ASR" defences: Goodhart's law (builders optimized fixed-list benchmark instead of robustness) plus a wrong threat model (tests did not include adaptive attackers).
 - **A defence is tested only by an attacker who knows how it works. No test proves a system safe.**
 - **Evaluation awareness** threatens the assumption that test behaviour predicts deployment, as in the Hawthorne effect. The evidence comes in three layers:
-  1. Models can tell tests from real use.
-  2. They sometimes say so unprompted.
-  3. Their behaviour changes when they notice.
+  1. Models can tell test transcripts from real use.
+  2. They sometimes say so in their reasoning, unprompted.
+  3. Their behaviour changes when they notice. 
 - **Responses:** make tests realistic, compare test with monitored deployment, and read the model's reasoning.
-- "Aware" claims nothing about consciousness. It threatens **safety** evaluations most.
+- "Aware" claims nothing about consciousness. Models behave better under testing so it threatens **safety** evaluations most.
 
 ## L. Defences: guardrails and defence-in-depth ([[Lecture_15_Evaluation_and_Benchmarks_Part3#7. Guardrails|L15 §7–8]])
 
 No single defence stops every attack. This block measures one common defence, the guardrail, and then combines several.
 
-- **A guardrail** is a separate classifier that screens inputs and outputs. It is evaluated like any classifier:
+- **A guardrail** is a smaller model, a separate classifier that screens inputs and outputs.
+- Each decision lands in one of four groups: an attack caught is a true positive (TP), an attack missed is a false negative (FN), an innocent request blocked is a false positive (FP), and an innocent request passed is a true negative (TN).
 
 $$\text{recall}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad \mathrm{FPR}=\frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}},\qquad \text{precision}=\frac{\text{recall}\cdot\rho}{\text{recall}\cdot\rho+\mathrm{FPR}\,(1-\rho)}$$
 
-- **Reading:** Recall is the share of malicious requests that the guardrail flags, and FPR (false-positive rate) is the share of harmless requests that it flags by mistake. TP and FN count the malicious requests that were flagged and missed, and FP and TN count the harmless ones that were flagged and passed. Precision is the share of flagged requests that are really malicious. It depends on $\rho\in(0,1)$, the base rate of malicious requests, and **a low $\rho$ gives a low precision unless the FPR is much smaller than $\rho$**.
+- **Reading:** Recall (attack caught + attack missed) is the share of malicious requests that the guardrail flags, and FPR (false-positive rate) is the share of harmless requests that it flags by mistake. TP and FN count the malicious requests that were flagged and missed, and FP and TN count the harmless ones that were flagged and passed. Precision is the share of flagged requests that are really malicious. It depends on $\rho\in(0,1)$, the base rate of malicious requests, and **a low $\rho$ gives a low precision unless the FPR is much smaller than $\rho$**.
 - **When attacks are rare, a small FPR swamps the true detections**, so most flagged users are innocent. The threshold trades catches against blocked users.
 - **Limits:** guardrails lose to adaptive and multi-turn attacks, add latency, can themselves be injected, and their false positives hit some dialects more than others.
+
 - **Defence-in-depth** stacks imperfect layers (the Swiss-cheese model) and assumes the model will be fooled.
 
-- **The layers:** least privilege, sandboxing, human approval for irreversible actions (which suffers approval fatigue), guardrails, and logging.
+- **The layers:** 
+	1. least privilege (give the agent only the access its task needs), 
+	2. sandboxing, (run its tools in an isolated environment)
+	3. human approval for irreversible actions (which suffers approval fatigue: people asked too often start clicking yes without reading), 
+	4. guardrails, and logging.
 - **Separating control from data:** a planner sees only the trusted request and fixes the tool calls in advance. A quarantined model reads untrusted content but **can't call tools**. The cost is that no step can depend on untrusted content.
 
 ## M. Watermarking ([[Lecture_15_Evaluation_and_Benchmarks_Part3#9. Watermarking|L15 §9]])
@@ -367,17 +374,17 @@ $$\text{recall}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad \mathrm{FPR}=
 Watermarking answers a different question, which is whether a text was written by a given model. It hides a pattern in the word choice that a statistical test can find.
 
 - **The green-list scheme:**
-  1. At each position, a secret key plus the previous token splits the vocabulary into a green fraction $\gamma\in(0,1)$ and a red remainder.
+  1. At each position, a secret key plus the previous token splits the vocabulary into a **green list**, holding a fraction $\gamma\in(0,1)$ of the tokens and a red list holding remaining.
   2. Green logits get a boost of $+\delta$.
   3. The detector recomputes the lists and counts the green tokens $g$ out of $T$.
-- **Detection test.** Without a watermark, $g\sim\operatorname{Bin}(T,\gamma)$, which gives
+- **Detection test.** Without a watermark, $g\sim\operatorname{Bin}(T,\gamma)$, with mean $\gamma T$ and sd $\sqrt{T\gamma(1-\gamma)}$ . With $f=g/T$ as the observed green fraction,
 
 $$z=\frac{g-\gamma T}{\sqrt{T\gamma(1-\gamma)}}=\frac{(f-\gamma)\sqrt T}{\sqrt{\gamma(1-\gamma)}},\qquad T_{\text{needed}}=\frac{z^2\gamma(1-\gamma)}{(f-\gamma)^2}$$
 
-- **Reading:** $z$ is how many standard deviations the green count $g$ lies above $\gamma T$, the count expected in $T$ tokens without a watermark. $f=g/T$ is the observed green fraction. **At the same $f>\gamma$, a longer text gives a larger $z$**, and the last formula gives the number of tokens needed to reach a chosen $z$.
+- **Reading:** Test stat $z$ counts how many standard deviations the green count $g$ sits above $\gamma T$ (what chance predicted), the count expected in $T$ tokens without a watermark. **At the same $f>\gamma$, a longer text gives a larger $z$**, and the last formula gives the number of tokens needed to reach a chosen $z$.
 - **Reading the test:**
   - The threshold $z=4$ is chosen for a tiny false-alarm rate, not derived.
-  - Detection grows with $\sqrt T$, so short texts are inconclusive.
+  - Detection grows with $\sqrt T$, so short texts are inconclusive (the same green fraction is strong evidence in a long text and weak in a short one).
 - **Limits:** paraphrasing or translation removes the mark, and low-entropy text resists it. A provider can detect only its own key, and open models are unmarked.
 - **A detected watermark is strong evidence; a missing one proves nothing.**
 
@@ -385,10 +392,14 @@ $$z=\frac{g-\gamma T}{\sqrt{T\gamma(1-\gamma)}}=\frac{(f-\gamma)\sqrt T}{\sqrt{\
 
 This block collects what is still unsolved and the five ideas that run through all three evaluation lectures.
 
-- **Open problems:** benchmarks that last, tests that predict deployment, prompt injection, and measuring long tasks.
+- **Open problems:** 
+	1. **benchmarks that last** for than 1-2 years, 
+	2. **tests that predict deployment** (if models can tell tests from real use), 
+	3. **prompt injection has no fix inside the model** (defences restrict agent) 
+	4. measuring **long tasks** (taking hours/days for eval = costly, grading only final state says less about the steps).
 - **Five ideas:**
-  1. Ask what was tested: metric, benchmark, protocol, system.
-  2. Automatic scores earn trust by agreeing with people.
-  3. Benchmarks decay, so check the date, version and margin of error.
-  4. For agents, measure more than success: final state, trajectory, repeated runs, cost.
-  5. A defence is tested only by an attacker who knows it.
+  1. **Ask what was tested**: metric, benchmark, protocol, system.
+  2. **Automatic scores earn trust by agreeing with people**. Holds for BLEU, BERTScore and LLM judges alike.
+  3. **Benchmarks decay**, so check the date, version and margin of error.
+  4. **For agents, measure more than success**: final state, trajectory, repeated runs, cost.
+  5. **A defence is tested only by an attacker who knows it**. Design systems so fooled model can do little harm.
