@@ -38,7 +38,7 @@ The smallest change is the rule that picks each next token. This block goes from
 
 $$p_i(T)=\frac{e^{z_i/T}}{\sum_{j=1}^{|\mathcal V|}e^{z_j/T}},\qquad \frac{p_i(T)}{p_j(T)}=e^{(z_i-z_j)/T}$$
 
-- **Reading:** The logits $\vec z\in\mathbb R^{|\mathcal V|}$ hold one score for each token in the vocabulary $\mathcal V$. The softmax divides them by the temperature $T>0$ and turns them into probabilities. The second formula shows that **$T$ changes how far apart two tokens are but never their order**. $T=1$ is the *model's own distribution*.
+- The logits $\vec z\in\mathbb R^{|\mathcal V|}$ hold one score for each token in the vocabulary $\mathcal V$. The softmax divides them by the temperature $T>0$ and turns them into probabilities. The second formula shows that **$T$ changes how far apart two tokens are but never their order**. $T=1$ is the *model's own distribution*.
   - $T<1$ sharpens, $T\to0^+$ gives greedy decoding.
   - $T>1$ flattens, $T\to\infty$ gives the uniform distribution.
 
@@ -57,7 +57,7 @@ $$p_i(T)=\frac{e^{z_i/T}}{\sum_{j=1}^{|\mathcal V|}e^{z_j/T}},\qquad \frac{p_i(T
 	Compares strong model with weak one. Token scores higher when a strong model finds it more likely. 
 $$\operatorname{score}(x)=\ln\frac{p_{\text{strong}}(x)}{p_{\text{weak}}(x)}$$
 
-- **Reading:** $p_{\text{strong}}(x)$ and $p_{\text{weak}}(x)$ are the probabilities that the two models give to the next token $x$. The score is positive when the strong model finds the token more likely than the weak one does. **It rewards what the strong model knows and the weak model does not.**
+- $p_{\text{strong}}(x)$ and $p_{\text{weak}}(x)$ are the probabilities that the two models give to the next token $x$. The score is positive when the strong model finds the token more likely than the weak one does. **It rewards what the strong model knows and the weak model does not.**
 - **Plausibility filter:** Only score tokens the strong model finds plausible $x\in\mathcal V_{\text{plaus}}=\{v:p_{\text{strong}}(v)\ge r\max_u p_{\text{strong}}(u)\}$ (min-$p$ filter applied before contrast). Without it, tokens the strong model rejects could score high on the ratio.
 - **Three choices of weak predictor:**
   - A small model (contrastive decoding) isolates what the large model knows beyond it.
@@ -65,7 +65,7 @@ $$\operatorname{score}(x)=\ln\frac{p_{\text{strong}}(x)}{p_{\text{weak}}(x)}$$
   - **Classifier-free guidance (CFG):** The same model without the prompt isolates what the prompt contributed.
 $$\vec z_{\text{guided}}=\vec z_{\text{w/o}}+\gamma(\vec z_{\text{with}}-\vec z_{\text{w/o}})$$
 
-- **Reading:** Run the model with the prompt ($\vec z_{\text{with}}\in\mathbb R^{|\mathcal V|}$) and without it ($\vec z_{\text{w/o}}\in\mathbb R^{|\mathcal V|}$). The difference between the two logits is what the prompt contributed, and $\gamma$ multiplies it. $\gamma=1$ gives ordinary prompted decoding, and **$\gamma>1$ amplifies the prompt's effect**.
+- Run the model with the prompt ($\vec z_{\text{with}}\in\mathbb R^{|\mathcal V|}$) and without it ($\vec z_{\text{w/o}}\in\mathbb R^{|\mathcal V|}$). The difference between the two logits is what the prompt contributed, and $\gamma$ multiplies it. $\gamma=1$ gives ordinary prompted decoding, and **$\gamma>1$ amplifies the prompt's effect**.
 
 - **Costs of contrastive methods:** they need logit access and usually a second forward pass, and pushed too hard they hurt fluency.
 
@@ -88,7 +88,7 @@ Decoding changes how tokens are picked, and prompting changes what the model rea
 Model's prediction for a new task $p(y\mid x,D)$ behaves like a weighted average over tasks $\in \Theta$ (task space):
 $$p(y\mid x,D)=\sum_{\theta\in\Theta}p(y\mid x,\theta)\,p(\theta\mid D),\qquad p(\theta\mid D)\propto p(\theta)\prod_{i=1}^{m}p(y_i\mid x_i,\theta)$$
 
-- **Reading:** $\theta\in\Theta$ is the hidden **task** that the examples come from. The model predicts under every possible task and averages the predictions, and the weight of each task is its probability $p(\theta\mid D)$ given the $m$ examples. This weight is the prior $p(\theta)$ times how well the task explains the label of each example. **Examples that fit only one task move the weight to that task.**
+- $\theta\in\Theta$ is the hidden **task** that the examples come from. The model predicts under every possible task and averages the predictions, and the weight of each task is its probability $p(\theta\mid D)$ given the $m$ examples. This weight is the prior $p(\theta)$ times how well the task explains the label of each example. **Examples that fit only one task move the weight to that task.**
 - **Rule:** an example that is equally likely under several tasks tells you nothing about which one is right. Choose examples that tell the tasks apart.
 - The transformer does this implicitly, because the optimal next-token predictor on multi-task text must.
 
@@ -127,7 +127,7 @@ One prompt gives one unchecked answer. This block treats extra computation as a 
 
 $$C_{\text{total}}\approx C_{\text{prompt}}+NLc_g+Nc_v+C_{\text{tools}}$$
 
-- **Reading:** The total cost adds up reading the prompt, generating $N$ attempts of $L$ tokens on average at $c_g$ per token, evaluating each attempt at $c_v$, and using tools. All costs are in one unit. **The generation cost depends on the product $NL$**, so more attempts and longer attempts use the same budget.
+- The total cost adds up reading the prompt, generating $N$ attempts of $L$ tokens on average at $c_g$ per token, evaluating each attempt at $c_v$, and using tools. All costs are in one unit. **The generation cost depends on the product $NL$**, so more attempts and longer attempts use the same budget.
 - **A fixed budget can be split many ways** (one long attempt, or several short ones), and none is universally best.
 - **Equal compute is not equal latency.** Parallel attempts finish fast, while sequential revisions cannot be parallelized.
 
@@ -149,7 +149,7 @@ The simplest way to spend the budget is to sample several full answers and combi
 
 $$P(\text{majority of N correct})=\sum_{k=\lfloor N/2\rfloor+1}^{N}\binom{N}{k}p^k(1-p)^{N-k}$$
 
-- **Reading:** The sum adds the probabilities of exactly $k$ correct chains, for every $k$ that is more than half of $N$. $\binom Nk$ counts which $k$ chains are correct. **With $p=0.6$, three chains give $0.648$ and five give $0.683$**, so each added pair of chains helps less.
+- The sum adds the probabilities of exactly $k$ correct chains, for every $k$ that is more than half of $N$. $\binom Nk$ counts which $k$ chains are correct. **With $p=0.6$, three chains give $0.648$ and five give $0.683$**, so each added pair of chains helps less.
 - **How this behaves:**
   - With $p>0.5$, accuracy rises toward 1 with diminishing returns.
   - With $p<0.5$ it falls toward 0, so voting amplifies the wrong answer.
@@ -165,7 +165,7 @@ $$P(\text{majority of N correct})=\sum_{k=\lfloor N/2\rfloor+1}^{N}\binom{N}{k}p
 
 $$P(\text{returned correct})=P(\text{coverage})\times P(\text{correct selected}\mid\text{coverage})$$
 
-- **Reading:** Coverage is the event that at least one of the $N$ candidates is correct. The second factor is the chance that the verifier then picks a correct one. **Both must be high, because a good verifier cannot return an answer that was never generated.**
+- Coverage is the event that at least one of the $N$ candidates is correct. The second factor is the chance that the verifier then picks a correct one. **Both must be high, because a good verifier cannot return an answer that was never generated.**
 - **The generator sets the ceiling; the verifier sets how much of it you get.**
 - **Three verifier cases:**
 
@@ -175,7 +175,7 @@ $$P(\text{returned correct})=P(\text{coverage})\times P(\text{correct selected}\
 | Noisy accept/reject | plateaus at precision $\dfrac{p\,a_{\text{TP}}}{p\,a_{\text{TP}}+(1-p)\,b_{\text{FP}}}$ |
 | Foolable scorer | $(1-p_{\text{mis}})^N-p_{\text{ord}}^N$: peaks, then falls to 0 |
 
-- **Reading:** $p$ is the probability that a candidate is correct. A noisy verifier accepts a correct answer with probability $a_{\text{TP}}$ (true-positive rate) and a wrong one with probability $b_{\text{FP}}$ (false-positive rate). With a foolable scorer, a candidate is wrong but scores high with probability $p_{\text{mis}}$, and is wrong and scores low with probability $p_{\text{ord}}=1-p-p_{\text{mis}}$. **One wrong candidate that scores high is enough to be returned**, so a very large $N$ makes the result worse when $p_{\text{mis}}>0$.
+- $p$ is the probability that a candidate is correct. A noisy verifier accepts a correct answer with probability $a_{\text{TP}}$ (true-positive rate) and a wrong one with probability $b_{\text{FP}}$ (false-positive rate). With a foolable scorer, a candidate is wrong but scores high with probability $p_{\text{mis}}$, and is wrong and scores low with probability $p_{\text{ord}}=1-p-p_{\text{mis}}$. **One wrong candidate that scores high is enough to be returned**, so a very large $N$ makes the result worse when $p_{\text{mis}}>0$.
 - **Lost in selection** is coverage minus delivered accuracy.
 - Incomplete unit tests turn a perfect verifier into a noisy one.
 - **Cross-model ensembles:**
@@ -213,7 +213,7 @@ Sampling full answers also pays for attempts that failed early. Search scores pa
 
 $$\operatorname{UCT}(s,a)=Q(s,a)+c\sqrt{\frac{\ln N(s)}{N(s,a)}}$$
 
-- **Reading:** From state $s$, follow the branch $a$ with the highest score. $Q(s,a)$ is the average value of the branch. The second term is a bonus for branches that were tried rarely, where $N(s)$ counts visits to the parent and $N(s,a)$ visits to the child. **The bonus of a neglected child rises slowly with $\ln N(s)$, and each visit to the child shrinks it.** A larger $c>0$ explores more. Unvisited children score $+\infty$.
+- From state $s$, follow the branch $a$ with the highest score. $Q(s,a)$ is the average value of the branch. The second term is a bonus for branches that were tried rarely, where $N(s)$ counts visits to the parent and $N(s,a)$ visits to the child. **The bonus of a neglected child rises slowly with $\ln N(s)$, and each visit to the child shrinks it.** A larger $c>0$ explores more. Unvisited children score $+\infty$.
 - **Four phases of Monte Carlo tree search (MCTS):**
   1. **Select:** follow the highest-UCT child until reaching a node that isn't fully expanded.
   2. **Expand:** add one new child.

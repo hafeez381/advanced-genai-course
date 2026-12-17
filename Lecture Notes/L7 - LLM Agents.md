@@ -31,14 +31,14 @@ An agent takes many steps, and each step can fail. This block shows how quickly 
 
 $$P=p^n,\qquad n_{\max}=\Big\lfloor\frac{\ln P}{\ln p}\Big\rfloor,\qquad n_{1/2}=\frac{\ln 0.5}{\ln p},\qquad p_{\min}=P^{1/n}$$
 
-- **Reading:** A task with $n\in\{1,2,\dots\}$ steps succeeds only if every step succeeds. When the steps are independent, the task success $P\in(0,1)$ is the per-step success $p\in(0,1)$ multiplied by itself $n$ times, so **a small drop in $p$ becomes a large drop in $P$ when $n$ is large**. The other three formulas solve the same equation. $n_{\max}$ is the largest number of steps that keeps the success at $P$ or above, $n_{1/2}$ is the number of steps where it falls to 50%, and $p_{\min}$ is the per-step success that $n$ steps need.
+- A task with $n\in\{1,2,\dots\}$ steps succeeds only if every step succeeds. When the steps are independent, the task success $P\in(0,1)$ is the per-step success $p\in(0,1)$ multiplied by itself $n$ times, so **a small drop in $p$ becomes a large drop in $P$ when $n$ is large**. The other three formulas solve the same equation. $n_{\max}$ is the largest number of steps that keeps the success at $P$ or above, $n_{1/2}$ is the number of steps where it falls to 50%, and $p_{\min}$ is the per-step success that $n$ steps need.
 - **Why the inequality flips:** start from $p^n\ge P$, which gives $n\ln p\ge\ln P$. Dividing by $\ln p<0$ flips it to $n\le\ln P/\ln p$.
 - Freedom costs reliability, because one bad step can spoil everything after it.
 - **Retries** allow up to $k\ge1$ independent attempts per step, with $k=1$ meaning no retry:
 
 $$p_k=1-(1-p)^k,\qquad P_k=\big(1-(1-p)^k\big)^n$$
 
-- **Reading:** $p_k$ is the chance that a step succeeds within $k$ attempts, and $P_k$ is the chance that all $n$ steps do. **A few retries raise the success of a long task a lot.** With $p=0.9$ and $n=20$, the task succeeds 12% of the time without retries and 82% with $k=2$.
+- $p_k$ is the chance that a step succeeds within $k$ attempts, and $P_k$ is the chance that all $n$ steps do. **A few retries raise the success of a long task a lot.** With $p=0.9$ and $n=20$, the task succeeds 12% of the time without retries and 82% with $k=2$.
 - These hold because all $k$ attempts fail with probability $(1-p)^k$ since $P(\text{attempt fails at step})=1-p$, and $P(\text{at least one attempt succeeds})$ = $p_k$ is the complement of that. All $n$ succeed with prob $P_k=(p_k)^n$
 - **Detecting and repairing a failed step beats a slightly better model.** Judge every component by whether it raises $p$ or lets the agent detect and repair failures.
 - **A retry works only if** three things hold: 
@@ -105,7 +105,7 @@ The ReAct loop puts every step back into the prompt. This block works out what t
 **Size of context at one call** & **total read across all calls:**
 $$\text{prompt}_i=c+(i-1)t,\qquad \text{total}=\sum_{i=1}^{n}\text{prompt}_i=nc+t\,\frac{n(n-1)}{2}$$
 
-- **Reading:** The prompt at call $i\in\{1,\dots,n\}$ holds the $c\ge0$ starting tokens plus the $t\ge0$ tokens ($y_i$) added by each of the $i-1$ earlier steps, with one call per step. **Every call reads the whole history again**, so the total is the sum of all $n$ prompts.
+- The prompt at call $i\in\{1,\dots,n\}$ holds the $c\ge0$ starting tokens plus the $t\ge0$ tokens ($y_i$) added by each of the $i-1$ earlier steps, with one call per step. **Every call reads the whole history again**, so the total is the sum of all $n$ prompts.
 - **What grows how fast:** the context at one call grows linearly, which hits the window limit. The total input tokens grow quadratically, which drives the bill and the time.
 - **Common error:** the total is not the window size. The window only needs the last prompt, $c+(n-1)t$. The final transcript is $c+nt$.
 - **The context window is the agent's scarcest resource.**
